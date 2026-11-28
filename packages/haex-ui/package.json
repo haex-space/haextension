@@ -1,6 +1,6 @@
 {
   "name": "@haex-space/ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Nuxt layer with shadcn-vue (reka-ui) components and the haex theme tokens",
   "license": "ISC",
   "repository": {
