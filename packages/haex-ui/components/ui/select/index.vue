@@ -1,5 +1,5 @@
 <template>
-  <div :class="['w-full', props.class]" :style="labelStyle">
+  <div :class="cn('w-full', props.class)" :style="labelStyle">
     <!-- The label centres on the trigger, so it must not share a box with the error text below -->
     <div class="relative">
       <ShadcnSelect
