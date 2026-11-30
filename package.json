@@ -23,7 +23,8 @@
     "overrides": {
       "drizzle-orm": "0.45.1",
       "@haex-space/vault-sdk": "5.4.2",
-      "haex-mail>@haex-space/vault-sdk": "^5.5.0"
+      "haex-mail>@haex-space/vault-sdk": "^5.5.0",
+      "haex-pass-browser>@haex-space/vault-sdk": "^6.0.0"
     }
   },
   "packageManager": "pnpm@10.28.2",
