@@ -3,6 +3,7 @@
     <!-- The label centres on the field, so it must not share a box with the error text below -->
     <div class="relative">
       <ShadcnInputGroup
+        ref="group"
         :class="[
           'overflow-hidden transition-[color,box-shadow]',
           'has-[[data-slot=input-group-control]:focus]:border-primary has-[[data-slot=input-group-control]:focus]:ring-primary/80 has-[[data-slot=input-group-control]:focus]:ring-[3px]',
@@ -40,7 +41,9 @@
             </ShadcnSelectValue>
             <ShadcnSelectValue v-else :placeholder="label ? '' : placeholder" />
           </ShadcnSelectTrigger>
-          <ShadcnSelectContent>
+          <ShadcnSelectContent
+            :style="{ '--reka-select-trigger-width': `${groupWidth}px` }"
+          >
             <ShadcnSelectItem
               v-for="option in options"
               :key="option.value"
@@ -167,6 +170,27 @@ const open = ref(false);
 const chosen = computed(() =>
   props.options.find((option) => option.value === model.value),
 );
+
+/** The list is as wide as the whole field, not only as its select part: Reka sizes it from the
+ * trigger, so the group's width is measured and handed to the content. */
+const group = ref<{ $el?: HTMLElement } | null>(null);
+const groupWidth = ref(0);
+let observer: ResizeObserver | null = null;
+
+onMounted(() => {
+  const element = group.value?.$el;
+  if (!element) return;
+  groupWidth.value = element.getBoundingClientRect().width;
+  observer = new ResizeObserver(() => {
+    groupWidth.value = element.getBoundingClientRect().width;
+  });
+  observer.observe(element);
+});
+
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  observer = null;
+});
 const floated = computed(
   () =>
     open.value ||
