@@ -7,7 +7,7 @@
         :class="[
           'overflow-hidden transition-[color,box-shadow]',
           'has-[[data-slot=input-group-control]:focus]:border-primary has-[[data-slot=input-group-control]:focus]:ring-primary/80 has-[[data-slot=input-group-control]:focus]:ring-[3px]',
-        'has-[[data-slot=input-group-control][data-state=open]]:border-primary has-[[data-slot=input-group-control][data-state=open]]:ring-primary/80 has-[[data-slot=input-group-control][data-state=open]]:ring-[3px]',
+          'has-[[data-slot=input-group-control][data-state=open]]:border-primary has-[[data-slot=input-group-control][data-state=open]]:ring-primary/80 has-[[data-slot=input-group-control][data-state=open]]:ring-[3px]',
           error ? 'border-destructive' : '',
         ]"
       >
@@ -43,7 +43,11 @@
           </ShadcnSelectTrigger>
           <ShadcnSelectContent
             class="min-w-(--reka-select-trigger-width)"
-            :style="{ '--reka-select-trigger-width': `${groupWidth}px` }"
+            :style="
+              groupWidth
+                ? { '--reka-select-trigger-width': `${groupWidth}px` }
+                : undefined
+            "
           >
             <ShadcnSelectItem
               v-for="option in options"
@@ -192,6 +196,7 @@ onBeforeUnmount(() => {
   observer?.disconnect();
   observer = null;
 });
+
 const floated = computed(
   () =>
     open.value ||
