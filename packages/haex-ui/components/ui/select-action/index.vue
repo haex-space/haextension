@@ -42,6 +42,7 @@
             <ShadcnSelectValue v-else :placeholder="label ? '' : placeholder" />
           </ShadcnSelectTrigger>
           <ShadcnSelectContent
+            class="min-w-(--reka-select-trigger-width)"
             :style="{ '--reka-select-trigger-width': `${groupWidth}px` }"
           >
             <ShadcnSelectItem
