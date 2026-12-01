@@ -63,6 +63,28 @@ example `var(--muted)`) where the field sits on another surface.
 
 `UiSelect` is as wide as its container by default; a width class (`class="w-60"`) replaces that.
 
+## A select with its action in the same field
+
+`UiSelectAction` is one field that carries a button at its end: choosing and acting on the choice
+belong together, so the two share one border, one focus ring and one height. The button sits flush
+against the field's edge, divided by a line, and the whole group takes the `--primary` ring while the
+list is open or the field has focus.
+
+```vue
+<UiSelectAction
+  v-model="vault"
+  :options="vaults"
+  action-label="Öffnen"
+  label="Tresor"
+  @action="open(vault)"
+/>
+```
+
+An option may carry a `description` (a second, smaller line, shown in the list only) and an `iconUrl`
+(an image before the label, shown in the list and in the closed field). `action-variant` picks the
+button's look (default `secondary`), `action-disabled` keeps the button from acting while the choice
+stays usable.
+
 A real `placeholder` is shown only while the field has focus. `error` marks the field invalid and shows
 the text under it. The focus ring of every field is `--primary`, so an app that lets its users change
 `--primary` at runtime changes the rings and the labels with it. Texts of the buttons (`labels`) are
