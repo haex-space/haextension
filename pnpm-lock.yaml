@@ -7,7 +7,7 @@ settings:
 overrides:
   drizzle-orm: 0.45.1
   '@haex-space/vault-sdk': 5.4.2
-  haex-mail>@haex-space/vault-sdk: ^5.5.0
+  haex-mail>@haex-space/vault-sdk: ^6.1.0
   haex-pass-browser>@haex-space/vault-sdk: ^6.0.0
 
 importers:
@@ -634,8 +634,8 @@ importers:
         specifier: 6.43.15
         version: 6.43.15
       '@haex-space/vault-sdk':
-        specifier: ^5.5.0
-        version: 5.5.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
+        specifier: ^6.1.0
+        version: 6.1.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
       '@lezer/highlight':
         specifier: 1.2.5
         version: 1.2.5
@@ -2027,8 +2027,8 @@ packages:
       vue:
         optional: true
 
-  '@haex-space/vault-sdk@5.5.0':
-    resolution: {integrity: sha512-NOXXgJjkKyNrpziBPyat9+b8SqtnUBVEY01jZJUS1Hz793OMQ5FbI+rL1y8pPvuoqqJ+Lxxl7DptoSbN0XNCMA==}
+  '@haex-space/vault-sdk@6.0.0':
+    resolution: {integrity: sha512-zi8bblFw61JZDmVih9duEZq15WSlh0JlUa+pwbFdB8kA21wsoGrmIa29Or1koy5VWfErUyff1DHeuAZX9QB4ow==}
     hasBin: true
     peerDependencies:
       '@nuxt/kit': ^3.0.0 || ^4.0.0
@@ -2048,8 +2048,8 @@ packages:
       vue:
         optional: true
 
-  '@haex-space/vault-sdk@6.0.0':
-    resolution: {integrity: sha512-zi8bblFw61JZDmVih9duEZq15WSlh0JlUa+pwbFdB8kA21wsoGrmIa29Or1koy5VWfErUyff1DHeuAZX9QB4ow==}
+  '@haex-space/vault-sdk@6.1.0':
+    resolution: {integrity: sha512-eDoiPCaVjz2TJTLaAH7umeGQWYKeq1dcBr13Iw5cTbAK7Et68uwsyPjbQb4EUIJSnj4uHqpRxPwsgDnH5/kXIQ==}
     hasBin: true
     peerDependencies:
       '@nuxt/kit': ^3.0.0 || ^4.0.0
@@ -9596,7 +9596,7 @@ snapshots:
       - sql.js
       - sqlite3
 
-  '@haex-space/vault-sdk@5.5.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))':
+  '@haex-space/vault-sdk@6.0.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))':
     dependencies:
       commander: 15.0.0
       drizzle-orm: 0.45.1
@@ -9635,7 +9635,7 @@ snapshots:
       - sql.js
       - sqlite3
 
-  '@haex-space/vault-sdk@6.0.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))':
+  '@haex-space/vault-sdk@6.1.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))':
     dependencies:
       commander: 15.0.0
       drizzle-orm: 0.45.1

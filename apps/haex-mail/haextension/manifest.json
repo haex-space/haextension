@@ -13,6 +13,9 @@
     ],
     "http": [
       { "target": "*" }
+    ],
+    "notifications": [
+      { "target": "*", "operation": "show" }
     ]
   },
   "icon": "haextension/haex-mail-logo.png",

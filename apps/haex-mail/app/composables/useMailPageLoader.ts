@@ -58,7 +58,7 @@ export const useMailPageLoader = () => {
     if (id === ALL_ACCOUNTS_ID) {
       await initUnifiedAsync();
     } else {
-      const acc = await accountsStore.loadAccountWithCredentialsAsync(id);
+      const acc = await accountsStore.getCredentialsCachedAsync(id);
       if (mailStore.selectedAccountId !== id) return;
       currentAccount.value = acc;
       // The selection may have changed while unmounted (e.g. account deleted
@@ -127,7 +127,7 @@ export const useMailPageLoader = () => {
       // Until this account's credentials are in, folder loads must not run
       // with the previous account's.
       currentAccount.value = null;
-      const acc = await accountsStore.loadAccountWithCredentialsAsync(id);
+      const acc = await accountsStore.getCredentialsCachedAsync(id);
       if (mailStore.selectedAccountId !== id) return;
       currentAccount.value = acc;
       if (acc) {

@@ -36,6 +36,14 @@
       "alreadyImported": "Dieser Tresor-Eintrag gehört schon zu einem Konto",
       "importInvalid": "Port oder Verschlüsselung dieses Tresor-Eintrags sind ungültig, er kann nicht importiert werden"
     },
+    "credentialsAlert": {
+      "title": "Mail-Konto nicht nutzbar",
+      "body": "haex-mail findet die gespeicherten Zugangsdaten für {account} im Passwortmanager nicht, deshalb werden dafür keine Mails abgerufen. Prüfe, ob der Eintrag noch existiert und den Tag haex-mail trägt."
+    },
+    "loginAlert": {
+      "title": "Mailserver lehnt die Anmeldung ab",
+      "body": "Der Server hat die Anmeldung für {account} abgelehnt, deshalb werden dafür keine Mails abgerufen oder gesendet. Prüfe das Passwort im Passwortmanager (Eintrag mit dem Tag haex-mail); manche Anbieter brauchen ein App-Passwort oder aktiviertes IMAP."
+    },
     "testMail": {
       "subject": "haex-mail Verbindungstest {token}",
       "body": "Automatischer Verbindungstest von haex-mail. Diese Nachricht kann gelöscht werden.\n\nTest-ID: {token}"

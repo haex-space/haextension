@@ -1,6 +1,8 @@
 import { eq, inArray } from "drizzle-orm";
 import * as schema from "~/database/schemas";
 import { parseConnectionSecurity, parsePort } from "~/lib/connection";
+import { createAlertOnce } from "~/lib/alertOnce";
+import type { MailServer } from "~/lib/loginRefusal";
 import { useAccountConnectionTest } from "./accounts/connectionTest";
 import type {
   ConnectionSecurity,
@@ -261,10 +263,33 @@ export const useAccountsStore = defineStore("accounts", () => {
   };
 
   /**
+   * Tells the user in haex-vault that no mail is fetched for this account: without a
+   * notification the account would stop silently.
+   */
+  const alertAccount = (kind: "credentialsAlert" | "loginAlert") =>
+    createAlertOnce((account: schema.SelectAccount) => {
+      haexVault.client.notifications
+        .show({
+          title: $i18n.t(`accounts.${kind}.title`),
+          body: $i18n.t(`accounts.${kind}.body`, { account: account.displayName }),
+          primary: { path: "/settings" },
+          tag: `${kind}:${account.id}`,
+        })
+        .catch((err: unknown) => {
+          console.warn(`[haex-mail] failed to show the ${kind} notification`, err);
+        });
+    });
+
+  /** A deleted or untagged password item. */
+  const credentialsAlert = alertAccount("credentialsAlert");
+  /** The server refused the login: wrong password, an app password needed, IMAP switched off. */
+  const loginAlert = alertAccount("loginAlert");
+
+  /**
    * Load credentials from the core vault and combine with the local
    * account row. Returns null if the password item is gone (e.g. user
    * deleted it manually in haex-vault) — the caller should treat that
-   * as a broken account.
+   * as a broken account, and the user is told once per account.
    */
   const loadAccountWithCredentialsAsync = async (
     accountId: string,
@@ -277,13 +302,16 @@ export const useAccountsStore = defineStore("accounts", () => {
       item = await haexVault.client.passwords.readAsync(account.passwordItemId);
     } catch (err) {
       console.error("[haex-mail] failed to load credentials for account", account.id, err);
+      credentialsAlert.raise(account);
       return null;
     }
 
     if (!item.password || !item.username) {
       console.warn("[haex-mail] password item missing username/password", item.id);
+      credentialsAlert.raise(account);
       return null;
     }
+    credentialsAlert.clear(account.id);
 
     const imap: ImapConfig = {
       host: account.imapHost,
@@ -321,6 +349,30 @@ export const useAccountsStore = defineStore("accounts", () => {
     const loaded = await loadAccountWithCredentialsAsync(accountId);
     if (loaded) credentialsCache.set(accountId, loaded);
     return loaded;
+  };
+
+  /** The cached account whose exact IMAP or SMTP config object a mail call used. */
+  const cachedAccountOf = (server: MailServer) => {
+    return [...credentialsCache.values()].find(
+      (c) => c.imap === server.config || c.smtp === server.config,
+    );
+  };
+
+  /**
+   * A mail call was refused the login: tell the user once. The cached credentials go, so the next
+   * call reads the password item again, in case the password was changed in the password manager.
+   */
+  const loginRefused = (server: MailServer) => {
+    const cached = cachedAccountOf(server);
+    if (!cached) return;
+    credentialsCache.delete(cached.account.id);
+    loginAlert.raise(cached.account);
+  };
+
+  /** A mail call went through: the login works, so a later refusal is reported anew. */
+  const loginAccepted = (server: MailServer) => {
+    const cached = cachedAccountOf(server);
+    if (cached) loginAlert.clear(cached.account.id);
   };
 
   const deleteAccountAsync = async (accountId: string) => {
@@ -381,6 +433,8 @@ export const useAccountsStore = defineStore("accounts", () => {
     updateAccountAsync,
     loadAccountWithCredentialsAsync,
     getCredentialsCachedAsync,
+    loginRefused,
+    loginAccepted,
     testImapConnectionAsync,
     testSmtpRoundtripAsync,
     deleteAccountAsync,
