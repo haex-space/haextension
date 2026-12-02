@@ -13,8 +13,16 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (!client) return false;
     const accounts = () => nuxtApp.runWithContext(() => useAccountsStore());
     watchLoginRefusals(client, {
-      onRefused: (server) => accounts().loginRefused(server),
-      onAccepted: (server) => accounts().loginAccepted(server),
+      onRefused: (server) => {
+        void Promise.resolve(accounts())
+          .then((store) => store.loginRefused(server))
+          .catch((err: unknown) => console.warn("[haex-mail] failed to report a refused login", err));
+      },
+      onAccepted: (server) => {
+        void Promise.resolve(accounts())
+          .then((store) => store.loginAccepted(server))
+          .catch((err: unknown) => console.warn("[haex-mail] failed to clear a login alert", err));
+      },
     });
     return true;
   };
