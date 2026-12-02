@@ -1,21 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { isLoginRefused, serverOfCall, watchLoginRefusals } from "./loginRefusal";
+import { serverOfCall, watchLoginRefusals } from "./loginRefusal";
 
 const imap = { host: "imap.example.com", username: "me@example.com", password: "x" };
 const server = { host: "imap.example.com", username: "me@example.com" };
-
-describe("isLoginRefused", () => {
-  it("knows the host's text for a refused login", () => {
-    expect(isLoginRefused({ code: 2005, message: "the server refused the login (Web)" })).toBe(true);
-  });
-
-  it("does not take a lost connection, a missing entry or a plain value for one", () => {
-    expect(isLoginRefused({ code: 2005, message: "could not connect to the server: x" })).toBe(false);
-    expect(isLoginRefused({ code: 1001, message: "not found" })).toBe(false);
-    expect(isLoginRefused("the server refused the login")).toBe(false);
-    expect(isLoginRefused(null)).toBe(false);
-  });
-});
+/** What the host answers for a login the server refused. */
+const refused = {
+  code: 2005,
+  message: "the server refused the login",
+  details: { kind: "authRefused" },
+};
 
 describe("serverOfCall", () => {
   it("reads the imap config, else the smtp one", () => {
@@ -41,9 +34,8 @@ describe("watchLoginRefusals", () => {
   };
 
   it("reports a refused login by the call's server and rethrows the error", async () => {
-    const error = { code: 2005, message: "the server refused the login" };
-    const { client, handlers } = setup(() => Promise.reject(error));
-    await expect(client.request("extension_mail_list_mailboxes", { imap })).rejects.toBe(error);
+    const { client, handlers } = setup(() => Promise.reject(refused));
+    await expect(client.request("extension_mail_list_mailboxes", { imap })).rejects.toBe(refused);
     expect(handlers.onRefused).toHaveBeenCalledWith(server);
     expect(handlers.onAccepted).not.toHaveBeenCalled();
   });
@@ -54,11 +46,17 @@ describe("watchLoginRefusals", () => {
     expect(handlers.onAccepted).toHaveBeenCalledWith(server);
   });
 
-  it("leaves other errors and other commands alone", async () => {
-    const other = { code: 2005, message: "could not connect to the server: x" };
+  it("leaves other errors alone, also one with the text of a refused login", async () => {
+    const other = { code: 2005, message: "the server refused the login" };
     const { client, handlers } = setup(() => Promise.reject(other));
     await expect(client.request("extension_mail_list_mailboxes", { imap })).rejects.toBe(other);
-    await expect(client.request("extension_kv_get", { imap })).rejects.toBe(other);
+    expect(handlers.onRefused).not.toHaveBeenCalled();
+    expect(handlers.onAccepted).not.toHaveBeenCalled();
+  });
+
+  it("leaves other commands alone", async () => {
+    const { client, handlers } = setup(() => Promise.reject(refused));
+    await expect(client.request("extension_kv_get", { imap })).rejects.toBe(refused);
     expect(handlers.onRefused).not.toHaveBeenCalled();
     expect(handlers.onAccepted).not.toHaveBeenCalled();
   });

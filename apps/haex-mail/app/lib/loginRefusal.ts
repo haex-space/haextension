@@ -1,21 +1,10 @@
+import { isMailAuthRefused } from "@haex-space/vault-sdk";
+
 /** The server a mail call talks to, as its config names it. */
 export interface MailServer {
   host: string;
   username: string;
 }
-
-/**
- * The host gives a refused login (IMAP or SMTP) no code of its own, only this text in the error of
- * the call (`MailError::Auth`); a lost connection or a closed port reads differently.
- */
-const REFUSED = "the server refused the login";
-
-export const isLoginRefused = (err: unknown): boolean =>
-  typeof err === "object" &&
-  err !== null &&
-  "message" in err &&
-  typeof err.message === "string" &&
-  err.message.includes(REFUSED);
 
 const serverIn = (config: unknown): MailServer | null => {
   if (typeof config !== "object" || config === null) return null;
@@ -52,7 +41,7 @@ export const watchLoginRefusals = (
       if (server) handlers.onAccepted(server);
       return result;
     } catch (err) {
-      if (server && isLoginRefused(err)) handlers.onRefused(server);
+      if (server && isMailAuthRefused(err)) handlers.onRefused(server);
       throw err;
     }
   };
