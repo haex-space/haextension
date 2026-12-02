@@ -13,8 +13,8 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (!client) return false;
     const accounts = () => nuxtApp.runWithContext(() => useAccountsStore());
     watchLoginRefusals(client, {
-      onRefused: async (server) => (await accounts()).loginRefused(server),
-      onAccepted: async (server) => (await accounts()).loginAccepted(server),
+      onRefused: (server) => accounts().loginRefused(server),
+      onAccepted: (server) => accounts().loginAccepted(server),
     });
     return true;
   };

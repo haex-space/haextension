@@ -351,13 +351,11 @@ export const useAccountsStore = defineStore("accounts", () => {
     return loaded;
   };
 
-  /** The cached account whose IMAP or SMTP login a mail call used (host and user name). */
+  /** The cached account whose exact IMAP or SMTP config object a mail call used. */
   const cachedAccountOf = (server: MailServer) => {
-    const uses = (config: MailServer | null) =>
-      config !== null &&
-      config.username === server.username &&
-      config.host.toLowerCase() === server.host.toLowerCase();
-    return [...credentialsCache.values()].find((c) => uses(c.imap) || uses(c.smtp));
+    return [...credentialsCache.values()].find(
+      (c) => c.imap === server.config || c.smtp === server.config,
+    );
   };
 
   /**

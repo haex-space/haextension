@@ -12,11 +12,9 @@ const refused = {
 
 describe("serverOfCall", () => {
   it("reads the imap config, else the smtp one", () => {
-    expect(serverOfCall({ imap })).toEqual(server);
-    expect(serverOfCall({ smtp: { host: "smtp.example.com", username: "me@example.com" } })).toEqual({
-      host: "smtp.example.com",
-      username: "me@example.com",
-    });
+    expect(serverOfCall({ imap })).toEqual({ ...server, config: imap });
+    const smtp = { host: "smtp.example.com", username: "me@example.com" };
+    expect(serverOfCall({ smtp })).toEqual({ ...smtp, config: smtp });
   });
 
   it("has none for a call without a config", () => {
@@ -36,14 +34,14 @@ describe("watchLoginRefusals", () => {
   it("reports a refused login by the call's server and rethrows the error", async () => {
     const { client, handlers } = setup(() => Promise.reject(refused));
     await expect(client.request("extension_mail_list_mailboxes", { imap })).rejects.toBe(refused);
-    expect(handlers.onRefused).toHaveBeenCalledWith(server);
+    expect(handlers.onRefused).toHaveBeenCalledWith({ ...server, config: imap });
     expect(handlers.onAccepted).not.toHaveBeenCalled();
   });
 
   it("reports a call that went through", async () => {
     const { client, handlers } = setup(() => Promise.resolve("ok"));
     await expect(client.request("extension_mail_list_mailboxes", { imap })).resolves.toBe("ok");
-    expect(handlers.onAccepted).toHaveBeenCalledWith(server);
+    expect(handlers.onAccepted).toHaveBeenCalledWith({ ...server, config: imap });
   });
 
   it("leaves other errors alone, also one with the text of a refused login", async () => {

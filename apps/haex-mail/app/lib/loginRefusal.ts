@@ -4,12 +4,16 @@ import { isMailAuthRefused } from "@haex-space/vault-sdk";
 export interface MailServer {
   host: string;
   username: string;
+  /** The exact config object passed to the SDK call, which identifies its account. */
+  config: object;
 }
 
 const serverIn = (config: unknown): MailServer | null => {
   if (typeof config !== "object" || config === null) return null;
   const { host, username } = config as Record<string, unknown>;
-  return typeof host === "string" && typeof username === "string" ? { host, username } : null;
+  return typeof host === "string" && typeof username === "string"
+    ? { host, username, config }
+    : null;
 };
 
 /** The server of a mail call: its `imap` or `smtp` config; calls without one (stop watch) have none. */
@@ -24,7 +28,7 @@ type Request = (method: string, params?: unknown, options?: never) => Promise<un
 
 /**
  * Reports each mail call that the server refused the login for (`onRefused`) and each one that went
- * through (`onAccepted`), by the server the call names. The error goes on to the caller unchanged.
+ * through (`onAccepted`), by the config object the call used. The error goes on unchanged.
  */
 export const watchLoginRefusals = (
   client: { request: Request },
@@ -38,10 +42,22 @@ export const watchLoginRefusals = (
     const server = method.startsWith("extension_mail_") ? serverOfCall(params) : null;
     try {
       const result = await request(method, params, options);
-      if (server) handlers.onAccepted(server);
+      if (server) {
+        try {
+          handlers.onAccepted(server);
+        } catch (handlerError) {
+          console.warn("[haex-mail] failed to clear a mail login alert", handlerError);
+        }
+      }
       return result;
     } catch (err) {
-      if (server && isMailAuthRefused(err)) handlers.onRefused(server);
+      if (server && isMailAuthRefused(err)) {
+        try {
+          handlers.onRefused(server);
+        } catch (handlerError) {
+          console.warn("[haex-mail] failed to report a refused mail login", handlerError);
+        }
+      }
       throw err;
     }
   };
