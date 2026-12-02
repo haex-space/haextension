@@ -26,7 +26,7 @@ describe("serverOfCall", () => {
 });
 
 describe("watchLoginRefusals", () => {
-  const setup = (request: (method: string) => Promise<unknown>) => {
+  const setup = (request: (method: string, params?: unknown) => Promise<unknown>) => {
     const client = { request: vi.fn(request) };
     const handlers = { onRefused: vi.fn(), onAccepted: vi.fn() };
     watchLoginRefusals(client, handlers);
