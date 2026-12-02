@@ -36,6 +36,14 @@
       "alreadyImported": "This vault entry is already linked to an account",
       "importInvalid": "This vault entry has an invalid port or encryption setting and can't be imported"
     },
+    "credentialsAlert": {
+      "title": "Mail account can't be used",
+      "body": "haex-mail can't find the saved login for {account} in the password manager, so no mail is fetched for it. Check that the entry still exists and carries the tag haex-mail."
+    },
+    "loginAlert": {
+      "title": "Mail server refused the login",
+      "body": "The server refused the login for {account}, so no mail is fetched or sent for it. Check the password in the password manager (entry tagged haex-mail); some providers need an app password or IMAP switched on."
+    },
     "testMail": {
       "subject": "haex-mail connection test {token}",
       "body": "Automated connection test from haex-mail. This message can be deleted.\n\nTest ID: {token}"
