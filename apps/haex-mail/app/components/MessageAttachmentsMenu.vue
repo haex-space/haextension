@@ -35,6 +35,7 @@ const { t } = useI18n();
         class="relative"
       >
         <span
+          aria-hidden="true"
           class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-primary px-1 text-[10px] leading-4 text-primary-foreground text-center"
         >
           {{ attachments.length }}
@@ -59,6 +60,8 @@ const { t } = useI18n();
           v-if="busyPart === att.partIndex"
           class="size-4 shrink-0 animate-spin text-muted-foreground"
         />
+        <!-- Intentionally mouse/touch only: reka-ui menu items are not tab-focusable. The inline
+             attachment list below the message body offers keyboard-reachable download buttons. -->
         <button
           v-else
           type="button"
