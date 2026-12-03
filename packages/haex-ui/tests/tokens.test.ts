@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import {
+const {
   FIXED_TOKEN_NAMES,
   HOST_TOKEN_NAMES,
   parseTokenMap,
-} from '../lib/tokens.ts'
+} = await import(new URL('../lib/tokens.ts', import.meta.url).href)
 
 // contracts/theme.md of spec 107: "Brand roles" and "Neutral surfaces and text".
 const EXPECTED_HOST = [

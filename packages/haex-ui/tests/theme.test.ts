@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 
-import {
+const {
   checkTokenParity,
   FIXED_TOKEN_NAMES,
   HOST_TOKEN_NAMES,
   parseThemeColours,
   withoutThemeValues,
-} from '../lib/tokens.ts'
+} = await import(new URL('../lib/tokens.ts', import.meta.url).href)
 
 const css = readFileSync(new URL('../assets/css/theme.css', import.meta.url), 'utf8')
 const theme = parseThemeColours(css)
