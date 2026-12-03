@@ -125,6 +125,15 @@ describe('parseTokenMap', () => {
     )
   })
 
+  it('rejects malformed colour functions and accepts supported RGB and HSL forms', () => {
+    assert.deepEqual(parseTokenMap({ primary: 'rgb()', secondary: 'rgb(1 2)', tertiary: 'oklch(garbage)' }), {})
+    assert.deepEqual(parseTokenMap({ primary: 'rgb(245 158 11)', secondary: 'rgba(245, 158, 11, 0.5)', tertiary: 'hsl(120 50% 50%)' }), {
+      '--primary': 'rgb(245 158 11)',
+      '--secondary': 'rgba(245, 158, 11, 0.5)',
+      '--tertiary': 'hsl(120 50% 50%)',
+    })
+  })
+
   it('returns {} for null, undefined, arrays and non-objects without throwing', () => {
     for (const input of [null, undefined, [], ['primary'], 'primary', 3, true]) {
       assert.deepEqual(parseTokenMap(input), {})
