@@ -43,7 +43,7 @@ export function listFiles(dir, include) {
   } catch {
     throw new ConfigError('not a git checkout: the check reads the files git lists')
   }
-  const files = [...new Set(output.split('\0').filter(Boolean))].filter((f) => EXTENSIONS.test(f))
+  const files = [...new Set(output.split('\0').filter(Boolean))].filter((f) => EXTENSIONS.test(f) && !/(^|\/)node_modules\//.test(f))
   const narrowed = include?.length ? files.filter((f) => include.some((g) => matchesGlob(f, g))) : files
   return narrowed.sort()
 }
