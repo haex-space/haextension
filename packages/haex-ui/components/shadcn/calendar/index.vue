@@ -105,7 +105,7 @@ const handleYearChange = (value: unknown) => {
           :model-value="String(internalPlaceholder.month)"
           @update:model-value="handleMonthChange"
         >
-          <SelectTrigger aria-label="Select month" class="h-7 w-auto gap-1 border-none p-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground focus:ring-0">
+          <SelectTrigger aria-label="Select month" class="h-7 w-auto gap-1 border-none p-2 text-sm font-medium hover:bg-hover hover:text-hover-foreground focus:ring-0">
             <SelectValue />
           </SelectTrigger>
           <SelectContent class="max-h-[200px]">
@@ -122,7 +122,7 @@ const handleYearChange = (value: unknown) => {
           :model-value="String(internalPlaceholder.year)"
           @update:model-value="handleYearChange"
         >
-          <SelectTrigger aria-label="Select year" class="h-7 w-auto gap-1 border-none p-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground focus:ring-0">
+          <SelectTrigger aria-label="Select year" class="h-7 w-auto gap-1 border-none p-2 text-sm font-medium hover:bg-hover hover:text-hover-foreground focus:ring-0">
             <SelectValue />
           </SelectTrigger>
           <SelectContent class="max-h-[200px]">
