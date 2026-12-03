@@ -752,7 +752,19 @@ Arbeitsverzeichnis: `~/Projekte/haextension/.worktrees/haex-mail-attachments/app
 
 ```ts
 import { describe, expect, it } from "vitest";
-import { attachmentFileName } from "./attachments";
+import { attachmentFileName, canSaveAllAttachments } from "./attachments";
+
+describe("canSaveAllAttachments", () => {
+  it("is false where the host has no folder dialog (Android, iOS)", () => {
+    expect(canSaveAllAttachments("android")).toBe(false);
+    expect(canSaveAllAttachments("ios")).toBe(false);
+  });
+  it("is true on desktop platforms and while the platform is still unknown", () => {
+    for (const platform of ["linux", "macos", "windows", undefined] as const) {
+      expect(canSaveAllAttachments(platform)).toBe(true);
+    }
+  });
+});
 
 const part = (filename: string | undefined, partIndex = 3) => ({
   partIndex,
@@ -783,7 +795,17 @@ import type { AttachmentJson } from "~/database/schemas";
 /** The name an attachment is opened and saved under; the host adds an ending from its type. */
 export const attachmentFileName = (att: AttachmentJson) =>
   att.filename?.trim() || `attachment-${att.partIndex}`;
+
+/**
+ * Whether "download all" is offered: it needs the host's folder dialog, which Android and iOS
+ * lack. On those platforms the entry is left out, attachments are saved one at a time.
+ */
+export const canSaveAllAttachments = (
+  platform: ApplicationContext["platform"],
+) => platform !== "android" && platform !== "ios";
 ```
+
+(`import type { ApplicationContext } from "@haex-space/vault-sdk";` oben ergänzen. Existiert der Typ nicht im Export des Pakets, `type Platform = "android" | "ios" | "linux" | "macos" | "windows" | undefined` lokal definieren.)
 
 **Step 4:** Test erneut laufen lassen → PASS.
 
@@ -899,9 +921,15 @@ Ersetze den Abschnitt von `// Many servers label attachments …` bis einschlie�
 `return`:
 
 ```ts
+  // The host has no folder dialog on Android and iOS: no "download all" there.
+  const canDownloadAll = computed(() =>
+    canSaveAllAttachments(haexVault.state.context?.platform),
+  );
+
   return {
     busyPart,
     busyAll,
+    canDownloadAll,
     inlineImages,
     openAttachmentAsync,
     downloadAttachmentAsync,
@@ -909,7 +937,7 @@ Ersetze den Abschnitt von `// Many servers label attachments …` bis einschlie�
   };
 ```
 
-Entfernen: `GENERIC_TYPES`, `EXT_TO_TYPE`, `effectiveType`, `TYPE_TO_EXT`, `fileNameOf`, `ViewerState`, `viewer`, `viewSeq`, `closeViewer`, `onViewerOpenChange`. Import ergänzen: `import { attachmentFileName } from "~/lib/attachments";`. Der Doc-Kommentar oben lautet dann "Attachments of the open message: open via the host, save one or all."
+Entfernen: `GENERIC_TYPES`, `EXT_TO_TYPE`, `effectiveType`, `TYPE_TO_EXT`, `fileNameOf`, `ViewerState`, `viewer`, `viewSeq`, `closeViewer`, `onViewerOpenChange`. Import ergänzen: `import { attachmentFileName, canSaveAllAttachments } from "~/lib/attachments";`. Der Doc-Kommentar oben lautet dann "Attachments of the open message: open via the host, save one or all."
 
 **Step 4: Typcheck**
 
@@ -939,6 +967,8 @@ defineProps<{
   attachments: AttachmentJson[];
   busyPart: number | null;
   busyAll: boolean;
+  /** False on Android and iOS, where the host has no folder dialog. */
+  canDownloadAll: boolean;
 }>();
 const emit = defineEmits<{
   open: [att: AttachmentJson];
@@ -995,7 +1025,7 @@ const { t } = useI18n();
           <Download class="size-4" />
         </button>
       </ShadcnDropdownMenuItem>
-      <template v-if="attachments.length > 1">
+      <template v-if="canDownloadAll && attachments.length > 1">
         <ShadcnDropdownMenuSeparator />
         <ShadcnDropdownMenuItem :disabled="busyPart !== null || busyAll" @select="emit('downloadAll')">
           <Loader2 v-if="busyAll" class="h-4 w-4 mr-2 animate-spin" />
@@ -1034,7 +1064,7 @@ Prüfe vorab, ob `ShadcnDropdownMenuSeparator` existiert (`ls ../../packages/hae
 Script:
 - Props: `showActions` samt `withDefaults`-Kommentar entfernen. `defineProps` entfällt, `props` wird nicht mehr gebraucht.
 - Imports: `ChevronRight, Download, Loader2` entfernen; `Reply, Trash2` bleiben. `getAvatar…`, `formatAddressList` bleiben.
-- `useMessageAttachments()` destrukturiert nur noch `busyPart, busyAll, inlineImages, openAttachmentAsync, downloadAttachmentAsync, downloadAllAsync`.
+- `useMessageAttachments()` destrukturiert nur noch `busyPart, busyAll, canDownloadAll, inlineImages, openAttachmentAsync, downloadAttachmentAsync, downloadAllAsync`.
 - Im Watcher auf `selectedMessageId` den Aufruf `closeViewer()` entfernen, ebenso `onBeforeUnmount(closeViewer)` samt Kommentar.
 
 Template:
@@ -1057,6 +1087,7 @@ Template:
             :attachments="mailStore.messageBody.attachments"
             :busy-part="busyPart"
             :busy-all="busyAll"
+            :can-download-all="canDownloadAll"
             @open="openAttachmentAsync"
             @download="downloadAttachmentAsync"
             @download-all="downloadAllAsync"
@@ -1139,7 +1170,7 @@ Starte holzi mit dem lokalen Build und lade haex-mail (`pnpm ext:dev`). Prüfe m
 4. `.pkpass`: Wallet öffnet den Import-Dialog; eine zweite Datei reiht sich ein.
 5. `.svg`: Toast "Keine App zum Öffnen…", Speichern funktioniert.
 6. "Alle herunterladen": ein Ordner-Dialog, alle Dateien liegen einzeln im Ordner, keine ZIP; zweiter Durchlauf legt `name (2).ext` an und überschreibt nichts.
-7. Android: Der Eintrag "Alle herunterladen" scheitert dort mit "nicht verfügbar", weil es keinen Ordner-Dialog gibt (bekannte Einschränkung, siehe unten).
+7. Android/iOS: Der Eintrag "Alle herunterladen" fehlt im Menü, einzelne Anhänge lassen sich weiter öffnen und speichern.
 
 Alles, was abweicht, vor dem Merge beheben.
 
@@ -1164,6 +1195,6 @@ Nutze `superpowers:finishing-a-development-branch` für jedes Repo. Reihenfolge 
 
 ## Bekannte Einschränkungen
 
-- **Android/iOS:** `save_files` braucht einen Ordner-Dialog und fehlt dort. "Alle herunterladen" meldet einen Fehler. Eine Lösung (Android Storage Access Framework, ein Dokument-Baum) ist ein eigenes Vorhaben.
+- **Android/iOS:** `save_files` braucht einen Ordner-Dialog und fehlt dort. haex-mail lässt "Alle herunterladen" auf diesen Plattformen weg (Entscheidung des Nutzers), erkennbar an `haexVault.state.context.platform`.
 - **Typen außerhalb der Host-Liste** (`svg`, `html`, `xml`, Ausführbares) lassen sich nur speichern, nicht ansehen.
 - **`TauriDialogs::offer_pass`** ist nicht unit-getestet (braucht eine laufende App); Abdeckung über Task D1.
