@@ -117,4 +117,9 @@ describe('design check CLI: findings and exceptions', () => {
     const files = { ...THEME, 'notes.md': 'bg-blue-500 #fff\n', 'x.json': '{"c":"#fff"}\n' }
     assert.equal(run(repo(files, base)).code, 0)
   })
+
+  it('never reads node_modules, even when it is tracked', () => {
+    const files = { ...THEME, 'node_modules/pkg/a.vue': '<div class="bg-blue-500"/>\n' }
+    assert.equal(run(repo(files, base)).code, 0)
+  })
 })
