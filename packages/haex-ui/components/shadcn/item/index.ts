@@ -13,7 +13,7 @@ export { default as ItemSeparator } from "./Separator.vue"
 export { default as ItemTitle } from "./Title.vue"
 
 export const itemVariants = cva(
-  "group/item flex items-center border-b border-border text-sm transition-all hover:bg-accent active:bg-accent/70 [a]:hover:bg-accent/50 [a]:transition-colors duration-100 flex-wrap outline-none focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-1",
+  "group/item flex items-center border-b border-border text-sm transition-all hover:bg-hover active:bg-hover/70 [a]:hover:bg-hover/50 [a]:transition-colors duration-100 flex-wrap outline-none focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-1",
   {
     variants: {
       variant: {
