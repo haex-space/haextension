@@ -1,14 +1,15 @@
 import { execFileSync } from 'node:child_process'
 
-import { ConfigError } from './config.ts'
+import { ConfigError } from './config.js'
 
 const EXTENSIONS = /\.(?:vue|ts|css|html)$/
 
 /** `*` stays inside a path segment, `**` crosses segments, `?` is one character. */
-export function globToRegExp(glob: string): RegExp {
+/** @param {string} glob */
+export function globToRegExp(glob) {
   let out = ''
   for (let i = 0; i < glob.length; i++) {
-    const c = glob[i]!
+    const c = glob[i]
     if (c === '*') {
       if (glob[i + 1] === '*') {
         i++
@@ -23,13 +24,15 @@ export function globToRegExp(glob: string): RegExp {
   return new RegExp(`^${out}$`)
 }
 
-export function matchesGlob(path: string, glob: string): boolean {
+/** @param {string} path @param {string} glob */
+export function matchesGlob(path, glob) {
   return globToRegExp(glob).test(path)
 }
 
 /** The tracked source files below `dir` (paths relative to it), narrowed by `include` when given. */
-export function listFiles(dir: string, include?: string[]): string[] {
-  let output: string
+/** @param {string} dir @param {string[]} [include] @returns {string[]} */
+export function listFiles(dir, include) {
+  let output
   try {
     output = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
       cwd: dir,

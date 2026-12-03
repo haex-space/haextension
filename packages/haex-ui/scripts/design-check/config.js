@@ -1,32 +1,29 @@
 import { readFileSync } from 'node:fs'
 import { isAbsolute } from 'node:path'
 
-/** An exception as written; the fields are checked later so that a mistake is a finding, not a crash. */
-export interface RawException {
-  path?: unknown
-  rules?: unknown
-  reason?: unknown
-}
-
-export interface CheckConfig {
-  themeFile: string
-  migration: boolean
-  include?: string[]
-  exceptions: RawException[]
-}
+/**
+ * An exception as written; the fields are checked later so that a mistake is a finding, not a crash.
+ * @typedef {{ path?: unknown, rules?: unknown, reason?: unknown }} RawException
+ * @typedef {{ themeFile: string, migration: boolean, include?: string[], exceptions: RawException[] }} CheckConfig
+ */
 
 /** A usage or configuration error: exit code 2. */
 export class ConfigError extends Error {}
 
-export function parseConfig(text: string): CheckConfig {
-  let data: unknown
+/**
+ * @param {string} text
+ * @returns {CheckConfig}
+ */
+export function parseConfig(text) {
+  /** @type {unknown} */
+  let data
   try {
     data = JSON.parse(text)
   } catch (error) {
-    throw new ConfigError(`config is not valid JSON: ${(error as Error).message}`)
+    throw new ConfigError(`config is not valid JSON: ${/** @type {Error} */ (error).message}`)
   }
   if (data === null || typeof data !== 'object' || Array.isArray(data)) throw new ConfigError('config must be a JSON object')
-  const c = data as Record<string, unknown>
+  const c = /** @type {Record<string, unknown>} */ (data)
 
   if (typeof c.themeFile !== 'string' || !c.themeFile) throw new ConfigError('"themeFile" must be a non-empty string')
   if (isAbsolute(c.themeFile) || c.themeFile.split(/[\\/]/).includes('..')) {
@@ -44,13 +41,14 @@ export function parseConfig(text: string): CheckConfig {
   return {
     themeFile: c.themeFile,
     migration: c.migration === true,
-    include: c.include as string[] | undefined,
-    exceptions: (c.exceptions ?? []) as RawException[],
+    include: /** @type {string[] | undefined} */ (c.include),
+    exceptions: /** @type {RawException[]} */ (c.exceptions ?? []),
   }
 }
 
-export function readConfig(path: string): CheckConfig {
-  let text: string
+/** @param {string} path */
+export function readConfig(path) {
+  let text
   try {
     text = readFileSync(path, 'utf8')
   } catch {
