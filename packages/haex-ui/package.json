@@ -17,8 +17,14 @@
     "plugins",
     "assets",
     "components.json",
+    "scripts",
+    "DESIGN.md",
     "README.md"
   ],
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "check:design": "node scripts/check-design.ts"
+  },
   "publishConfig": {
     "access": "public"
   },
