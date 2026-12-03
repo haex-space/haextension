@@ -1,5 +1,7 @@
 import { watch } from 'vue'
 
+// Node 22's native TypeScript test runner needs this extension; the consuming app's tsconfig does not enable it.
+// @ts-expect-error TS5097: keep the .ts path for Node's ESM loader.
 import { applyTokens, type StyleTarget } from './tokens.ts'
 
 /** What the layer needs of the SDK's `$haexVault`: a ref of the state with the host's context (duck-typed, no SDK import). */
