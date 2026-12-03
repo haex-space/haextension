@@ -1,6 +1,12 @@
 /* Class strings kept in lib/ (e.g. the floating label) are not in the components consumers scan */
 @source "../../lib";
 
+/* Roomier than Tailwind's 0.25rem, closer to haex-vault 2.x: every spacing utility (h-9, p-3, gap-2 ...)
+   scales with it. Not `inline`, so a consumer can still change the unit at runtime. */
+@theme {
+  --spacing: 0.275rem;
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -16,10 +22,12 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-foreground: var(--tertiary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-hover: var(--hover);
+  --color-hover-foreground: var(--hover-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-error: var(--error);
@@ -40,8 +48,8 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-hover-foreground: var(--sidebar-hover-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 }
@@ -51,20 +59,22 @@
      they paint light under the light text of the dark theme. */
   color-scheme: light;
   --radius: 0.625rem;
-  --background: oklch(0.955 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.65 0.17 180);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: oklch(0.955 0.009 240);
+  --foreground: oklch(0.145 0.02 240);
+  --card: oklch(0.99 0.002 240);
+  --card-foreground: oklch(0.145 0.02 240);
+  --popover: oklch(0.99 0.002 240);
+  --popover-foreground: oklch(0.145 0.02 240);
+  --primary: oklch(0.628 0.137 237);
+  --primary-foreground: oklch(0.145 0 0);
+  --secondary: oklch(0.62 0.21 322);
+  --secondary-foreground: oklch(0.145 0 0);
+  --tertiary: oklch(0.84 0.17 90);
+  --tertiary-foreground: oklch(0.145 0 0);
+  --muted: oklch(0.97 0.006 240);
+  --muted-foreground: oklch(0.53 0.02 240);
+  --hover: oklch(0.97 0.006 240);
+  --hover-foreground: oklch(0.205 0.02 240);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
   --error: oklch(0.577 0.245 27.325);
@@ -73,40 +83,42 @@
   --success-foreground: oklch(0.985 0 0);
   --warning: oklch(0.745 0.15 74.304);
   --warning-foreground: oklch(0.145 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.922 0.016 240);
+  --input: oklch(0.922 0.016 240);
+  --ring: oklch(0.628 0.137 237);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.955 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.955 0.009 240);
+  --sidebar-foreground: oklch(0.145 0.02 240);
+  --sidebar-primary: oklch(0.628 0.137 237);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-hover: oklch(0.97 0.006 240);
+  --sidebar-hover-foreground: oklch(0.205 0.02 240);
+  --sidebar-border: oklch(0.922 0.016 240);
+  --sidebar-ring: oklch(0.628 0.137 237);
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.205 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.7 0.15 180);
+  --background: oklch(0.205 0.02 240);
+  --foreground: oklch(0.985 0.003 240);
+  --card: oklch(0.205 0.02 240);
+  --card-foreground: oklch(0.985 0.003 240);
+  --popover: oklch(0.205 0.02 240);
+  --popover-foreground: oklch(0.985 0.003 240);
+  --primary: oklch(0.7 0.153 237);
   --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.74 0.2 322);
+  --secondary-foreground: oklch(0.145 0 0);
+  --tertiary: oklch(0.86 0.16 90);
+  --tertiary-foreground: oklch(0.145 0 0);
+  --muted: oklch(0.269 0.02 240);
+  --muted-foreground: oklch(0.708 0.02 240);
+  --hover: oklch(0.269 0.02 240);
+  --hover-foreground: oklch(0.985 0.003 240);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
   --error: oklch(0.577 0.245 27.325);
@@ -115,20 +127,118 @@
   --success-foreground: oklch(0.985 0 0);
   --warning: oklch(0.645 0.15 74.304);
   --warning-foreground: oklch(0.985 0 0);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
+  --border: oklch(0.269 0.02 240);
+  --input: oklch(0.35 0.02 240);
+  --ring: oklch(0.7 0.153 237);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.35 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  --sidebar: oklch(0.205 0.02 240);
+  --sidebar-foreground: oklch(0.985 0.003 240);
+  --sidebar-primary: oklch(0.7 0.153 237);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-hover: oklch(0.35 0.02 240);
+  --sidebar-hover-foreground: oklch(0.985 0.003 240);
+  --sidebar-border: oklch(0.269 0.02 240);
+  --sidebar-ring: oklch(0.7 0.153 237);
+}
+
+/* Small screens (below Tailwind's `md`, the width of the window manager's compact mode): one place makes
+   everything bigger, whoever drew it, so a component needs no `max-md:` class of its own.
+   Not in a layer, so it wins over the utility classes of the components. `haex-dense` opts a
+   deliberately small element out. */
+
+/* Text: every `text-xs` .. `text-lg` is read from these variables, a step up each; `text-sm` is what
+   the body text of a phone should be. */
+@media (max-width: 767px) {
+  :root {
+    --text-xs: 0.875rem;
+    --text-xs--line-height: calc(1.25 / 0.875);
+    --text-sm: 1rem;
+    --text-sm--line-height: calc(1.5 / 1);
+    --text-base: 1rem;
+    --text-lg: 1.1875rem;
+    --text-lg--line-height: calc(1.75 / 1.1875);
+  }
+
+  /* A least touch height for every button a component drew itself (the layer's carry a `data-slot` and
+     get their sizes below). Inline elements ignore it, so links in a text stay as they are. */
+  button:not([data-slot], .haex-dense),
+  [role='button']:not([data-slot], .haex-dense) {
+    min-height: 2.75rem;
+  }
+}
+
+/* The layer's own controls. Only a control that still has one of the layer's sizes grows: one a caller
+   gave a size of its own (a tiny icon button, a chip) stays as it was. The sizes are `h-9` (default),
+   `h-10` (lg), `h-8` (sm) and `size-*` (icon). */
+@media (max-width: 767px) {
+  [data-slot='button'].h-9,
+  [data-slot='button'].h-10,
+  [data-slot='button'].size-9,
+  [data-slot='button'].size-10 {
+    height: 3rem;
+  }
+
+  [data-slot='button'].size-9,
+  [data-slot='button'].size-10 {
+    width: 3rem;
+  }
+
+  [data-slot='button'].h-8,
+  [data-slot='button'].size-8 {
+    height: 2.75rem;
+  }
+
+  [data-slot='button'].size-8 {
+    width: 2.75rem;
+  }
+
+  /* Icons in the grown buttons: the layer's 1rem (`size-4`) next to 1rem text looks lost. */
+  [data-slot='button'].h-9 :where(.size-4, svg:not([class*='size-'])),
+  [data-slot='button'].h-10 :where(.size-4, svg:not([class*='size-'])),
+  [data-slot='button'].h-8 :where(.size-4, svg:not([class*='size-'])),
+  [data-slot='button'].size-8 :where(.size-4, svg:not([class*='size-'])),
+  [data-slot='button'].size-9 :where(.size-4, svg:not([class*='size-'])),
+  [data-slot='button'].size-10 :where(.size-4, svg:not([class*='size-'])) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* Fields: a text input, the input group `UiInput` is made of (the floating label centres itself on its
+     height) and a select's trigger. */
+  [data-slot='input'].h-9,
+  [data-slot='input-group'].h-9,
+  button[role='combobox'].h-9 {
+    height: 3rem;
+  }
+
+  [data-slot='textarea'] {
+    font-size: 1rem;
+  }
+}
+
+/* The entries of every menu and list popup (dropdown, context menu, submenu, select) are as tall as the
+   buttons, so a finger hits the one it means. Reka UI gives them all these roles. Their icons grow with
+   the text. */
+@media (max-width: 767px) {
+  [role='menuitem'],
+  [role='menuitemcheckbox'],
+  [role='menuitemradio'],
+  [role='option'] {
+    min-height: 3rem;
+  }
+
+  :where(
+      [role='menuitem'],
+      [role='menuitemcheckbox'],
+      [role='menuitemradio'],
+      [role='option']
+    )
+    :where(.size-4, .h-4, svg:not([class*='size-'])) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
 }
