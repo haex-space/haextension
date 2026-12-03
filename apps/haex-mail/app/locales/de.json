@@ -14,9 +14,11 @@
       "alreadyInTrash": "Diese Nachrichten sind schon im Papierkorb. Endgültiges Löschen wird nicht unterstützt.",
       "alreadyArchived": "Diese Nachrichten sind schon im Archiv.",
       "openAttachmentFailed": "Keine App zum Öffnen des Anhangs gefunden – er lässt sich über den Download-Knopf speichern.",
+      "saveAttachmentsFailed": "{count} Anhang/Anhänge konnten nicht gespeichert werden.",
       "moveFailed": "{count} Nachricht(en) konnten nicht verschoben werden und sind wieder in der Liste: {reason}"
     },
     "quoteHeader": "Am {date} schrieb {sender}:",
+    "attachmentsSaved": "{count} Anhang/Anhänge gespeichert.",
     "forwardAttachmentsFailed": "{count} Anhang/Anhänge konnten nicht geladen werden und fehlen in der Weiterleitung.",
     "forwardHeader": "---------- Weitergeleitete Nachricht ----------",
     "forwardFrom": "Von",

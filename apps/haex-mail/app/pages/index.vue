@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Menu, Pencil, Reply, Search, Trash2 } from "@lucide/vue";
+import { ArrowLeft, Menu, Pencil, Search } from "@lucide/vue";
 import { toast } from "vue-sonner";
 import { mailboxDisplayName, roleLabelKey } from "~/lib/mail";
 import type { ReplyContext, ReplyMode } from "~/stores/mail/reply";
@@ -224,42 +224,23 @@ const { showSetup, currentAccount, initError, onRefresh, onSetupComplete } =
           v-if="showFullscreenMessage && mailStore.messageBody"
           class="fixed inset-0 z-50 bg-background flex flex-col"
         >
-          <header class="h-14 shrink-0 border-b border-border flex items-center gap-1 px-2">
-            <UiButton
-              variant="ghost"
-              size="icon-lg"
-              :icon="ArrowLeft"
-              :aria-label="t('back')"
-              @click="showFullscreenMessage = false"
-            />
-            <span class="flex-1" />
-            <UiButton
-              variant="ghost"
-              size="icon-lg"
-              :icon="Reply"
-              :aria-label="t('reply')"
-              @click="onReplyFromView(); showFullscreenMessage = false"
-            />
-            <MailMoreMenu
-              @reply-all="onComposeFromView('reply-all'); showFullscreenMessage = false"
-              @forward="onComposeFromView('forward'); showFullscreenMessage = false"
-            />
-            <UiButton
-              variant="ghost"
-              size="icon-lg"
-              :icon="Trash2"
-              :aria-label="t('delete')"
-              @click="onDeleteFromView(); showFullscreenMessage = false"
-            />
-          </header>
           <MessageView
             class="flex-1 min-h-0"
-            :show-actions="false"
             @reply="onReplyFromView(); showFullscreenMessage = false"
             @reply-all="onComposeFromView('reply-all'); showFullscreenMessage = false"
             @forward="onComposeFromView('forward'); showFullscreenMessage = false"
             @delete="onDeleteFromView(); showFullscreenMessage = false"
-          />
+          >
+            <template #leading>
+              <UiButton
+                variant="ghost"
+                size="icon-lg"
+                :icon="ArrowLeft"
+                :aria-label="t('back')"
+                @click="showFullscreenMessage = false"
+              />
+            </template>
+          </MessageView>
         </div>
       </Transition>
     </div>
@@ -283,55 +264,24 @@ const { showSetup, currentAccount, initError, onRefresh, onSetupComplete } =
       </header>
 
       <!-- Normal mobile header -->
-      <header v-else class="h-14 shrink-0 border-b border-border flex items-center gap-1 px-2">
-        <!-- Message detail: back + reply + delete -->
-        <template v-if="mailStore.selectedMessageId">
-          <UiButton
-            variant="ghost"
-            size="icon-lg"
-            :icon="ArrowLeft"
-            :aria-label="t('back')"
-            @click="mailStore.selectMessage(null)"
-          />
-          <span class="flex-1" />
-          <UiButton
-            variant="ghost"
-            size="icon-lg"
-            :icon="Reply"
-            :aria-label="t('reply')"
-            @click="onReplyFromView"
-          />
-          <MailMoreMenu
-            @reply-all="onComposeFromView('reply-all')"
-            @forward="onComposeFromView('forward')"
-          />
-          <UiButton
-            variant="ghost"
-            size="icon-lg"
-            :icon="Trash2"
-            :aria-label="t('delete')"
-            @click="onDeleteFromView"
-          />
-        </template>
+      <header v-else-if="!mailStore.selectedMessageId" class="h-14 shrink-0 border-b border-border flex items-center gap-1 px-2">
         <!-- Folder list: menu + title + search + sort -->
-        <template v-else>
-          <UiButton
-            variant="ghost"
-            size="icon-lg"
-            :icon="Menu"
-            :aria-label="t('menu')"
-            @click="sheetOpen = true"
-          />
-          <span class="flex-1 truncate font-medium">{{ mobileTitle }}</span>
-          <UiButton
-            variant="ghost"
-            size="icon-lg"
-            :icon="Search"
-            :aria-label="t('search')"
-            @click="mailStore.isSearching = true"
-          />
-          <MailSortMenu />
-        </template>
+        <UiButton
+          variant="ghost"
+          size="icon-lg"
+          :icon="Menu"
+          :aria-label="t('menu')"
+          @click="sheetOpen = true"
+        />
+        <span class="flex-1 truncate font-medium">{{ mobileTitle }}</span>
+        <UiButton
+          variant="ghost"
+          size="icon-lg"
+          :icon="Search"
+          :aria-label="t('search')"
+          @click="mailStore.isSearching = true"
+        />
+        <MailSortMenu />
       </header>
 
       <MessageList
@@ -345,12 +295,21 @@ const { showSetup, currentAccount, initError, onRefresh, onSetupComplete } =
       <MessageView
         v-else
         class="flex-1 min-h-0"
-        :show-actions="false"
         @reply="onReplyFromView"
         @reply-all="onComposeFromView('reply-all')"
         @forward="onComposeFromView('forward')"
         @delete="onDeleteFromView"
-      />
+      >
+        <template #leading>
+          <UiButton
+            variant="ghost"
+            size="icon-lg"
+            :icon="ArrowLeft"
+            :aria-label="t('back')"
+            @click="mailStore.selectMessage(null)"
+          />
+        </template>
+      </MessageView>
 
       <ShadcnSheet v-model:open="sheetOpen">
         <ShadcnSheetContent side="left" class="w-[85%] max-w-sm p-0 gap-0">
@@ -394,8 +353,6 @@ de:
   compose: Neue Nachricht
   back: Zurück
   allAccounts: Alle Konten
-  reply: Antworten
-  delete: Löschen
   search: Suchen
 en:
   loading: Loading…
@@ -405,7 +362,5 @@ en:
   compose: New message
   back: Back
   allAccounts: All accounts
-  reply: Reply
-  delete: Delete
   search: Search
 </i18n>
