@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { applyTokens } from '../lib/tokens.ts'
+const { applyTokens } = await import(new URL('../lib/tokens.ts', import.meta.url).href)
 
 /** An element with a `style` that records what is set on it, as `<html>` would. */
 function stubElement(initial: Record<string, string> = {}) {

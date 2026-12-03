@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 
 import { ref } from 'vue'
 
-import { bindHostTokens } from '../lib/apply-host-tokens.ts'
+const { bindHostTokens } = await import(new URL('../lib/apply-host-tokens.ts', import.meta.url).href)
 
 function stubElement() {
   const props = new Map<string, string>()
