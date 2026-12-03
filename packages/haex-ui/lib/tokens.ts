@@ -239,3 +239,25 @@ export function checkTokenParity(
   }
   return problems
 }
+
+/** The part of an element `applyTokens` needs: `document.documentElement` or a test stub. */
+export interface StyleTarget {
+  style: {
+    setProperty(name: string, value: string): void
+    removeProperty(name: string): unknown
+  }
+}
+
+/**
+ * Applies a map a host sent to `el.style` and returns the names it set (pass them back with the next map).
+ * Entries that are unknown or invalid are dropped; names set by an earlier map that the new one lacks are removed.
+ * It never touches a property it did not set itself.
+ */
+export function applyTokens(el: StyleTarget, next: unknown, applied: ReadonlySet<string>): Set<string> {
+  const map = parseTokenMap(next)
+  for (const name of applied) {
+    if (!(name in map)) el.style.removeProperty(name)
+  }
+  for (const [name, value] of Object.entries(map)) el.style.setProperty(name, value)
+  return new Set(Object.keys(map))
+}
