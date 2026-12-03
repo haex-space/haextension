@@ -1,0 +1,92 @@
+import { NAMED_COLOURS } from '../../lib/tokens.ts'
+
+export type Rule = 'colour-literal' | 'palette-class' | 'arbitrary-colour' | 'old-neutral' | 'token-parity' | 'exception'
+
+/** The rules an exception may silence. */
+export const COLOUR_RULES = ['colour-literal', 'palette-class', 'arbitrary-colour'] as const
+export const SILENCEABLE_RULES: readonly string[] = [...COLOUR_RULES, 'old-neutral']
+
+export interface Finding {
+  rule: Rule
+  file: string
+  /** 1-based; 0 for a finding about a file as a whole or the config. */
+  line: number
+  match: string
+  message: string
+}
+
+const PALETTE =
+  'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose'
+const UTILITY =
+  'bg|text|border(?:-[xytblrse])?|ring(?:-offset)?|from|via|to|fill|stroke|outline|decoration|divide|shadow|caret|accent|placeholder'
+
+const PALETTE_CLASS = new RegExp(`(?<![\\w-])(?:${UTILITY})-(?:${PALETTE})-(?:50|[1-9]00|950)(?![\\w-])`, 'g')
+const ARBITRARY = new RegExp(`(?<![\\w-])(?:${UTILITY})-\\[([^\\]\\s]+)\\]`, 'g')
+const HEX = /(?<![\w&.#/-])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})(?![\w-])/gi
+const COLOUR_FUNCTION = /(?<![\w.-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*[-+.\d][^)]*\)/g
+const COLOUR_FUNCTION_WIDE =
+  /(?<![\w.-])color\(\s*(?:srgb|srgb-linear|display-p3|a98-rgb|prophoto-rgb|rec2020|xyz|xyz-d50|xyz-d65)\b[^)]*\)/g
+const OLD_UTILITY = new RegExp(
+  `(?<![\\w-])(?:${UTILITY})-(?:sidebar-accent|secondary|accent)(?:-foreground)?(?![\\w-])`,
+  'g',
+)
+const OLD_VARIABLE = /(?<![\w-])--(?:sidebar-accent|secondary|accent)(?:-foreground)?(?![\w-])/g
+
+const NOT_A_BRAND_COLOUR = new Set(['black', 'white', 'transparent', 'currentcolor', 'current', 'inherit'])
+
+/** A hex match is an HTML anchor, an SVG reference or a number (`#1234`), not a colour. */
+function isReference(line: string, index: number, match: string): boolean {
+  const before = line.slice(Math.max(0, index - 8), index)
+  if (/(?:url\(|href=["']|to=["']|for=["'])$/.test(before)) return true
+  if (/^#\d+$/.test(match) && (match.length === 5 || match.length === 9)) return true
+  return false
+}
+
+function isColourContent(content: string): boolean {
+  const value = content.toLowerCase()
+  if (NOT_A_BRAND_COLOUR.has(value)) return false
+  if (/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(value)) return true
+  if (/^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*[-+.\d]/.test(value)) return true
+  return NAMED_COLOURS.has(value)
+}
+
+/** Findings of one source file. `file` is only copied into the findings. */
+export function scanText(file: string, text: string, options: { migration: boolean }): Finding[] {
+  const findings: Finding[] = []
+  const lines = text.split(/\r?\n/)
+  lines.forEach((line, i) => {
+    const lineNo = i + 1
+    const add = (rule: Rule, match: string, message: string) => findings.push({ rule, file, line: lineNo, match, message })
+    const arbitrarySpans: Array<[number, number]> = []
+
+    for (const m of line.matchAll(PALETTE_CLASS)) {
+      add('palette-class', m[0], 'Use a role (primary, secondary, tertiary) or a surface token instead of a palette colour.')
+    }
+    for (const m of line.matchAll(ARBITRARY)) {
+      if (!isColourContent(m[1]!)) continue
+      arbitrarySpans.push([m.index!, m.index! + m[0].length])
+      add('arbitrary-colour', m[0], 'Use a token instead of a fixed colour in brackets.')
+    }
+    const insideArbitrary = (index: number) => arbitrarySpans.some(([a, b]) => index >= a && index < b)
+
+    for (const m of line.matchAll(HEX)) {
+      if (insideArbitrary(m.index!) || isReference(line, m.index!, m[0])) continue
+      add('colour-literal', m[0], 'Use a token (bg-primary, var(--primary)) instead of a colour literal.')
+    }
+    for (const re of [COLOUR_FUNCTION, COLOUR_FUNCTION_WIDE]) {
+      for (const m of line.matchAll(re)) {
+        if (insideArbitrary(m.index!)) continue
+        add('colour-literal', m[0], 'Use a token (bg-primary, var(--primary)) instead of a colour literal.')
+      }
+    }
+
+    if (options.migration) {
+      for (const re of [OLD_UTILITY, OLD_VARIABLE]) {
+        for (const m of line.matchAll(re)) {
+          add('old-neutral', m[0], 'Decide: a neutral surface becomes muted or hover (sidebar-hover); a brand use keeps secondary.')
+        }
+      }
+    }
+  })
+  return findings.sort((a, b) => a.line - b.line)
+}

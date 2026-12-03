@@ -1,0 +1,11 @@
+{
+  "themeFile": "assets/css/theme.css",
+  "migration": false,
+  "exceptions": [
+    {
+      "path": "tests/**",
+      "rules": ["colour-literal", "palette-class", "arbitrary-colour", "old-neutral"],
+      "reason": "Tests and their fixtures hold colours and old class names on purpose: they are the input of the theme and check tests."
+    }
+  ]
+}
