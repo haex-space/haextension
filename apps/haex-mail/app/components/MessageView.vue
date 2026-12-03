@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronRight, Download, Loader2, Reply, Trash2 } from "@lucide/vue";
 import { toast } from "vue-sonner";
+import { attachmentFileName } from "~/lib/attachments";
 import { getAvatarColor, getAvatarInitials } from "~/lib/avatar";
 import { formatAddressList } from "~/lib/mail";
 import { getErrorMessage } from "~/lib/utils";
@@ -12,12 +13,6 @@ import {
   stripExternalHtml,
 } from "~/lib/mailHtml";
 
-// Vue casts an absent optional boolean prop to `false` unless a default is
-// given, so without this the desktop 3-column view (which passes no
-// show-actions attribute at all) would also suppress its own header.
-const props = withDefaults(defineProps<{ showActions?: boolean }>(), {
-  showActions: true,
-});
 const emit = defineEmits<{ reply: []; replyAll: []; forward: []; delete: [] }>();
 
 const { t, locale } = useI18n();
@@ -45,14 +40,13 @@ const formatTimeLine = (ts: number | undefined) => {
 const primarySender = computed(() => mailStore.messageBody?.envelope.from?.[0]);
 
 const {
-  viewer,
   busyPart,
+  busyAll,
+  canDownloadAll,
   inlineImages,
-  closeViewer,
-  effectiveType,
   openAttachmentAsync,
   downloadAttachmentAsync,
-  onViewerOpenChange,
+  downloadAllAsync,
 } = useMessageAttachments();
 
 // --- Body rendering ---
@@ -167,10 +161,8 @@ const loadExternalAsync = async () => {
   }
 };
 
-// A different message unmounts the current attachments — drop any viewer and
-// reset the per-message "load external content" approval.
+// A different message resets the per-message "load external content" approval.
 watch(() => mailStore.selectedMessageId, () => {
-  closeViewer();
   remoteApproved.value = false;
   inlinedHtml.value = null;
   // Clear a stale in-flight load so the new message's banner isn't stuck in
@@ -181,37 +173,34 @@ watch(() => mailStore.selectedMessageId, () => {
   iframeHeight.value = null;
   hoveredUrl.value = null;
 });
-// Unmounting (route change, fullscreen overlay teardown) must still invalidate
-// any in-flight open so it can't assign a viewer after teardown — the watcher
-// above won't fire on unmount.
-onBeforeUnmount(closeViewer);
 </script>
 
 <template>
   <article class="h-full flex flex-col relative">
-    <div
-      v-if="!mailStore.messageBody && !mailStore.isLoadingMessage"
-      class="flex-1 grid place-items-center text-sm text-muted-foreground"
+    <!-- One header for every layout: the page puts its back button into the `leading` slot. -->
+    <header
+      v-if="mailStore.messageBody || mailStore.isLoadingMessage"
+      class="h-14 shrink-0 border-b border-border flex items-center gap-1 px-2"
     >
-      <p>{{ t("selectPrompt") }}</p>
-    </div>
-
-    <div
-      v-else-if="mailStore.isLoadingMessage"
-      class="flex-1 grid place-items-center text-sm text-muted-foreground"
-    >
-      <p>{{ t("loading") }}</p>
-    </div>
-
-    <template v-else-if="mailStore.messageBody">
-      <!-- Fixed action bar: only rendered when MessageView provides its own
-           chrome (desktop 3-column layout). In mobile/fullscreen the page
-           already renders an equivalent fixed header above this component. -->
-      <header
-        v-if="props.showActions !== false"
-        class="h-12 shrink-0 border-b border-border flex items-center gap-1 px-2"
+      <slot name="leading" />
+      <h1
+        v-if="mailStore.messageBody"
+        class="flex-1 min-w-0 truncate px-2 text-base font-semibold"
+        :title="mailStore.messageBody.envelope.subject ?? undefined"
       >
-        <span class="flex-1" />
+        {{ mailStore.messageBody.envelope.subject ?? t("noSubject") }}
+      </h1>
+      <span v-else class="flex-1" />
+      <template v-if="mailStore.messageBody">
+        <MessageAttachmentsMenu
+          :attachments="mailStore.messageBody.attachments"
+          :busy-part="busyPart"
+          :busy-all="busyAll"
+          :can-download-all="canDownloadAll"
+          @open="openAttachmentAsync"
+          @download="downloadAttachmentAsync"
+          @download-all="downloadAllAsync"
+        />
         <UiButton
           variant="ghost"
           size="icon-lg"
@@ -229,12 +218,25 @@ onBeforeUnmount(closeViewer);
           :aria-label="t('delete')"
           @click="emit('delete')"
         />
-      </header>
+      </template>
+    </header>
 
+    <div
+      v-if="!mailStore.messageBody && !mailStore.isLoadingMessage"
+      class="flex-1 grid place-items-center text-sm text-muted-foreground"
+    >
+      <p>{{ t("selectPrompt") }}</p>
+    </div>
+
+    <div
+      v-else-if="mailStore.isLoadingMessage"
+      class="flex-1 grid place-items-center text-sm text-muted-foreground"
+    >
+      <p>{{ t("loading") }}</p>
+    </div>
+
+    <template v-else-if="mailStore.messageBody">
       <div class="flex-1 min-h-0 overflow-y-auto px-4 py-4">
-        <h1 class="text-xl font-semibold leading-snug mb-3">
-          {{ mailStore.messageBody.envelope.subject ?? t("noSubject") }}
-        </h1>
         <div class="flex items-start gap-3 pb-4 border-b border-border">
           <div
             class="shrink-0 size-14 rounded-full flex items-center justify-center text-base font-bold text-white select-none leading-none"
@@ -326,13 +328,13 @@ onBeforeUnmount(closeViewer);
               <button
                 type="button"
                 class="flex-1 min-w-0 flex items-baseline gap-1.5 text-left hover:underline disabled:no-underline disabled:opacity-60"
-                :disabled="busyPart !== null"
+                :disabled="busyPart !== null || busyAll"
                 :title="t('openAttachment')"
                 @click="openAttachmentAsync(att)"
               >
-                <span class="truncate font-medium">{{ att.filename ?? t("unnamed") }}</span>
+                <span class="truncate font-medium">{{ attachmentFileName(att) }}</span>
                 <span class="shrink-0 text-xs text-muted-foreground">
-                  {{ effectiveType(att) }} ({{ Math.round(att.size / 1024) }} KB)
+                  {{ att.contentType }} ({{ Math.round(att.size / 1024) }} KB)
                 </span>
               </button>
               <Loader2
@@ -343,7 +345,7 @@ onBeforeUnmount(closeViewer);
                 v-else
                 type="button"
                 class="shrink-0 rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-60"
-                :disabled="busyPart !== null"
+                :disabled="busyPart !== null || busyAll"
                 :aria-label="t('downloadAttachment')"
                 @click="downloadAttachmentAsync(att)"
               >
@@ -365,32 +367,6 @@ onBeforeUnmount(closeViewer);
         {{ hoveredUrl }}
       </div>
     </template>
-
-    <!-- Inline attachment viewer (image / text). UiDrawerModal gives a
-         responsive drawer/dialog with focus trap/restore, Escape and
-         outside-click dismissal handled by the underlying primitive. -->
-    <UiDrawerModal
-      :open="!!viewer"
-      :title="viewer?.filename || t('attachment')"
-      :description="t('attachment')"
-      content-class="w-full max-w-[calc(100%-2rem)] sm:max-w-5xl h-[85vh]"
-      @update:open="onViewerOpenChange"
-    >
-      <template #content>
-        <div class="h-full overflow-auto grid place-items-center bg-muted/30">
-          <img
-            v-if="viewer?.kind === 'image'"
-            :src="viewer.url"
-            :alt="viewer.filename"
-            class="max-w-full max-h-full object-contain"
-          >
-          <pre
-            v-else-if="viewer?.kind === 'text'"
-            class="w-full h-full self-start whitespace-pre-wrap font-mono text-sm p-4"
-          >{{ viewer.text }}</pre>
-        </div>
-      </template>
-    </UiDrawerModal>
   </article>
 </template>
 
@@ -405,8 +381,6 @@ de:
   externalBlocked: Externe Inhalte (z. B. Bilder) wurden blockiert.
   loadExternal: Inhalte laden
   attachments: "Anhänge ({count})"
-  attachment: Anhang
-  unnamed: (unbenannt)
   openAttachment: Anhang öffnen
   downloadAttachment: Anhang herunterladen
   reply: Antworten
@@ -421,8 +395,6 @@ en:
   externalBlocked: External content (e.g. images) was blocked.
   loadExternal: Load content
   attachments: "Attachments ({count})"
-  attachment: Attachment
-  unnamed: (unnamed)
   openAttachment: Open attachment
   downloadAttachment: Download attachment
   reply: Reply
