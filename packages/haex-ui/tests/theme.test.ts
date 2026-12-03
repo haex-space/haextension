@@ -30,6 +30,11 @@ describe('theme.css and the token lists', () => {
     assert.ok(checkTokenParity(css, { host: HOST_TOKEN_NAMES, fixed: [...FIXED_TOKEN_NAMES, 'primary'] }).includes('overlap: primary'))
   })
 
+  it('includes named CSS colours in token parity checks', () => {
+    const withNamedColour = css.replace('--chart-5: oklch(0.769 0.188 70.08);', '--chart-5: oklch(0.769 0.188 70.08);\n  --extra: red;')
+    assert.ok(checkTokenParity(withNamedColour, { host: HOST_TOKEN_NAMES, fixed: FIXED_TOKEN_NAMES }).includes('unlisted: extra'))
+  })
+
   it('declares no name of the old neutral meaning and no brand-from/brand-to', () => {
     for (const name of [...Object.keys(theme.root), ...Object.keys(theme.dark), ...theme.mapped]) {
       assert.ok(!/^(sidebar-)?accent/.test(name), name)
@@ -45,6 +50,12 @@ describe('theme.css and the token lists', () => {
 
   it('keeps spacing runtime-changeable and sets the unit of haex-vault', () => {
     assert.match(css, /@theme\s*\{\s*--spacing:\s*0\.275rem;\s*\}/)
+  })
+
+  it('keeps dense controls out of the compact mobile size rules', () => {
+    assert.match(css, /\[data-slot='button'\]:not\(\.haex-dense\)\.size-8/)
+    assert.match(css, /\[data-slot='input'\]:not\(\.haex-dense\)\.h-9/)
+    assert.match(css, /\[role='menuitem'\]:not\(\.haex-dense\)/)
   })
 })
 

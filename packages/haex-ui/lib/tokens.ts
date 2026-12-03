@@ -73,8 +73,22 @@ const NAMED_COLOURS = new Set(
 )
 
 const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
-const COLOUR_FUNCTION = /^(?:rgb|rgba|hsl|hsla|oklch|oklab)\(\s*[-+\d.%a-z\s,/]*\)$/i
-const COLOUR_MIX = /^color-mix\(\s*in\s+[a-z0-9-]+(?:\s+(?:shorter|longer|increasing|decreasing)\s+hue)?\s*,(.+)\)$/is
+const CSS_NUMBER = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?'
+const CSS_COMPONENT = `(?:${CSS_NUMBER}%?|none)`
+const CSS_ALPHA = `(?:${CSS_NUMBER}%?|none)`
+const CSS_RGB_FUNCTION = new RegExp(
+  `^rgba?\\(\\s*(?:${CSS_COMPONENT}\\s*,\\s*${CSS_COMPONENT}\\s*,\\s*${CSS_COMPONENT}(?:\\s*,\\s*${CSS_ALPHA})?|${CSS_COMPONENT}\\s+${CSS_COMPONENT}\\s+${CSS_COMPONENT}(?:\\s*\\/\\s*${CSS_ALPHA})?)\\s*\\)$`,
+  'i',
+)
+const CSS_HSL_FUNCTION = new RegExp(
+  `^hsla?\\(\\s*(?:${CSS_NUMBER}(?:deg|grad|rad|turn)?|none)\\s*(?:,\\s*|\\s+)${CSS_COMPONENT}\\s*(?:,\\s*|\\s+)${CSS_COMPONENT}(?:\\s*(?:,\\s*|\\s*\\/\\s*)${CSS_ALPHA})?\\s*\\)$`,
+  'i',
+)
+const CSS_OK_FUNCTION = new RegExp(
+  `^(?:oklch|oklab)\\(\\s*${CSS_COMPONENT}\\s+${CSS_COMPONENT}\\s+${CSS_COMPONENT}(?:\\s*\\/\\s*${CSS_ALPHA})?\\s*\\)$`,
+  'i',
+)
+const COLOUR_MIX = /^color-mix\(\s*in\s+(?:srgb|srgb-linear|display-p3|a98-rgb|prophoto-rgb|rec2020|xyz|xyz-d50|xyz-d65|hsl|hwb|lab|lch|oklab|oklch)(?:\s+(?:shorter|longer|increasing|decreasing)\s+hue)?\s*,(.+)\)$/is
 const MIX_STOP = /^(.*?)(?:\s+\d+(?:\.\d+)?%)?$/s
 
 /** Splits at the commas that are not inside parentheses. */
@@ -100,7 +114,7 @@ export function isCssColour(value: unknown): value is string {
   if (typeof value !== 'string') return false
   const v = value.trim()
   if (!v || v.length > 200) return false
-  if (HEX.test(v) || COLOUR_FUNCTION.test(v)) return true
+  if (HEX.test(v) || CSS_RGB_FUNCTION.test(v) || CSS_HSL_FUNCTION.test(v) || CSS_OK_FUNCTION.test(v)) return true
   if (NAMED_COLOURS.has(v.toLowerCase())) return true
   const mix = COLOUR_MIX.exec(v)
   if (!mix) return false
@@ -127,8 +141,6 @@ export function parseTokenMap(input: unknown): Record<string, string> {
   }
   return out
 }
-
-const COLOUR_VALUE = /^(?:oklch|oklab|rgb|rgba|hsl|hsla|color-mix)\(|^#[0-9a-f]{3,8}$/i
 
 export interface ThemeColours {
   /** Colour variables declared in the top-level `:root` rule(s), name without `--`. */
@@ -172,7 +184,7 @@ function colourDeclarations(body: string): Record<string, string> {
   const out: Record<string, string> = {}
   for (const m of body.matchAll(/(?:^|[;{\s])--([a-z0-9-]+)\s*:\s*([^;{}]+);/gi)) {
     const value = m[2]!.trim()
-    if (COLOUR_VALUE.test(value)) out[m[1]!] = value
+    if (isCssColour(value)) out[m[1]!] = value
   }
   return out
 }
