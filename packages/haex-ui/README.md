@@ -31,20 +31,52 @@ export default defineNuxtConfig({
 @source "../../../node_modules/@haex-space/ui/components";
 @custom-variant dark (&:is(.dark *));
 
-:root { --primary: oklch(0.65 0.17 180); }
-.dark { --primary: oklch(0.7 0.15 180); }
-
 @layer base {
   * { @apply border-border outline-ring/50; }
   body { @apply bg-background text-foreground; }
 }
 ```
 
+The layer's defaults are the haex look; an app declares no colour, spacing or radius of its own (see
+[DESIGN.md](./DESIGN.md)). The one exception is a user's choice made at runtime, below.
+
 The `@source` line is required: Tailwind v4 does not scan `node_modules` on
 its own. Adjust the relative path to where your CSS file lives.
 
 Dark mode is opt-in: add the `dark` class to `<html>` (for example via
 `@nuxtjs/color-mode` with `classSuffix: ''`).
+
+## Colours: roles, surfaces, host and check
+
+Three **brand roles** (`primary`, `secondary`, `tertiary`, each with a `-foreground`) and neutral **surfaces**
+(`muted`, `hover`, `sidebar-hover`, `border`, ...). Use them as utilities (`bg-primary`, `bg-muted`) or variables
+(`var(--primary)`); never a colour literal or a palette class. The roles and when to use which are in
+[DESIGN.md](./DESIGN.md). The tokens a host may change are listed in `lib/tokens.ts` (`HOST_TOKEN_NAMES`).
+
+`secondary` and `accent` used to be neutral surfaces: neutral now means `muted` and `hover`, and `bg-secondary` is a
+brand colour. There is no alias for the old names.
+
+**Colours from the host.** An app that extends the layer applies `context.tokens` of the host (the SDK's
+`$haexVault.state`) to its own `<html>` through `plugins/apply-host-tokens.client.ts`, so the user's choice of colours
+reaches the extension. Without the SDK, or with a host that sends none, the defaults stay.
+
+**Check.** `pnpm check:design` finds colour literals, palette classes, arbitrary colour values and, in migration mode,
+the old neutral names. It reads `design-check.config.json` (paths relative to that file); exceptions need a reason:
+
+```json
+{
+  "themeFile": "packages/haex-ui/assets/css/theme.css",
+  "migration": false,
+  "exceptions": [{ "path": "apps/haex-tetris/**", "reason": "A game with its own palette." }]
+}
+```
+
+Another repository installs the layer as a dev dependency pinned to a commit and runs the script from there:
+
+```bash
+pnpm add -D "github:haex-space/haextension#<full-commit-sha>&path:/packages/haex-ui"
+node node_modules/@haex-space/ui/scripts/check-design.js
+```
 
 ## Inputs with a floating label
 
