@@ -67,6 +67,7 @@ describe('design check rules', () => {
   it('finds named colour literals in style declarations but ignores token names and URLs', () => {
     const line = (s: string) => scanText('x.css', s, { migration: false }).map((f) => f.match)
     assert.deepEqual(line('.button { color: red; border: 1px solid blue; }'), ['red', 'blue'])
+    assert.deepEqual(line('  color: red;\n  border: 1px solid blue;'), ['red', 'blue'])
     assert.deepEqual(line('.button { color: var(--red); background: url(red.png); font-family: red; }'), [])
   })
 })
