@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 
-import { FIXED_TOKEN_NAMES, HOST_TOKEN_NAMES } from '../lib/tokens.ts'
+const { FIXED_TOKEN_NAMES, HOST_TOKEN_NAMES } = await import(new URL('../lib/tokens.ts', import.meta.url).href)
 
 const doc = readFileSync(new URL('../DESIGN.md', import.meta.url), 'utf8')
 const css = readFileSync(new URL('../assets/css/theme.css', import.meta.url), 'utf8')
