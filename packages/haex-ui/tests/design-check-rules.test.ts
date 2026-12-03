@@ -63,4 +63,10 @@ describe('design check rules', () => {
     assert.deepEqual(line('a = "#abc" + "#ABCDEF80"'), ['#abc', '#ABCDEF80'])
     assert.deepEqual(line('see #1234 and #12'), [])
   })
+
+  it('finds named colour literals in style declarations but ignores token names and URLs', () => {
+    const line = (s: string) => scanText('x.css', s, { migration: false }).map((f) => f.match)
+    assert.deepEqual(line('.button { color: red; border: 1px solid blue; }'), ['red', 'blue'])
+    assert.deepEqual(line('.button { color: var(--red); background: url(red.png); font-family: red; }'), [])
+  })
 })
