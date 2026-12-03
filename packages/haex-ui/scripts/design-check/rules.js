@@ -21,6 +21,10 @@ const HEX = /(?<![\w&.#/-])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})(?![\w-])/g
 const COLOUR_FUNCTION = /(?<![\w.-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*[-+.\d][^)]*\)/g
 const COLOUR_FUNCTION_WIDE =
   /(?<![\w.-])color\(\s*(?:srgb|srgb-linear|display-p3|a98-rgb|prophoto-rgb|rec2020|xyz|xyz-d50|xyz-d65)\b[^)]*\)/g
+const NAMED_COLOUR_DECLARATION = new RegExp(
+  `(?:^|[;{,]\\s*)(?:color|background(?:-color)?|border(?:-(?:top|right|bottom|left|block|inline))?(?:-color)?|outline(?:-color)?|box-shadow|text-shadow|text-decoration(?:-color)?|column-rule(?:-color)?|fill|stroke|accent-color|caret-color|stop-color|flood-color|lighting-color)\\s*:\\s*[^;}]*?(?<![\\w-])(${[...NAMED_COLOURS].join('|')})(?![\\w-])`,
+  'gi',
+)
 const OLD_UTILITY = new RegExp(
   `(?<![\\w-])(?:${UTILITY})-(?:sidebar-accent|secondary|accent)(?:-foreground)?(?![\\w-])`,
   'g',
@@ -83,6 +87,13 @@ export function scanText(file, text, options) {
         if (insideArbitrary(m.index)) continue
         add('colour-literal', m[0], 'Use a token (bg-primary, var(--primary)) instead of a colour literal.')
       }
+    }
+    for (const m of line.matchAll(NAMED_COLOUR_DECLARATION)) {
+      if (NOT_A_BRAND_COLOUR.has(m[1].toLowerCase())) continue
+      const colourIndex = m.index + m[0].lastIndexOf(m[1])
+      if (insideArbitrary(colourIndex)) continue
+      if (line.lastIndexOf('url(', colourIndex) > line.lastIndexOf(')', colourIndex)) continue
+      add('colour-literal', m[1], 'Use a token instead of a named colour literal.')
     }
 
     if (options.migration) {
