@@ -126,13 +126,8 @@ defineExpose({ focus });
   border: none !important;
 }
 
-/* Hover-Effekt für Light und Dark Mode */
+/* Hover-Effekt für Light und Dark Mode: ein Zehntel der Textfarbe */
 :deep([data-slot="button"]:hover) {
-  background-color: rgba(0, 0, 0, 0.1) !important;
-}
-
-:deep(.dark [data-slot="button"]:hover),
-:deep([data-slot="button"]:hover:is(.dark *)) {
-  background-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: color-mix(in oklab, var(--foreground) 10%, transparent) !important;
 }
 </style>

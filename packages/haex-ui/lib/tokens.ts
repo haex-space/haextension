@@ -53,7 +53,7 @@ export const FIXED_TOKEN_NAMES: readonly string[] = [
 
 const HOST_NAMES = new Set(HOST_TOKEN_NAMES)
 
-const NAMED_COLOURS = new Set(
+export const NAMED_COLOURS = new Set(
   (
     'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood ' +
     'cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod ' +
