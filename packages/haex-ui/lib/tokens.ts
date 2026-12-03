@@ -127,3 +127,103 @@ export function parseTokenMap(input: unknown): Record<string, string> {
   }
   return out
 }
+
+const COLOUR_VALUE = /^(?:oklch|oklab|rgb|rgba|hsl|hsla|color-mix)\(|^#[0-9a-f]{3,8}$/i
+
+export interface ThemeColours {
+  /** Colour variables declared in the top-level `:root` rule(s), name without `--`. */
+  root: Record<string, string>
+  /** Colour variables declared in the top-level `.dark` rule(s). */
+  dark: Record<string, string>
+  /** Names that `@theme inline` maps with `--color-<name>: var(--<name>)`. */
+  mapped: Set<string>
+}
+
+/** The top-level rules of a stylesheet as `[prelude, body]` pairs (comments removed, nested blocks kept in the body). */
+function topLevelRules(css: string): Array<[string, string]> {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const rules: Array<[string, string]> = []
+  let depth = 0
+  let preludeStart = 0
+  let bodyStart = 0
+  let prelude = ''
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (c === '{') {
+      if (depth === 0) {
+        prelude = text.slice(preludeStart, i).trim()
+        bodyStart = i + 1
+      }
+      depth++
+    } else if (c === '}') {
+      depth--
+      if (depth === 0) {
+        rules.push([prelude, text.slice(bodyStart, i)])
+        preludeStart = i + 1
+      }
+    } else if (c === ';' && depth === 0) {
+      preludeStart = i + 1
+    }
+  }
+  return rules
+}
+
+function colourDeclarations(body: string): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const m of body.matchAll(/(?:^|[;{\s])--([a-z0-9-]+)\s*:\s*([^;{}]+);/gi)) {
+    const value = m[2]!.trim()
+    if (COLOUR_VALUE.test(value)) out[m[1]!] = value
+  }
+  return out
+}
+
+/** Reads the colour variables of a theme stylesheet: `:root`, `.dark` and the `@theme inline` mappings. */
+export function parseThemeColours(themeCss: string): ThemeColours {
+  const result: ThemeColours = { root: {}, dark: {}, mapped: new Set() }
+  for (const [prelude, body] of topLevelRules(themeCss)) {
+    if (prelude === ':root') Object.assign(result.root, colourDeclarations(body))
+    else if (prelude === '.dark') Object.assign(result.dark, colourDeclarations(body))
+    else if (prelude === '@theme inline') {
+      for (const m of body.matchAll(/--color-([a-z0-9-]+)\s*:\s*var\(--([a-z0-9-]+)\)\s*;/gi)) {
+        if (m[1] === m[2]) result.mapped.add(m[1]!)
+      }
+    }
+  }
+  return result
+}
+
+/** The stylesheet without its top-level `:root` and `.dark` rules and without comments (what must hold no colour literal). */
+export function withoutThemeValues(themeCss: string): string {
+  return topLevelRules(themeCss)
+    .filter(([prelude]) => prelude !== ':root' && prelude !== '.dark')
+    .map(([prelude, body]) => `${prelude} {${body}}`)
+    .join('\n')
+}
+
+/**
+ * The differences between the colour variables of a theme and the token lists; empty when they agree.
+ * Each line names the problem and the token (`missing-in-dark: tertiary`).
+ */
+export function checkTokenParity(
+  themeCss: string,
+  lists: { host: readonly string[]; fixed: readonly string[] },
+): string[] {
+  const { root, dark, mapped } = parseThemeColours(themeCss)
+  const problems: string[] = []
+  const known = new Set([...lists.host, ...lists.fixed])
+  for (const name of lists.host) {
+    if (lists.fixed.includes(name)) problems.push(`overlap: ${name}`)
+  }
+  for (const name of known) {
+    if (!(name in root)) problems.push(`missing-in-root: ${name}`)
+    if (!(name in dark)) problems.push(`missing-in-dark: ${name}`)
+    if (!mapped.has(name)) problems.push(`unmapped: ${name}`)
+  }
+  for (const name of new Set([...Object.keys(root), ...Object.keys(dark)])) {
+    if (!known.has(name)) problems.push(`unlisted: ${name}`)
+  }
+  for (const name of mapped) {
+    if (!known.has(name)) problems.push(`mapped-but-unlisted: ${name}`)
+  }
+  return problems
+}
