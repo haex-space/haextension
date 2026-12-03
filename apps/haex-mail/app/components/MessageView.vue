@@ -179,7 +179,7 @@ watch(() => mailStore.selectedMessageId, () => {
   <article class="h-full flex flex-col relative">
     <!-- One header for every layout: the page puts its back button into the `leading` slot. -->
     <header
-      v-if="mailStore.messageBody || mailStore.isLoadingMessage"
+      v-if="$slots.leading || mailStore.messageBody || mailStore.isLoadingMessage"
       class="h-14 shrink-0 border-b border-border flex items-center gap-1 px-2"
     >
       <slot name="leading" />

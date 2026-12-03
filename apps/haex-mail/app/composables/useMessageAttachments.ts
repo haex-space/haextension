@@ -27,8 +27,6 @@ export const useMessageAttachments = () => {
     return bytes;
   };
 
-  // Anzeige und Typ-Erkennung übernimmt der Host: er nimmt die Endung notfalls aus dem
-  // MIME-Typ, zeigt Bilder, Text und PDFs und bietet `.pkpass` dem Wallet an.
   // partIndex currently being fetched (drives the per-row spinner).
   const busyPart = ref<number | null>(null);
   // "Save all" is running (one fetch per attachment, then one folder dialog).
@@ -40,6 +38,8 @@ export const useMessageAttachments = () => {
     });
   };
 
+  // The host picks the file ending from the MIME type if the name has none, shows images, text
+  // and PDFs, and offers `.pkpass` files to the wallet.
   const openAttachmentAsync = async (att: AttachmentJson) => {
     const row = currentRow.value;
     if (!row || busyPart.value !== null || busyAll.value) return;
@@ -72,8 +72,9 @@ export const useMessageAttachments = () => {
     }
   };
 
-  // All attachments of the open message into one folder, no archive. Fetched one after the other
-  // so a message with many large parts does not hold them all in flight at once.
+  // All attachments of the open message into one folder, no archive. Fetching one after the other
+  // only avoids concurrent IMAP loads: all parts are still held in memory together (roughly 2-3x
+  // the total size at peak, including the base64 encoding), which is accepted for now.
   const downloadAllAsync = async () => {
     const row = currentRow.value;
     const body = mailStore.messageBody;
@@ -82,14 +83,26 @@ export const useMessageAttachments = () => {
     busyAll.value = true;
     try {
       const files: { fileName: string; data: Uint8Array }[] = [];
+      let fetchFailures = 0;
       for (const att of body.attachments) {
-        const b64 = await mailStore.fetchAttachmentBase64Async(row, att.partIndex);
-        files.push({ fileName: attachmentFileName(att), data: base64ToBytes(b64) });
+        try {
+          const b64 = await mailStore.fetchAttachmentBase64Async(row, att.partIndex);
+          files.push({ fileName: attachmentFileName(att), data: base64ToBytes(b64) });
+        } catch (err) {
+          // The remaining parts are still saved; the failure is counted in the toast below.
+          console.warn("[haex-mail] failed to fetch attachment", err);
+          fetchFailures++;
+        }
+      }
+      if (files.length === 0) {
+        toast.error($i18n.t("mail.errors.saveAttachmentsFailed", { count: fetchFailures }));
+        return;
       }
       const result = await haexVault.client.filesystem.saveFilesAsync(files);
       if (!result) return; // cancelled
-      if (result.failed.length > 0) {
-        toast.error($i18n.t("mail.errors.saveAttachmentsFailed", { count: result.failed.length }));
+      const failed = result.failed.length + fetchFailures;
+      if (failed > 0) {
+        toast.error($i18n.t("mail.errors.saveAttachmentsFailed", { count: failed }));
       } else {
         toast.success($i18n.t("mail.attachmentsSaved", { count: result.saved.length }));
       }
