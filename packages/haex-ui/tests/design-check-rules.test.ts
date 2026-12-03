@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 
-import { scanText, type Finding } from '../scripts/design-check/rules.ts'
+import { scanText } from '../scripts/design-check/rules.js'
 
 function scan(name: string, migration = false): Array<[string, number, string]> {
   const text = readFileSync(new URL(`./fixtures/design-check/${name}`, import.meta.url), 'utf8')
-  return scanText(name, text, { migration }).map((f: Finding) => [f.rule, f.line, f.match])
+  return scanText(name, text, { migration }).map((f) => [f.rule, f.line, f.match])
 }
 
 describe('design check rules', () => {

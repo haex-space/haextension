@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
 
-const CLI = new URL('../scripts/check-design.ts', import.meta.url).pathname
+const CLI = new URL('../scripts/check-design.js', import.meta.url).pathname
 
 /** A scratch git checkout with the given files (and an optional config object or raw text). */
 function repo(files: Record<string, string>, config?: unknown, git = true): string {
