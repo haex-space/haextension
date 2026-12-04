@@ -236,26 +236,34 @@ watch(() => mailStore.selectedMessageId, () => {
 
     <template v-else-if="mailStore.messageBody">
       <div class="flex-1 min-h-0 overflow-y-auto px-4 py-4">
-        <div class="flex items-start gap-3 pb-4 border-b border-border">
+        <div class="@container pb-4 border-b border-border">
           <div
-            class="shrink-0 size-14 rounded-full flex items-center justify-center text-base font-bold text-white select-none leading-none"
-            :class="getAvatarColor(primarySender?.email ?? '')"
+            class="grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-2 @md:grid-cols-[auto_1fr_auto]"
           >
-            {{ getAvatarInitials(primarySender?.name, primarySender?.email ?? '') }}
-          </div>
-          <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm flex-1 min-w-0">
-            <dt class="text-muted-foreground">{{ t("from") }}</dt>
-            <dd>{{ formatAddressList(mailStore.messageBody.envelope.from) }}</dd>
-            <dt class="text-muted-foreground">{{ t("to") }}</dt>
-            <dd>{{ formatAddressList(mailStore.messageBody.envelope.to) }}</dd>
-            <template v-if="mailStore.messageBody.envelope.cc?.length">
-              <dt class="text-muted-foreground">Cc</dt>
-              <dd>{{ formatAddressList(mailStore.messageBody.envelope.cc) }}</dd>
-            </template>
-          </dl>
-          <div class="shrink-0 text-sm text-muted-foreground text-right leading-snug">
-            <div>{{ formatDateLine(mailStore.messageBody.envelope.internalDate) }}</div>
-            <div>{{ formatTimeLine(mailStore.messageBody.envelope.internalDate) }}</div>
+            <div
+              class="shrink-0 size-14 rounded-full flex items-center justify-center text-base font-bold text-white select-none leading-none"
+              :class="getAvatarColor(primarySender?.email ?? '')"
+            >
+              {{ getAvatarInitials(primarySender?.name, primarySender?.email ?? '') }}
+            </div>
+            <dl
+              class="grid grid-cols-1 gap-y-2 text-sm min-w-0 @md:grid-cols-[auto_1fr] @md:gap-x-3 @md:gap-y-1"
+            >
+              <dt class="text-xs text-muted-foreground @md:text-sm">{{ t("from") }}</dt>
+              <dd class="-mt-1.5 wrap-break-word @md:mt-0">{{ formatAddressList(mailStore.messageBody.envelope.from) }}</dd>
+              <dt class="text-xs text-muted-foreground @md:text-sm">{{ t("to") }}</dt>
+              <dd class="-mt-1.5 wrap-break-word @md:mt-0">{{ formatAddressList(mailStore.messageBody.envelope.to) }}</dd>
+              <template v-if="mailStore.messageBody.envelope.cc?.length">
+                <dt class="text-xs text-muted-foreground @md:text-sm">Cc</dt>
+                <dd class="-mt-1.5 wrap-break-word @md:mt-0">{{ formatAddressList(mailStore.messageBody.envelope.cc) }}</dd>
+              </template>
+            </dl>
+            <div
+              class="col-start-2 flex gap-x-2 text-sm text-muted-foreground leading-snug @md:col-start-3 @md:block @md:shrink-0 @md:text-right"
+            >
+              <div>{{ formatDateLine(mailStore.messageBody.envelope.internalDate) }}</div>
+              <div>{{ formatTimeLine(mailStore.messageBody.envelope.internalDate) }}</div>
+            </div>
           </div>
         </div>
 
