@@ -23,21 +23,21 @@
 **Step 1: Worktrees für holzi und SDK anlegen**
 
 ```bash
-cd ~/Projekte/holzi
+# Im Root des haex-vault-Repositories:
 git check-ignore .worktrees || echo ".worktrees/" >> .git/info/exclude
 git worktree add .worktrees/extension-open-save -b feat/extension-open-and-save-files
-cd ~/Projekte/haex-vault-sdk
+# Im Root des haex-vault-sdk-Repositories:
 git check-ignore .worktrees || echo ".worktrees/" >> .git/info/exclude
 git worktree add .worktrees/save-files -b feat/filesystem-save-files
 ```
 
-Der haex-mail-Worktree existiert: `~/Projekte/haextension/.worktrees/haex-mail-attachments`.
+Der haex-mail-Worktree liegt im Repository unter `.worktrees/haex-mail-attachments`.
 
 ---
 
 # Teil A: holzi (Host)
 
-Arbeitsverzeichnis: `~/Projekte/holzi/.worktrees/extension-open-save/src-tauri`. Tests: `cargo test extensions::fs::`. Beim ersten Lauf baut Tauri lange; fehlen Systembibliotheken (webkit2gtk), meldet `cargo` das sofort.
+Arbeitsverzeichnis: `src-tauri` im Worktree `.worktrees/extension-open-save` des haex-vault-Repositories. Tests: `cargo test extensions::fs::`. Beim ersten Lauf baut Tauri lange; fehlen Systembibliotheken (webkit2gtk), meldet `cargo` das sofort.
 
 ### Task A1: Endung aus dem MIME-Typ für `open_file`
 
@@ -402,7 +402,7 @@ fn saving_files_never_overwrites_and_numbers_equal_names() {
         &ctx,
         json!([
             { "fileName": "a.txt", "data": b64(b"neu1") },
-            { "fileName": "A.TXT", "data": b64(b"neu2") },
+            { "fileName": "a.txt", "data": b64(b"neu2") },
             { "fileName": "../../b.txt", "data": b64(b"b") },
         ]),
     )
@@ -410,7 +410,7 @@ fn saving_files_never_overwrites_and_numbers_equal_names() {
 
     assert_eq!(std::fs::read(folder.join("a.txt")).unwrap(), b"alt");
     assert_eq!(std::fs::read(folder.join("a (2).txt")).unwrap(), b"neu1");
-    assert_eq!(std::fs::read(folder.join("A (2).TXT")).unwrap(), b"neu2");
+    assert_eq!(std::fs::read(folder.join("a (3).txt")).unwrap(), b"neu2");
     assert_eq!(std::fs::read(folder.join("b.txt")).unwrap(), b"b");
     let names: Vec<_> = saved["saved"]
         .as_array()
@@ -418,7 +418,7 @@ fn saving_files_never_overwrites_and_numbers_equal_names() {
         .iter()
         .map(|f| f["fileName"].as_str().unwrap().to_owned())
         .collect();
-    assert_eq!(names, ["a (2).txt", "A (2).TXT", "b.txt"]);
+    assert_eq!(names, ["a (2).txt", "a (3).txt", "b.txt"]);
 }
 
 #[test]
@@ -619,7 +619,7 @@ git commit -m "docs(extensions): document save_files and the new open_file behav
 
 # Teil B: haex-vault-sdk
 
-Arbeitsverzeichnis: `~/Projekte/haex-vault-sdk/.worktrees/save-files`. Erst `pnpm install`. Tests: `pnpm vitest run src/api/__tests__/filesystem.test.ts`. Das Repo nutzt release-please: die Version nicht von Hand ändern, ein `feat:`-Commit genügt.
+Arbeitsverzeichnis: Worktree `.worktrees/save-files` des haex-vault-sdk-Repositories. Erst `pnpm install`. Tests: `pnpm vitest run src/api/__tests__/filesystem.test.ts`. Das Repo nutzt release-please: die Version nicht von Hand ändern, ein `feat:`-Commit genügt.
 
 ### Task B1: `saveFilesAsync`
 
@@ -740,7 +740,7 @@ Danach pushen, PR öffnen, mergen, Release abwarten (release-please). Die veröf
 
 # Teil C: haex-mail
 
-Arbeitsverzeichnis: `~/Projekte/haextension/.worktrees/haex-mail-attachments/apps/haex-mail`. Erst im Wurzelverzeichnis `pnpm install`. Bis das SDK veröffentlicht ist: `pnpm link ~/Projekte/haex-vault-sdk/.worktrees/save-files` in `apps/haex-mail` (nach `pnpm build` im SDK). Diese Verlinkung nicht committen. Tests: `pnpm vitest run`.
+Arbeitsverzeichnis: `apps/haex-mail` im haextension-Worktree `.worktrees/haex-mail-attachments`. Erst im haextension-Repository-Root `pnpm install`. Bis das SDK veröffentlicht ist: den SDK-Worktree `.worktrees/save-files` über einen lokal aufgelösten Pfad mit `pnpm link <SDK-save-files-worktree>` in `apps/haex-mail` verknüpfen (nach `pnpm build` im SDK). Diese Verlinkung nicht committen. Tests: `pnpm vitest run`.
 
 ### Task C1: Dateiname eines Anhangs
 
@@ -778,9 +778,14 @@ describe("attachmentFileName", () => {
   it("uses the name of the part", () => {
     expect(attachmentFileName(part("Rechnung.pdf"))).toBe("Rechnung.pdf");
   });
+  it("adds the extension for an unnamed attachment based on its content type", () => {
+    expect(attachmentFileName(part(undefined))).toBe("attachment-3.pdf");
+  });
+  it("adds the extension to an explicit name that has no extension", () => {
+    expect(attachmentFileName(part("Rechnung"))).toBe("Rechnung.pdf");
+  });
   it("falls back to the part index for a part without a usable name", () => {
-    expect(attachmentFileName(part(undefined))).toBe("attachment-3");
-    expect(attachmentFileName(part("  "))).toBe("attachment-3");
+    expect(attachmentFileName(part("  "))).toBe("attachment-3.pdf");
   });
 });
 ```
@@ -792,9 +797,28 @@ describe("attachmentFileName", () => {
 ```ts
 import type { AttachmentJson } from "~/database/schemas";
 
-/** The name an attachment is opened and saved under; the host adds an ending from its type. */
-export const attachmentFileName = (att: AttachmentJson) =>
-  att.filename?.trim() || `attachment-${att.partIndex}`;
+const MIME_TYPE_TO_EXTENSION: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/gif": "gif",
+  "image/webp": "webp",
+  "image/svg+xml": "svg",
+  "image/bmp": "bmp",
+  "text/plain": "txt",
+  "text/csv": "csv",
+  "text/markdown": "md",
+};
+
+/** The name an attachment is opened and saved under. */
+export const attachmentFileName = (att: AttachmentJson) => {
+  const name = att.filename?.trim() || `attachment-${att.partIndex}`;
+  if (name.includes(".")) return name;
+
+  const mediaType = att.contentType.split(";", 1)[0]?.trim().toLowerCase();
+  const extension = mediaType ? MIME_TYPE_TO_EXTENSION[mediaType] : undefined;
+  return extension ? `${name}.${extension}` : name;
+};
 
 /**
  * Whether "download all" is offered: it needs the host's folder dialog, which Android and iOS
@@ -850,6 +874,25 @@ Ersetze den Abschnitt von `// Many servers label attachments …` bis einschlie�
   const busyPart = ref<number | null>(null);
   // "Save all" is running (one fetch per attachment, then one folder dialog).
   const busyAll = ref(false);
+  let openGeneration = 0;
+  let openPending = false;
+  let disposed = false;
+
+  watch(() => mailStore.selectedMessageId, () => {
+    openGeneration++;
+    if (openPending) {
+      openPending = false;
+      busyPart.value = null;
+    }
+  });
+  onBeforeUnmount(() => {
+    disposed = true;
+    openGeneration++;
+    if (openPending) {
+      openPending = false;
+      busyPart.value = null;
+    }
+  });
 
   const saveAttachmentAsync = async (att: AttachmentJson, b64: string) => {
     await haexVault.client.filesystem.saveFileAsync(base64ToBytes(b64), {
@@ -860,9 +903,17 @@ Ersetze den Abschnitt von `// Many servers label attachments …` bis einschlie�
   const openAttachmentAsync = async (att: AttachmentJson) => {
     const row = currentRow.value;
     if (!row || busyPart.value !== null || busyAll.value) return;
+    const generation = ++openGeneration;
+    openPending = true;
     busyPart.value = att.partIndex;
     try {
       const b64 = await mailStore.fetchAttachmentBase64Async(row, att.partIndex);
+      if (
+        disposed ||
+        generation !== openGeneration ||
+        currentRow.value?.id !== row.id
+      ) return;
+
       const { success } = await haexVault.client.filesystem.openFileAsync(
         base64ToBytes(b64),
         { fileName: attachmentFileName(att), mimeType: att.contentType },
@@ -871,7 +922,10 @@ Ersetze den Abschnitt von `// Many servers label attachments …` bis einschlie�
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
-      busyPart.value = null;
+      if (generation === openGeneration) {
+        openPending = false;
+        busyPart.value = null;
+      }
     }
   };
 

@@ -31,6 +31,25 @@ export const useMessageAttachments = () => {
   const busyPart = ref<number | null>(null);
   // "Save all" is running (one fetch per attachment, then one folder dialog).
   const busyAll = ref(false);
+  let openGeneration = 0;
+  let openPending = false;
+  let disposed = false;
+
+  watch(() => mailStore.selectedMessageId, () => {
+    openGeneration++;
+    if (openPending) {
+      openPending = false;
+      busyPart.value = null;
+    }
+  });
+  onBeforeUnmount(() => {
+    disposed = true;
+    openGeneration++;
+    if (openPending) {
+      openPending = false;
+      busyPart.value = null;
+    }
+  });
 
   const saveAttachmentAsync = async (att: AttachmentJson, b64: string) => {
     await haexVault.client.filesystem.saveFileAsync(base64ToBytes(b64), {
@@ -43,9 +62,17 @@ export const useMessageAttachments = () => {
   const openAttachmentAsync = async (att: AttachmentJson) => {
     const row = currentRow.value;
     if (!row || busyPart.value !== null || busyAll.value) return;
+    const generation = ++openGeneration;
+    openPending = true;
     busyPart.value = att.partIndex;
     try {
       const b64 = await mailStore.fetchAttachmentBase64Async(row, att.partIndex);
+      if (
+        disposed ||
+        generation !== openGeneration ||
+        currentRow.value?.id !== row.id
+      ) return;
+
       const { success } = await haexVault.client.filesystem.openFileAsync(
         base64ToBytes(b64),
         { fileName: attachmentFileName(att), mimeType: att.contentType },
@@ -54,7 +81,10 @@ export const useMessageAttachments = () => {
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
-      busyPart.value = null;
+      if (generation === openGeneration) {
+        openPending = false;
+        busyPart.value = null;
+      }
     }
   };
 
