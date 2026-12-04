@@ -241,13 +241,13 @@ watch(() => mailStore.selectedMessageId, () => {
             class="grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-2 @md:grid-cols-[auto_1fr_auto]"
           >
             <div
-              class="shrink-0 size-14 rounded-full flex items-center justify-center text-base font-bold text-white select-none leading-none"
+              class="row-start-1 shrink-0 size-14 rounded-full flex items-center justify-center text-base font-bold text-white select-none leading-none"
               :class="getAvatarColor(primarySender?.email ?? '')"
             >
               {{ getAvatarInitials(primarySender?.name, primarySender?.email ?? '') }}
             </div>
             <dl
-              class="grid grid-cols-1 gap-y-2 text-sm min-w-0 @md:grid-cols-[auto_1fr] @md:gap-x-3 @md:gap-y-1"
+              class="col-span-2 col-start-1 row-start-2 grid grid-cols-1 gap-y-2 text-sm min-w-0 @md:col-span-1 @md:col-start-2 @md:row-start-1 @md:grid-cols-[auto_1fr] @md:gap-x-3 @md:gap-y-1"
             >
               <dt class="text-xs text-muted-foreground @md:text-sm">{{ t("from") }}</dt>
               <dd class="-mt-1.5 wrap-break-word @md:mt-0">{{ formatAddressList(mailStore.messageBody.envelope.from) }}</dd>
@@ -259,7 +259,7 @@ watch(() => mailStore.selectedMessageId, () => {
               </template>
             </dl>
             <div
-              class="col-start-2 flex gap-x-2 text-sm text-muted-foreground leading-snug @md:col-start-3 @md:block @md:shrink-0 @md:text-right"
+              class="col-start-2 row-start-1 flex gap-x-2 text-sm text-muted-foreground leading-snug @md:col-start-3 @md:block @md:shrink-0 @md:text-right"
             >
               <div>{{ formatDateLine(mailStore.messageBody.envelope.internalDate) }}</div>
               <div>{{ formatTimeLine(mailStore.messageBody.envelope.internalDate) }}</div>
