@@ -43,43 +43,38 @@ const { t } = useI18n();
       </UiButton>
     </ShadcnDropdownMenuTrigger>
     <ShadcnDropdownMenuContent align="end" class="w-80 max-w-[calc(100vw-2rem)]">
-      <!-- Two clearly separated actions per row: the row itself opens the attachment in the
-           host, the outlined button on the right saves it. The divider and the button label make
-           that split visible at a glance instead of relying on a bare icon. -->
-      <ShadcnDropdownMenuItem
-        v-for="att in attachments"
-        :key="att.partIndex"
-        :disabled="busyPart !== null || busyAll"
-        class="gap-2 pr-1.5"
-        @select="emit('open', att)"
-      >
-        <span class="flex-1 min-w-0">
-          <span class="block truncate font-medium">{{ attachmentFileName(att) }}</span>
-          <span class="block text-xs text-muted-foreground">
-            {{ Math.max(1, Math.round(att.size / 1024)) }} KB · {{ t("open") }}
+      <!-- Separate menu items keep opening and saving independently reachable through the
+           dropdown's keyboard navigation. -->
+      <template v-for="att in attachments" :key="att.partIndex">
+        <ShadcnDropdownMenuItem
+          :disabled="busyPart !== null || busyAll"
+          class="gap-2"
+          @select="emit('open', att)"
+        >
+          <span class="flex-1 min-w-0">
+            <span class="block truncate font-medium">{{ attachmentFileName(att) }}</span>
+            <span class="block text-xs text-muted-foreground">
+              {{ Math.max(1, Math.round(att.size / 1024)) }} KB · {{ t("open") }}
+            </span>
           </span>
-        </span>
-        <Loader2
-          v-if="busyPart === att.partIndex"
-          class="size-4 shrink-0 animate-spin text-muted-foreground"
-        />
-        <template v-else>
-          <span aria-hidden="true" class="h-6 w-px shrink-0 bg-border" />
-          <!-- Intentionally mouse/touch only: reka-ui menu items are not tab-focusable, and the
-               header menu is the only attachment surface now that the inline list below the body
-               is gone. -->
-          <button
-            type="button"
-            class="shrink-0 inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs font-medium shadow-xs transition-colors hover:bg-hover hover:text-hover-foreground"
-            :aria-label="t('download')"
-            :title="t('download')"
-            @click.stop.prevent="emit('download', att)"
-          >
-            <Download class="size-3.5 text-current" />
-            {{ t("save") }}
-          </button>
-        </template>
-      </ShadcnDropdownMenuItem>
+          <Loader2
+            v-if="busyPart === att.partIndex"
+            class="size-4 shrink-0 animate-spin text-muted-foreground"
+          />
+        </ShadcnDropdownMenuItem>
+        <ShadcnDropdownMenuItem
+          :disabled="busyPart !== null || busyAll"
+          class="pl-8 text-muted-foreground"
+          @select="emit('download', att)"
+        >
+          <Download class="size-4" />
+          <span class="min-w-0 truncate">{{ t("saveAttachment", { filename: attachmentFileName(att) }) }}</span>
+          <Loader2
+            v-if="busyPart === att.partIndex"
+            class="ml-auto size-4 shrink-0 animate-spin"
+          />
+        </ShadcnDropdownMenuItem>
+      </template>
       <template v-if="canDownloadAll && attachments.length > 1">
         <ShadcnDropdownMenuSeparator />
         <ShadcnDropdownMenuItem :disabled="busyPart !== null || busyAll" @select="emit('downloadAll')">
@@ -96,13 +91,11 @@ const { t } = useI18n();
 de:
   attachments: "Anhänge ({count})"
   open: Öffnen
-  save: Speichern
-  download: Anhang herunterladen
+  saveAttachment: "Speichern: {filename}"
   downloadAll: Alle herunterladen
 en:
   attachments: "Attachments ({count})"
   open: Open
-  save: Save
-  download: Download attachment
+  saveAttachment: "Save: {filename}"
   downloadAll: Download all
 </i18n>
