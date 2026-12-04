@@ -25,8 +25,13 @@ describe("attachmentFileName", () => {
   it("uses the name of the part", () => {
     expect(attachmentFileName(part("Rechnung.pdf"))).toBe("Rechnung.pdf");
   });
+  it("adds the extension for an unnamed attachment based on its content type", () => {
+    expect(attachmentFileName(part(undefined))).toBe("attachment-3.pdf");
+  });
+  it("adds the extension to an explicit name that has no extension", () => {
+    expect(attachmentFileName(part("Rechnung"))).toBe("Rechnung.pdf");
+  });
   it("falls back to the part index for a part without a usable name", () => {
-    expect(attachmentFileName(part(undefined))).toBe("attachment-3");
-    expect(attachmentFileName(part("  "))).toBe("attachment-3");
+    expect(attachmentFileName(part("  "))).toBe("attachment-3.pdf");
   });
 });
