@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { ChevronRight, Download, Loader2, Reply, Trash2 } from "@lucide/vue";
+import { Reply, Trash2 } from "@lucide/vue";
 import { toast } from "vue-sonner";
-import { attachmentFileName } from "~/lib/attachments";
 import { getAvatarColor, getAvatarInitials } from "~/lib/avatar";
 import { formatAddressList } from "~/lib/mail";
 import { getErrorMessage } from "~/lib/utils";
@@ -308,52 +307,6 @@ watch(() => mailStore.selectedMessageId, () => {
           @mouseleave="hoveredUrl = null"
         >{{ part.text }}</a><template v-else>{{ part.text }}</template></template></div>
 
-        <details
-          v-if="mailStore.messageBody.attachments.length > 0"
-          class="group mt-6 pt-4 border-t border-border"
-          open
-        >
-          <summary
-            class="flex items-center gap-1.5 cursor-pointer select-none list-none text-sm font-medium mb-2 [&::-webkit-details-marker]:hidden"
-          >
-            <ChevronRight class="size-4 shrink-0 transition-transform group-open:rotate-90" />
-            {{ t("attachments", { count: mailStore.messageBody.attachments.length }) }}
-          </summary>
-          <ul class="space-y-1.5 text-sm">
-            <li
-              v-for="att in mailStore.messageBody.attachments"
-              :key="att.partIndex"
-              class="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5"
-            >
-              <button
-                type="button"
-                class="flex-1 min-w-0 flex items-baseline gap-1.5 text-left hover:underline disabled:no-underline disabled:opacity-60"
-                :disabled="busyPart !== null || busyAll"
-                :title="t('openAttachment')"
-                @click="openAttachmentAsync(att)"
-              >
-                <span class="truncate font-medium">{{ attachmentFileName(att) }}</span>
-                <span class="shrink-0 text-xs text-muted-foreground">
-                  {{ att.contentType }} ({{ Math.round(att.size / 1024) }} KB)
-                </span>
-              </button>
-              <Loader2
-                v-if="busyPart === att.partIndex"
-                class="size-4 shrink-0 animate-spin text-muted-foreground"
-              />
-              <button
-                v-else
-                type="button"
-                class="shrink-0 rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-60"
-                :disabled="busyPart !== null || busyAll"
-                :aria-label="t('downloadAttachment')"
-                @click="downloadAttachmentAsync(att)"
-              >
-                <Download class="size-4" />
-              </button>
-            </li>
-          </ul>
-        </details>
       </div>
 
       <!-- Browser-style status line: shows the real target of the currently
@@ -380,9 +333,6 @@ de:
   emptyBody: (leer)
   externalBlocked: Externe Inhalte (z. B. Bilder) wurden blockiert.
   loadExternal: Inhalte laden
-  attachments: "Anhänge ({count})"
-  openAttachment: Anhang öffnen
-  downloadAttachment: Anhang herunterladen
   reply: Antworten
   delete: Löschen
 en:
@@ -394,9 +344,6 @@ en:
   emptyBody: (empty)
   externalBlocked: External content (e.g. images) was blocked.
   loadExternal: Load content
-  attachments: "Attachments ({count})"
-  openAttachment: Open attachment
-  downloadAttachment: Download attachment
   reply: Reply
   delete: Delete
 </i18n>
