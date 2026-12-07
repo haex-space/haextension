@@ -63,6 +63,14 @@ Use the layer's components before drawing your own: the `Shadcn*` primitives, an
 - Fields take their focus ring from `primary`; an error is `destructive`.
 - A hover or selected row is `hover`; a chip or a quiet badge is `muted`.
 - Icons come from the layer's icon set at the size the component gives them.
+- `ShadcnCollapsible`: a collapsible region; its trigger is a native button, so Enter and Space operate it.
+- `ShadcnAlert`: a non-modal notice, not dismissible by itself; the `warning` variant only for the loss of a connection
+  or of state, never for a hint (section 2).
+- `UiEntityTile`: a tile for a single thing with an optional switch. The switch is offered only when the thing can be
+  operated; otherwise its state is a badge. `primary` marks what is on, `muted` what is unavailable, and a dimmed tile
+  may be out of date. It never changes its own state: the owner passes the confirmed state back.
+- `UiRoomCard`: a collapsible group of tiles under a title with their number; the header is the control, and it is
+  expanded by default.
 - **A missing building block is added to the layer first and then used everywhere**, not rebuilt locally in an app.
 
 ## 5. Layout
