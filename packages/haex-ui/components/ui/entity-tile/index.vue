@@ -41,7 +41,7 @@ function onTileClick() {
       cn(
         'flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors',
         props.operable && 'cursor-pointer hover:bg-hover',
-        props.operable && props.on && 'border-primary bg-primary/10',
+        props.on && 'border-primary bg-primary/10',
         props.status !== 'available' && 'text-muted-foreground',
         props.stale && 'opacity-50',
         props.class,
