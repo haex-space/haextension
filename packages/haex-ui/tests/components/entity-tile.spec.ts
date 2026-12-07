@@ -26,10 +26,15 @@ describe('UiEntityTile', () => {
     expect(wrapper.emitted('toggle')).toHaveLength(1)
   })
 
-  it('emits toggle once when the tile is clicked', async () => {
+  it('emits toggle once when the text button is clicked', async () => {
     const wrapper = tile()
-    await wrapper.get('[data-slot="entity-tile"]').trigger('click')
+    await wrapper.get('[data-slot="entity-tile"] > button').trigger('click')
     expect(wrapper.emitted('toggle')).toHaveLength(1)
+  })
+
+  it('uses a native button for the operable text area', () => {
+    const button = tile().get('[data-slot="entity-tile"] > button')
+    expect(button.attributes('type')).toBe('button')
   })
 
   it('does not change what it shows by itself: the owner passes the confirmed state back', async () => {

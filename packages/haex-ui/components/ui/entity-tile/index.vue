@@ -26,9 +26,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ toggle: [] }>()
 
-function onTileClick() {
-  if (props.operable) emit("toggle")
-}
 </script>
 
 <template>
@@ -47,17 +44,20 @@ function onTileClick() {
         props.class,
       )
     "
-    @click="onTileClick"
   >
-    <div class="min-w-0">
+    <component
+      :is="props.operable ? 'button' : 'div'"
+      :type="props.operable ? 'button' : undefined"
+      class="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      @click="props.operable && emit('toggle')"
+    >
       <p class="truncate text-sm font-medium">{{ props.name }}</p>
       <p v-if="props.operable" class="truncate text-xs text-muted-foreground">{{ props.state }}</p>
-    </div>
+    </component>
     <Switch
       v-if="props.operable"
       :model-value="props.on"
       :aria-label="props.name"
-      @click.stop
       @update:model-value="emit('toggle')"
     />
     <Badge v-else variant="secondary">{{ props.state }}</Badge>
