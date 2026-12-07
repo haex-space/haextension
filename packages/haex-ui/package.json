@@ -22,7 +22,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test tests/*.test.ts",
+    "test": "node --test tests/*.test.ts && vitest run",
     "check:design": "node scripts/check-design.js"
   },
   "publishConfig": {
@@ -48,13 +48,17 @@
   "devDependencies": {
     "@internationalized/date": "^3.10.1",
     "@lucide/vue": "^1.45.0",
+    "@vitejs/plugin-vue": "^6.0.3",
+    "@vue/test-utils": "^2.4.6",
     "@vueuse/core": "^14.1.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "embla-carousel-vue": "^8.6.0",
+    "jsdom": "^31.0.1",
     "reka-ui": "^2.6.1",
     "tailwind-merge": "^3.4.0",
     "vaul-vue": "^0.4.1",
+    "vitest": "^5.1.2",
     "vue": "^3.5.0",
     "vue-sonner": "^2.0.9"
   }
