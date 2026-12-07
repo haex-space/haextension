@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest'
 
 import EntityTile from '../../components/ui/entity-tile/index.vue'
 
-const props = { name: 'Kitchen light', state: 'on', status: 'available' as const, operable: true, on: true, stale: false }
-const tile = (overrides: Partial<typeof props> = {}) => mount(EntityTile, { props: { ...props, ...overrides } })
+type EntityTileProps = InstanceType<typeof EntityTile>['$props']
+
+const props: EntityTileProps = { name: 'Kitchen light', state: 'on', status: 'available', operable: true, on: true, stale: false }
+const tile = (overrides: Partial<EntityTileProps> = {}) => mount(EntityTile, { props: { ...props, ...overrides } })
 
 describe('UiEntityTile', () => {
   it('shows the name', () => {
@@ -55,6 +57,7 @@ describe('UiEntityTile', () => {
 
   it('shows an entity that is on with the primary colour', () => {
     expect(tile().classes().join(' ')).toMatch(/border-primary/)
+    expect(tile({ operable: false }).classes().join(' ')).toMatch(/border-primary/)
     expect(tile({ on: false }).classes().join(' ')).not.toMatch(/border-primary/)
   })
 
