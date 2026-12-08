@@ -122,6 +122,24 @@ An option may carry a `description` (a second, smaller line, shown in the list o
 button's look (default `secondary`), `action-disabled` keeps the button from acting while the choice
 stays usable.
 
+A second button can sit at the start of the field, for an action on the choice that is not its main one
+(deleting it, say): pass `start-icon` and `start-label` and listen to `@start-action`. It looks like
+the end button, with the icon button's hover colour (`start-hover`, default `primary`);
+`start-disabled` keeps it from acting.
+
+```vue
+<UiSelectAction
+  v-model="vault"
+  :options="vaults"
+  action-label="Öffnen"
+  :start-icon="Trash2"
+  start-label="Löschen"
+  start-hover="destructive"
+  @action="open(vault)"
+  @start-action="askDelete"
+/>
+```
+
 ## Copy and delete buttons
 
 `UiButtonCopy` and `UiButtonDelete` are the one look of "copy this" and "delete this" as icon buttons.

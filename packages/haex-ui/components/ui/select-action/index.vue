@@ -11,6 +11,27 @@
           error ? 'border-destructive' : '',
         ]"
       >
+        <ShadcnInputGroupAddon
+          v-if="startIcon"
+          align="inline-start"
+          class="h-full py-0 pl-0 has-[>button]:ml-0"
+        >
+          <ShadcnInputGroupButton
+            variant="secondary"
+            :disabled="startDisabled || disabled"
+            :aria-label="startLabel"
+            :title="startLabel"
+            :class="[
+              'h-full rounded-none border-0 border-r border-input shadow-none',
+              iconButtonHoverClass(startHover),
+            ]"
+            data-testid="select-start-action"
+            @click="emit('startAction')"
+          >
+            <component :is="startIcon" />
+          </ShadcnInputGroupButton>
+        </ShadcnInputGroupAddon>
+
         <ShadcnSelect
           v-model="model"
           :disabled="disabled"
@@ -116,13 +137,15 @@
 </template>
 
 <script setup lang="ts">
-import type { HTMLAttributes } from "vue";
+import type { Component, HTMLAttributes } from "vue";
 import type { ButtonVariants } from "@/components/shadcn/button";
 import { cn } from "@/lib/utils";
 import {
   floatingLabelBase,
   floatingLabelRestSingle,
 } from "../../../lib/floating-label";
+import { iconButtonHoverClass } from "../../../lib/iconButton";
+import type { UiIconButtonHover } from "../../../lib/iconButton";
 import { useLabelledField } from "../../../lib/useLabelledField";
 
 export type UiSelectActionOption = {
@@ -154,13 +177,22 @@ const props = withDefaults(
     /** Keeps the button from acting while the choice itself stays usable. */
     actionDisabled?: boolean;
     actionVariant?: ButtonVariants["variant"];
+    /** Icon of a second button at the start of the field; without it there is none. */
+    startIcon?: Component;
+    /** Names the start button, for screen readers and the tooltip. Required with `startIcon`. */
+    startLabel?: string;
+    /** Keeps the start button from acting while the choice itself stays usable. */
+    startDisabled?: boolean;
+    /** The hover colour of the start button. */
+    startHover?: UiIconButtonHover;
     id?: string;
   }>(),
-  { actionVariant: "secondary" },
+  { actionVariant: "secondary", startHover: "primary" },
 );
 
 const emit = defineEmits<{
   action: [];
+  startAction: [];
 }>();
 
 const model = defineModel<string | null | undefined>();
