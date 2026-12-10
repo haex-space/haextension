@@ -115,8 +115,9 @@ them: zero findings.
 
 - **FR-001**: Each migrated app, except the four games (FR-011), MUST remove its own fixed `--primary` (and the other
   brand variables it overrides) so the layer's theme and the vault's colours decide.
-- **FR-002**: Each migrated app MUST receive the vault's colours through the layer's plugin, which needs an SDK release
-  that exposes the context tokens (vault-sdk 6.2.0 or later; the workspace pins 5.4.2 today).
+- **FR-002**: Each migrated Nuxt app MUST receive the vault's colours through the layer's plugin, which needs an SDK release
+  that exposes the context tokens (vault-sdk 6.2.0 or later; the workspace pins 5.4.2 for ten apps today). `haex-pass-browser`
+  is the exception (FR-008).
 - **FR-003**: Every old neutral class or variable (`accent`, `accent-foreground`, `sidebar-accent`, neutral `secondary`)
   MUST be replaced by the layer's name with the same look in the default appearance, or by a brand role where the old
   name meant a brand colour.
@@ -131,8 +132,8 @@ them: zero findings.
 - **FR-008**: `haex-pass-browser` MUST adopt the theme of `packages/haex-ui` (today it keeps its own stylesheet), lose its
   fixed `--primary` and pass the check; it uses the layer's default colours and does not follow the vault's colours.
 - **FR-009**: The migration MUST be delivered as one pull request per extension, all under this one specification.
-- **FR-010**: Each extension's SDK bump (from its current version to 6.2.0 or later) MUST be part of that extension's
-  migration pull request.
+- **FR-010**: An extension whose SDK is below 6.2.0 MUST be raised to `^6.4.0` in its own migration pull request (haex-mail
+  resolves to 6.3.0 already; haex-pass-browser resolves to 6.0.0 but follows no live colours, so it needs no bump).
 - **FR-011**: haex-doom, haex-tetris, haex-puzzle and haex-game-unicorn MAY keep their own palette (including a fixed
   `--primary`) as a documented exception with a reason; the neutral rename and the SDK bump still apply to them.
 
@@ -146,8 +147,9 @@ them: zero findings.
 
 ### Measurable Outcomes
 
-- **SC-001**: After a change of the primary colour in the vault, 100% of migrated apps show it in their primary-coloured
-  parts within 1 second, in both schemes.
+- **SC-001**: After a change of the primary colour in the vault, 100% of the migrated Nuxt apps show it in their
+  primary-coloured parts within 1 second, in both schemes; the four games keep their own primary (FR-011) and
+  `haex-pass-browser` keeps the layer's defaults (FR-008).
 - **SC-002**: The layer's check in migration mode reports 0 findings over `apps/**`; the exceptions are listed, each with
   a reason, and no exception covers a whole app without one.
 - **SC-003**: In the default appearance, a before/after comparison of each migrated app's main screens shows no change in
