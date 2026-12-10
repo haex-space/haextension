@@ -56,7 +56,10 @@ export const useMessageAttachments = () => {
     const saved = await haexVault.client.filesystem.saveFileAsync(base64ToBytes(b64), {
       defaultPath: attachmentFileName(att),
     });
-    return saved !== null;
+    if (saved && !saved.success) {
+      toast.error($i18n.t("mail.errors.saveAttachmentsFailed", { count: 1 }));
+    }
+    return saved?.success ?? false;
   };
 
   // Saves the attachment, then shows it — a cancelled save dialog cancels the opening too. The
