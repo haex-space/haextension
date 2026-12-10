@@ -31,7 +31,7 @@ except haex-mail (`^6.3.0`) and haex-pass-browser (`^6.0.0`), which have their o
 only from vault-sdk 6.2.0 (`ApplicationContext.tokens`, vault-sdk v6.2.0). The only breaking change between 5.x and 6.x is
 the contacts type rename (`ContactHolzi*` to `ContactHaexVault*`, v6.0.0); no file under `apps/` or `packages/` uses the
 old names.
-**Decision**: each migration pull request sets its app's dependency to `^6.4.0` and adds its own override key
+**Decision**: each migration pull request of an app below 6.2.0 sets its dependency to `^6.4.0` and adds its own override key
 (`<app>>@haex-space/vault-sdk`) as haex-mail and haex-pass-browser already do; the last pull request removes the global
 `5.4.2` override. **Rationale**: a global bump would change all twelve apps in one pull request (FR-009, FR-010).
 

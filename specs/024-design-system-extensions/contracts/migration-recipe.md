@@ -2,7 +2,7 @@
 
 Order of the commits inside the pull request:
 
-1. `build(<app>)`: `@haex-space/vault-sdk` to `^6.4.0` in the app's `package.json`; add `"<app>>@haex-space/vault-sdk":
+1. `build(<app>)` (only for an app below 6.2.0; haex-mail resolves to 6.3.0 and haex-pass-browser follows no live colours, so both skip it): `@haex-space/vault-sdk` to `^6.4.0` in the app's `package.json`; add `"<app>>@haex-space/vault-sdk":
    "^6.4.0"` to the root `pnpm.overrides`; update the lockfile; the app builds and its tests pass.
 2. `refactor(<app>)`: the fixed brand variables go: delete the `:root` and `.dark` `--primary` block of the app's
    stylesheet (not for games, which list it as an exception). The layer's `theme.css` import stays.
