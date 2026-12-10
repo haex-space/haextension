@@ -8,8 +8,9 @@
 
 **Input**: Design system step 4 (haextension): the extensions take over the colours the vault sends, drop their fixed
 `--primary` overrides, move to the layer's neutral names and pass the layer's design check. Source:
-`docs/plans/2026-12-03-design-system-design.md` in haex-vault (section "Rollout", step 4, and "Open points"), haex-vault
-specs 107 (layer), 108 (token map to extensions), 115 (neutral rename) and 116 (brand controls, merged as #1332).
+`docs/plans/2026-12-03-design-system-design.md` (section "Rollout", step 4, and "Open points") and the specs 107 (layer),
+108 (token map to extensions), 115 (neutral rename) and 116 (brand controls) in haex-space/haex-vault, pinned at commits
+`d9c1420733e47e7ce250185508a377fcd841b03f` (design doc) and `6fc5ca20f7cb401250a1a99fac00c45f53174fd4` (specs).
 
 ## Background
 
