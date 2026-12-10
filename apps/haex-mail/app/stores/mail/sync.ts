@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import * as schema from "~/database/schemas";
 import { createStatusOrdering, MAX_UIDS_PER_FETCH, quoteImapString } from "~/lib/imap";
 import { assignRoles } from "~/lib/mailboxRoles";
+import { MAX_UNREAD_BEYOND_WINDOW, unreadUidsToFetch } from "~/lib/unreadWindow";
 import { chunk, getErrorMessage } from "~/lib/utils";
 import type { MailboxInfo, MessageEnvelope } from "@haex-space/vault-sdk";
 import type { ComputedRef, Ref } from "vue";
@@ -266,7 +267,10 @@ export const useMailSync = (
       await persistEnvelopesAsync(account.account.id, mailboxName, envelopes);
       // Before the list is read again, so a message a rule moves away never shows up first.
       await afterEnvelopesPersisted(account.account.id, mailboxName, envelopes);
-      await purgeDeletedMessagesAsync(account, mailboxName, new Set(envelopes.map((e) => e.uid)));
+      const confirmed = new Set(envelopes.map((e) => e.uid));
+      const unread = await persistUnreadBeyondWindowAsync(account, mailboxName, confirmed);
+      for (const uid of unread) confirmed.add(uid);
+      await purgeDeletedMessagesAsync(account, mailboxName, confirmed);
       await loadMessagesAsync(account.account.id, mailboxName);
     } finally {
       if (seq === listRefreshSeq) isLoadingMessages.value = false;
@@ -321,6 +325,56 @@ export const useMailSync = (
           },
         });
     }
+  };
+
+  /**
+   * The sidebar counts all unread messages of the folder, the refresh only fetches the newest
+   * window. Unread mail beyond it is searched on the server and cached too, so every counted
+   * message can be found in the list. Returns the UIDs it fetched. Best-effort: the window itself
+   * is already cached.
+   */
+  const persistUnreadBeyondWindowAsync = async (
+    account: AccountWithCredentials,
+    mailboxName: string,
+    windowUids: Set<number>,
+  ): Promise<number[]> => {
+    if (!haexVault.orm) return [];
+    const fetched: number[] = [];
+    try {
+      const found = await haexVault.client.mail.searchMessagesAsync(
+        account.imap,
+        mailboxName,
+        { unseen: true },
+        // Room for the ones the window or the cache already has.
+        Math.min(MAX_UNREAD_BEYOND_WINDOW + windowUids.size, 1000),
+      );
+      const cached = await haexVault.orm
+        .select({ uid: schema.messages.uid })
+        .from(schema.messages)
+        .where(
+          and(
+            eq(schema.messages.accountId, account.account.id),
+            eq(schema.messages.mailboxName, mailboxName),
+          ),
+        );
+      const missing = unreadUidsToFetch(
+        found.uids,
+        windowUids,
+        cached.map((r) => r.uid),
+      );
+      for (const uids of chunk(missing, MAX_UIDS_PER_FETCH)) {
+        const envelopes = await haexVault.client.mail.fetchEnvelopesAsync(
+          account.imap,
+          mailboxName,
+          { type: "uidList", uids },
+        );
+        await persistEnvelopesAsync(account.account.id, mailboxName, envelopes);
+        fetched.push(...envelopes.map((e) => e.uid));
+      }
+    } catch (err) {
+      console.warn("[haex-mail] failed to fetch unread mail beyond the newest window", err);
+    }
+    return fetched;
   };
 
   /**
@@ -464,7 +518,10 @@ export const useMailSync = (
             { type: "latest", count },
           );
           await persistEnvelopesAsync(acc.account.id, roleName, envelopes);
-          await purgeDeletedMessagesAsync(acc, roleName, new Set(envelopes.map((e) => e.uid)));
+          const confirmed = new Set(envelopes.map((e) => e.uid));
+          const unread = await persistUnreadBeyondWindowAsync(acc, roleName, confirmed);
+          for (const uid of unread) confirmed.add(uid);
+          await purgeDeletedMessagesAsync(acc, roleName, confirmed);
         }),
       );
       await loadMailboxesAsync();
