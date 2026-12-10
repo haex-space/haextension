@@ -6,7 +6,7 @@ import { getErrorMessage } from "~/lib/utils";
 
 const INLINE_IMAGE_TYPE = /^image\/[\w.+-]+$/i;
 
-/** Attachments of the open message: open via the host, save one or all. */
+/** Attachments of the open message: save and open one via the host, only save one, or save all. */
 export const useMessageAttachments = () => {
   const mailStore = useMailStore();
   const haexVault = useHaexVaultStore();
@@ -51,13 +51,16 @@ export const useMessageAttachments = () => {
     }
   });
 
-  const saveAttachmentAsync = async (att: AttachmentJson, b64: string) => {
-    await haexVault.client.filesystem.saveFileAsync(base64ToBytes(b64), {
+  /** Saves through the host's dialog; `false` when the person cancelled it. */
+  const saveAttachmentAsync = async (att: AttachmentJson, b64: string): Promise<boolean> => {
+    const saved = await haexVault.client.filesystem.saveFileAsync(base64ToBytes(b64), {
       defaultPath: attachmentFileName(att),
     });
+    return saved !== null;
   };
 
-  // The host picks the file ending from the MIME type if the name has none, shows images, text
+  // Saves the attachment, then shows it — a cancelled save dialog cancels the opening too. The
+  // host picks the file ending from the MIME type if the name has none, shows images, text
   // and PDFs, and offers `.pkpass` files to the wallet.
   const openAttachmentAsync = async (att: AttachmentJson) => {
     const row = currentRow.value;
@@ -67,6 +70,14 @@ export const useMessageAttachments = () => {
     busyPart.value = att.partIndex;
     try {
       const b64 = await mailStore.fetchAttachmentBase64Async(row, att.partIndex);
+      if (
+        disposed ||
+        generation !== openGeneration ||
+        currentRow.value?.id !== row.id
+      ) return;
+
+      // The save dialog waits for the person; they may have moved on to another message by now.
+      if (!(await saveAttachmentAsync(att, b64))) return;
       if (
         disposed ||
         generation !== openGeneration ||

@@ -4,8 +4,9 @@ import type { AttachmentJson } from "~/database/schemas";
 import { attachmentFileName } from "~/lib/attachments";
 
 /**
- * Header dropdown listing the attachments of the open message: a click opens one through the
- * host, the download icon saves it, "download all" saves every attachment into one folder.
+ * Header dropdown listing the attachments of the open message, one row each: a click on the name
+ * saves the attachment and opens it through the host, the download icon next to it only saves it,
+ * "download all" saves every attachment into one folder.
  */
 defineProps<{
   attachments: AttachmentJson[];
@@ -43,18 +44,19 @@ const { t } = useI18n();
       </UiButton>
     </ShadcnDropdownMenuTrigger>
     <ShadcnDropdownMenuContent align="end" class="w-80 max-w-[calc(100vw-2rem)]">
-      <!-- Separate menu items keep opening and saving independently reachable through the
-           dropdown's keyboard navigation. -->
-      <template v-for="att in attachments" :key="att.partIndex">
+      <!-- One row per attachment: the name saves and opens it, the icon only saves it. Both are
+           menu items, so each stays reachable through the dropdown's keyboard navigation. -->
+      <div v-for="att in attachments" :key="att.partIndex" class="flex items-center gap-1">
         <ShadcnDropdownMenuItem
           :disabled="busyPart !== null || busyAll"
-          class="gap-2"
+          class="min-w-0 flex-1 gap-2"
+          :title="t('saveAndOpen', { filename: attachmentFileName(att) })"
           @select="emit('open', att)"
         >
           <span class="flex-1 min-w-0">
             <span class="block truncate font-medium">{{ attachmentFileName(att) }}</span>
             <span class="block text-xs text-muted-foreground">
-              {{ Math.max(1, Math.round(att.size / 1024)) }} KB · {{ t("open") }}
+              {{ Math.max(1, Math.round(att.size / 1024)) }} KB
             </span>
           </span>
           <Loader2
@@ -64,17 +66,14 @@ const { t } = useI18n();
         </ShadcnDropdownMenuItem>
         <ShadcnDropdownMenuItem
           :disabled="busyPart !== null || busyAll"
-          class="pl-8 text-muted-foreground"
+          class="shrink-0 justify-center px-2 text-muted-foreground"
+          :title="t('saveAttachment', { filename: attachmentFileName(att) })"
+          :aria-label="t('saveAttachment', { filename: attachmentFileName(att) })"
           @select="emit('download', att)"
         >
           <Download class="size-4" />
-          <span class="min-w-0 truncate">{{ t("saveAttachment", { filename: attachmentFileName(att) }) }}</span>
-          <Loader2
-            v-if="busyPart === att.partIndex"
-            class="ml-auto size-4 shrink-0 animate-spin"
-          />
         </ShadcnDropdownMenuItem>
-      </template>
+      </div>
       <template v-if="canDownloadAll && attachments.length > 1">
         <ShadcnDropdownMenuSeparator />
         <ShadcnDropdownMenuItem :disabled="busyPart !== null || busyAll" @select="emit('downloadAll')">
@@ -90,12 +89,12 @@ const { t } = useI18n();
 <i18n lang="yaml">
 de:
   attachments: "Anhänge ({count})"
-  open: Öffnen
+  saveAndOpen: "Speichern und öffnen: {filename}"
   saveAttachment: "Speichern: {filename}"
   downloadAll: Alle herunterladen
 en:
   attachments: "Attachments ({count})"
-  open: Open
+  saveAndOpen: "Save and open: {filename}"
   saveAttachment: "Save: {filename}"
   downloadAll: Download all
 </i18n>
