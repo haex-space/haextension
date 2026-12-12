@@ -57,3 +57,4 @@ apps/haex-doom/public/engine/
 apps/haex-doom/public/wads/
 apps/haex-doom/public/licenses/
 apps/haex-doom/engine/.build/
+.envrc.local
