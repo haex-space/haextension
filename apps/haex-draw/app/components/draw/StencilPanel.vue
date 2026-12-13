@@ -68,7 +68,7 @@ const close = () => {
         </span>
       </div>
       <button
-        class="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+        class="rounded-md p-1 text-muted-foreground hover:bg-hover hover:text-hover-foreground"
         @click="close"
       >
         <X class="size-4" />
@@ -107,13 +107,13 @@ const close = () => {
         <ShadcnTabsContent value="actions" class="flex-1 overflow-hidden">
           <ShadcnScrollArea class="h-full">
             <div class="flex flex-col gap-1 p-3">
-              <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-accent" @click="exportStencilAsync(stencil, { title: t('export'), filterName: t('pngImage') })">
+              <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-hover" @click="exportStencilAsync(stencil, { title: t('export'), filterName: t('pngImage') })">
                 <Download class="size-4" /> {{ t("export") }}
               </button>
-              <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-accent" @click="stencilStore.copySelected()">
+              <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-hover" @click="stencilStore.copySelected()">
                 <Copy class="size-4" /> {{ t("copy") }}
               </button>
-              <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-accent" @click="stencilStore.togglePin(stencil!.id)">
+              <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-hover" @click="stencilStore.togglePin(stencil!.id)">
                 <component :is="stencil.pinned ? PinOff : Pin" class="size-4" />
                 {{ stencil.pinned ? t("unpin") : t("pin") }}
               </button>

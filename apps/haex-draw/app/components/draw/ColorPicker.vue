@@ -292,7 +292,7 @@ const presetColors = [
           {{ t("palettes") }}
         </span>
         <button
-          class="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+          class="rounded-md p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
           :title="t('newPalette')"
           @click="showNewPalette = !showNewPalette"
         >
@@ -312,7 +312,7 @@ const presetColors = [
           <button class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground" @click="createPalette">
             <Check class="size-4" />
           </button>
-          <button class="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground" @click="showNewPalette = false">
+          <button class="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-hover hover:text-foreground" @click="showNewPalette = false">
             <X class="size-4" />
           </button>
         </div>
@@ -331,14 +331,14 @@ const presetColors = [
           <!-- Actions -->
           <div class="flex shrink-0 items-center">
             <button
-              class="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+              class="rounded-md p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
               :title="t('addColor')"
               @click="addCurrentColor(palette.id)"
             >
               <Plus class="size-5" />
             </button>
             <button
-              class="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-destructive"
+              class="rounded-md p-1.5 text-muted-foreground hover:bg-hover hover:text-destructive"
               @click="paletteStore.deleteAsync(palette.id)"
             >
               <Trash2 class="size-5" />

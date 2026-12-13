@@ -3,6 +3,7 @@ import { renderScene } from "~/utils/canvas/sceneRenderer";
 import { preloadStencilImagesAsync } from "~/utils/canvas/stencilRenderer";
 import { getStencilClipPath } from "~/utils/stencilPresets";
 
+import { PAPER_COLOR } from "~/utils/canvas/colors";
 /**
  * Exports a stencil region as PNG: renders all layers clipped to the stencil
  * shape and hands the image to the vault's save dialog.
@@ -31,7 +32,7 @@ export function useStencilExport() {
     ctx.save();
     ctx.clip(clipPath);
 
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = PAPER_COLOR;
     ctx.fillRect(-hw, -hh, s.width, s.height);
 
     // Undo the export stencil's rotation so it appears upright,

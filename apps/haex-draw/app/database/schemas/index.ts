@@ -4,6 +4,7 @@ import { getTableName } from "@haex-space/vault-sdk";
 import manifest from "../../../haextension/manifest.json";
 import packageJson from "../../../package.json";
 
+import { DEFAULT_BRUSH_COLOR } from "~/utils/canvas/colors";
 const tableName = (name: string) => getTableName(manifest.publicKey, packageJson.name, name);
 
 const timestamps = {
@@ -44,7 +45,7 @@ export const settings = sqliteTable(
   tableName("settings"),
   {
     id: text().primaryKey().default("default"),
-    brushColor: text("brush_color").notNull().default("#000000"),
+    brushColor: text("brush_color").notNull().default(DEFAULT_BRUSH_COLOR),
     brushSize: integer("brush_size").notNull().default(4),
     ...timestamps,
   }

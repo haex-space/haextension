@@ -171,7 +171,7 @@ const onEmojiSelect = (emoji: string) => {
       <!-- Undo / Redo / History (top right) -->
       <div class="absolute right-0 top-0 z-10 flex items-center gap-0.5 border-b border-l border-border bg-background rounded-bl-lg px-1 py-1">
         <button
-          class="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-30"
+          class="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-hover hover:text-hover-foreground disabled:opacity-30"
           :title="`${t('undo')} (Ctrl+Z)`"
           :disabled="!canvas.canUndo"
           @click="canvas.undo()"
@@ -179,7 +179,7 @@ const onEmojiSelect = (emoji: string) => {
           <Undo2 class="size-5" />
         </button>
         <button
-          class="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-30"
+          class="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-hover hover:text-hover-foreground disabled:opacity-30"
           :title="`${t('redo')} (Ctrl+Y)`"
           :disabled="!canvas.canRedo"
           @click="canvas.redo()"
@@ -189,8 +189,8 @@ const onEmojiSelect = (emoji: string) => {
         <button
           class="rounded-lg p-1.5 transition-colors"
           :class="historyVisible
-            ? 'bg-accent text-accent-foreground'
-            : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'"
+            ? 'bg-hover text-hover-foreground'
+            : 'text-muted-foreground hover:bg-hover hover:text-hover-foreground'"
           :title="t('history')"
           @click="historyVisible = !historyVisible"
         >

@@ -1,6 +1,7 @@
 import type { StrokeData, ViewportState } from "~/database/schemas";
 import type { BrushTip, Tool } from "~/types";
 
+import { DEFAULT_BRUSH_COLOR } from "~/utils/canvas/colors";
 export interface HistoryEntry {
   stroke: StrokeData;
   label: string; // e.g. "Bleistift", "Radierer"
@@ -40,7 +41,7 @@ export const useCanvasStore = defineStore("canvas", () => {
   // Tool state
   const activeTool = ref<Tool>("pan");
   const activeBrushPreset = ref("pencil");
-  const brushColor = ref("#000000");
+  const brushColor = ref(DEFAULT_BRUSH_COLOR);
   const brushSize = ref(4);
   const brushTip = ref<BrushTip>("round");
   const lastStencilPreset = ref<string | null>(null);

@@ -47,8 +47,8 @@ watch(() => canvas.historyIndex, () => {
             index === canvas.historyIndex
               ? 'bg-primary/15 text-foreground'
               : index <= canvas.historyIndex
-                ? 'text-foreground hover:bg-accent/50'
-                : 'text-muted-foreground/50 hover:bg-accent/30',
+                ? 'text-foreground hover:bg-hover/50'
+                : 'text-muted-foreground/50 hover:bg-hover/30',
           ]"
           @click="canvas.goToHistoryIndex(index)"
         >
@@ -73,7 +73,7 @@ watch(() => canvas.historyIndex, () => {
         class="flex w-full items-center gap-2 border-b border-border px-3 py-2 text-left text-sm transition-colors"
         :class="canvas.historyIndex === -1
           ? 'bg-primary/15 text-foreground'
-          : 'text-muted-foreground hover:bg-accent/50'"
+          : 'text-muted-foreground hover:bg-hover/50'"
         @click="canvas.goToHistoryIndex(-1)"
       >
         <FileIcon class="size-3.5 shrink-0" />

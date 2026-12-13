@@ -2,6 +2,7 @@
 import { ChevronRight } from "@lucide/vue";
 import { localized } from "~/utils/localized";
 
+import { DEFAULT_BRUSH_COLOR, PAPER_COLOR } from "~/utils/canvas/colors";
 const { t, locale } = useI18n();
 const canvas = useCanvasStore();
 const { presets, getPreset } = useBrushPresets();
@@ -25,7 +26,7 @@ const isLightColor = (hex: string) => {
 
 const brushButtonIconColor = computed(() => {
   if (canvas.activeTool !== "brush") return undefined;
-  return isLightColor(canvas.brushColor) ? "#000000" : "#ffffff";
+  return isLightColor(canvas.brushColor) ? DEFAULT_BRUSH_COLOR : PAPER_COLOR;
 });
 
 const tipLabels: Record<string, { de: string; en: string }> = {
@@ -48,7 +49,7 @@ const brushSizes = [2, 4, 8, 16, 32];
       <button
         class="relative flex items-center justify-center rounded-lg p-2 transition-colors"
         :class="canvas.activeTool !== 'brush'
-          ? 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          ? 'text-muted-foreground hover:bg-hover hover:text-hover-foreground'
           : ''"
         :style="canvas.activeTool === 'brush' ? { backgroundColor: canvas.brushColor } : {}"
         :title="`${activePresetLabel} (B)`"
@@ -128,7 +129,7 @@ const brushSizes = [2, 4, 8, 16, 32];
             v-for="size in brushSizes"
             :key="size"
             class="flex size-7 items-center justify-center rounded-md transition-colors"
-            :class="canvas.brushSize === size ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'"
+            :class="canvas.brushSize === size ? 'bg-primary text-primary-foreground' : 'hover:bg-hover'"
             @click="canvas.brushSize = size"
           >
             <div

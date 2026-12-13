@@ -317,7 +317,7 @@ function applyCrop() {
           class="rounded-md px-2.5 py-1 text-xs transition-colors"
           :class="cropAspectRatio === preset.ratio
             ? 'bg-primary text-primary-foreground'
-            : 'bg-accent/50 text-foreground hover:bg-accent'"
+            : 'bg-hover/50 text-foreground hover:bg-hover'"
           @click="cropAspectRatio = preset.ratio"
         >
           {{ preset.ratio === null ? t("free") : preset.id }}

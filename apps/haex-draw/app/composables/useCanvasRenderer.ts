@@ -3,6 +3,7 @@ import { renderScene } from "~/utils/canvas/sceneRenderer";
 import { retainStencilImages } from "~/utils/canvas/stencilRenderer";
 import { renderStroke } from "~/utils/canvas/strokeRenderer";
 
+import { PAPER_COLOR } from "~/utils/canvas/colors";
 export function useCanvasRenderer(canvasEl: Ref<HTMLCanvasElement | null>) {
   const canvas = useCanvasStore();
   const stencilStore = useStencilStore();
@@ -31,7 +32,7 @@ export function useCanvasRenderer(canvasEl: Ref<HTMLCanvasElement | null>) {
     const scaleY = height > 0 ? pixelHeight / height : dpr;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = PAPER_COLOR;
     ctx.fillRect(0, 0, el.width, el.height);
 
     // Apply DPR + viewport transform

@@ -64,7 +64,7 @@ const tools: { id: Tool; icon: Component; label: string; shortcut: string }[] = 
         class="rounded-lg p-2 transition-colors"
         :class="canvas.activeTool === tool.id
           ? 'bg-primary text-primary-foreground'
-          : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'"
+          : 'text-muted-foreground hover:bg-hover hover:text-hover-foreground'"
         :title="`${t(tool.label)} (${tool.shortcut})`"
         @click="canvas.activeTool = tool.id"
       >
@@ -79,7 +79,7 @@ const tools: { id: Tool; icon: Component; label: string; shortcut: string }[] = 
 
       <!-- Camera -->
       <button
-        class="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+        class="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-hover hover:text-hover-foreground"
         :title="t('camera')"
         @click="emit('toggleCamera')"
       >
@@ -90,8 +90,8 @@ const tools: { id: Tool; icon: Component; label: string; shortcut: string }[] = 
       <button
         class="rounded-lg p-2 transition-colors"
         :class="galleryVisible
-          ? 'bg-accent text-accent-foreground'
-          : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'"
+          ? 'bg-hover text-hover-foreground'
+          : 'text-muted-foreground hover:bg-hover hover:text-hover-foreground'"
         :title="t('gallery')"
         @click="emit('toggleGallery')"
       >
@@ -105,7 +105,7 @@ const tools: { id: Tool; icon: Component; label: string; shortcut: string }[] = 
 
       <!-- Emoji -->
       <button
-        class="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+        class="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-hover hover:text-hover-foreground"
         :title="t('emoji')"
         @click="emit('toggleEmoji')"
       >
@@ -120,14 +120,14 @@ const tools: { id: Tool; icon: Component; label: string; shortcut: string }[] = 
 
       <!-- Actions at bottom -->
       <button
-        class="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+        class="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-hover hover:text-hover-foreground"
         :title="t('save')"
         @click="emit('save')"
       >
         <Save class="size-6" />
       </button>
       <button
-        class="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+        class="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-hover hover:text-hover-foreground"
         :title="t('exportPng')"
         @click="emit('exportPng')"
       >

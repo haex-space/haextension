@@ -37,7 +37,7 @@ const onSelect = async (image: { path: string; name: string }) => {
         <Loader2 v-if="isScanning" class="size-3.5 animate-spin text-muted-foreground" />
       </div>
       <button
-        class="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+        class="rounded-md p-1 text-muted-foreground transition-colors hover:bg-hover hover:text-hover-foreground"
         @click="emit('close')"
       >
         <X class="size-4" />

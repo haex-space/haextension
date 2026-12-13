@@ -65,7 +65,7 @@ const formattedDate = computed(() => {
       <ShadcnDropdownMenu>
         <ShadcnDropdownMenuTrigger as-child>
           <button
-            class="shrink-0 rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100"
+            class="shrink-0 rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity hover:bg-hover hover:text-foreground group-hover:opacity-100"
             @click.stop
           >
             <MoreVertical class="size-4" />
