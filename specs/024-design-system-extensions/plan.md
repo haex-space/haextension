@@ -20,7 +20,7 @@ global SDK override. No change to the vault, the SDK or the layer's theme values
 
 **Storage**: N/A
 
-**Testing**: per app `vitest run` where the app has it (haex-files and haex-game-unicorn have none: `nuxt build` and
+**Testing**: per app `vitest run` where the app has it (haex-game-unicorn has none: `nuxt build` and
 `vue-tsc --noEmit` from `extension-build.yml` are their gate), the layer's check at the root, screenshots by eye
 
 **Target Platform**: the vault's extension webview (desktop, Android); haex-pass-browser in Chromium and Firefox
@@ -32,7 +32,7 @@ global SDK override. No change to the vault, the SDK or the layer's theme values
 **Constraints**: one pull request per extension; each app releases on its own; no squash merge; no change outside `apps/`,
 the root config and one workflow except the layer if a rule blocks (spec assumption)
 
-**Scale/Scope**: 12 apps, 745 files scanned, 859 findings today (R-baseline in research.md)
+**Scale/Scope**: 11 apps (haex-files removed), 710 files scanned, 850 findings today (R-baseline in research.md)
 
 ## Constitution Check
 
