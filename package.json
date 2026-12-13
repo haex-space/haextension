@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "check:design": "node packages/haex-ui/scripts/check-design.js",
     "release:haex-calendar": "node scripts/release.js haex-calendar",
     "release:haex-code": "node scripts/release.js haex-code",
     "release:haex-draw": "node scripts/release.js haex-draw",

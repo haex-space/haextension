@@ -1,0 +1,41 @@
+name: Design check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/**'
+      - 'packages/haex-ui/**'
+      - 'design-check.config.json'
+      - '.github/workflows/design-check.yml'
+    tags-ignore:
+      - '*'
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'packages/haex-ui/**'
+      - 'design-check.config.json'
+      - '.github/workflows/design-check.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: design-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # The check is plain Node and reads the files from git: no install is needed.
+      - name: Check design
+        run: node packages/haex-ui/scripts/check-design.js
