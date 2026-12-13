@@ -166,7 +166,7 @@ const addPage = async () => {
       <!-- Left: Back + Name -->
       <div class="flex items-center gap-1">
         <button
-          class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+          class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
           @click="goBack"
         >
           <ArrowLeft class="size-4" />
@@ -177,7 +177,7 @@ const addPage = async () => {
       <!-- Center: Page navigation -->
       <div class="flex items-center gap-0.5">
         <button
-          class="rounded p-1.5 text-muted-foreground hover:bg-accent disabled:opacity-30"
+          class="rounded p-1.5 text-muted-foreground hover:bg-hover disabled:opacity-30"
           :disabled="notebook.currentPageIndex <= 0"
           @click="notebook.prevPage()"
         >
@@ -187,14 +187,14 @@ const addPage = async () => {
         <button
           class="min-w-12 rounded px-1.5 py-0.5 text-center text-xs tabular-nums transition-colors"
           :class="pagesSidebarVisible
-            ? 'bg-accent text-accent-foreground'
-            : 'text-muted-foreground hover:bg-accent hover:text-foreground'"
+            ? 'bg-hover text-hover-foreground'
+            : 'text-muted-foreground hover:bg-hover hover:text-foreground'"
           @click="pagesSidebarVisible = !pagesSidebarVisible"
         >
           {{ notebook.currentPageIndex + 1 }}/{{ notebook.pageCount }}
         </button>
         <button
-          class="rounded p-1.5 text-muted-foreground hover:bg-accent disabled:opacity-30"
+          class="rounded p-1.5 text-muted-foreground hover:bg-hover disabled:opacity-30"
           :disabled="notebook.currentPageIndex >= notebook.pageCount - 1"
           @click="notebook.nextPage()"
         >
@@ -203,7 +203,7 @@ const addPage = async () => {
         <!-- Add Page: Button Group -->
         <ShadcnButtonGroup>
           <button
-            class="rounded-l-lg border border-border px-2.5 py-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+            class="rounded-l-lg border border-border px-2.5 py-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
             :title="t('addPage')"
             @click="addPage"
           >
@@ -211,7 +211,7 @@ const addPage = async () => {
           </button>
           <ShadcnDropdownMenu>
             <ShadcnDropdownMenuTrigger as-child>
-              <button class="rounded-r-lg border border-l-0 border-border px-1.5 py-1.5 text-muted-foreground hover:bg-accent hover:text-foreground">
+              <button class="rounded-r-lg border border-l-0 border-border px-1.5 py-1.5 text-muted-foreground hover:bg-hover hover:text-foreground">
                 <ChevronDown class="size-4" />
               </button>
             </ShadcnDropdownMenuTrigger>
@@ -219,7 +219,7 @@ const addPage = async () => {
               <ShadcnDropdownMenuItem
                 v-for="tmpl in PAGE_TEMPLATES"
                 :key="tmpl.id"
-                :class="selectedAddTemplate === tmpl.id ? 'bg-accent' : ''"
+                :class="selectedAddTemplate === tmpl.id ? 'bg-hover' : ''"
                 @click="selectedAddTemplate = tmpl.id"
               >
                 {{ templateLabel(tmpl.id, locale) }}
@@ -228,7 +228,7 @@ const addPage = async () => {
           </ShadcnDropdownMenu>
         </ShadcnButtonGroup>
         <button
-          class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+          class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
           :title="t('importPhoto')"
           @click="showPhotoImport = true"
         >
@@ -236,15 +236,15 @@ const addPage = async () => {
         </button>
         <button
           v-if="notebook.currentDoc?.paperImport"
-          class="rounded p-1.5 hover:bg-accent hover:text-foreground"
-          :class="pencilCase.pickingArea ? 'bg-accent text-foreground' : 'text-muted-foreground'"
+          class="rounded p-1.5 hover:bg-hover hover:text-foreground"
+          :class="pencilCase.pickingArea ? 'bg-hover text-foreground' : 'text-muted-foreground'"
           :title="t('closeUp')"
           @click="togglePickingArea"
         >
           <Crop class="size-5" />
         </button>
         <button
-          class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+          class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
           :title="t('exportPdf')"
           @click="showPdfExport = true"
         >
@@ -256,7 +256,7 @@ const addPage = async () => {
       <div class="flex items-center gap-0.5">
         <!-- Orientation toggle -->
         <button
-          class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+          class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
           :title="t('toggleOrientation')"
           @click="notebook.togglePageOrientationAsync()"
         >
@@ -269,7 +269,7 @@ const addPage = async () => {
 
         <!-- Share current page -->
         <button
-          class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+          class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
           :title="t('sharePage')"
           @click="openSharePage"
         >
@@ -278,7 +278,7 @@ const addPage = async () => {
 
         <!-- Formel einfügen (Spec 046, FR-032) -->
         <button
-          class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+          class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
           :title="t('addFormula')"
           @click="pageCanvasRef?.insertFormula()"
         >
@@ -288,7 +288,7 @@ const addPage = async () => {
         <!-- Ausgewähltes Element löschen -->
         <button
           v-if="pageCanvasRef?.hasSelection"
-          class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+          class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
           :title="t('deleteSelected')"
           @click="pageCanvasRef.removeSelected()"
         >
@@ -299,7 +299,7 @@ const addPage = async () => {
         <ShadcnPopover>
           <ShadcnPopoverTrigger as-child>
             <button
-              class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+              class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
               :title="t('addTable')"
             >
               <Table2 class="size-4" />
@@ -311,14 +311,14 @@ const addPage = async () => {
         </ShadcnPopover>
 
         <button
-          class="rounded p-1.5 text-muted-foreground hover:bg-accent disabled:opacity-30"
+          class="rounded p-1.5 text-muted-foreground hover:bg-hover disabled:opacity-30"
           :disabled="!notebook.canUndo"
           @click="notebook.undo()"
         >
           <Undo2 class="size-4" />
         </button>
         <button
-          class="rounded p-1.5 text-muted-foreground hover:bg-accent disabled:opacity-30"
+          class="rounded p-1.5 text-muted-foreground hover:bg-hover disabled:opacity-30"
           :disabled="!notebook.canRedo"
           @click="notebook.redo()"
         >
@@ -348,7 +348,7 @@ const addPage = async () => {
       <div class="relative flex-1 min-w-0 overflow-auto bg-muted/30">
         <!-- Trash Preview Overlay -->
         <div v-if="trashPreviewPage" class="absolute inset-0 z-20 flex flex-col bg-muted/30">
-          <div class="flex items-center justify-between bg-amber-500/90 px-4 py-2 text-sm font-medium text-white">
+          <div class="flex items-center justify-between bg-warning/90 px-4 py-2 text-sm font-medium text-warning-foreground">
             <span>{{ t('trashPreview') }}</span>
             <div class="flex items-center gap-2">
               <button
@@ -415,7 +415,7 @@ const addPage = async () => {
         {{ t("retry") }}
       </button>
       <button
-        class="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent"
+        class="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-hover"
         @click="router.push('/')"
       >
         {{ t("backToList") }}

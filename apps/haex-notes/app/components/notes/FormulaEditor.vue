@@ -149,7 +149,7 @@ const symbols = computed(() => (mode.value === "chemistry" ? CHEMISTRY_SYMBOLS :
         role="tab"
         :aria-selected="mode === option"
         class="rounded px-2 py-1 text-xs"
-        :class="mode === option ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent/50'"
+        :class="mode === option ? 'bg-hover text-foreground' : 'text-muted-foreground hover:bg-hover/50'"
         @click="setMode(option)"
       >
         {{ t(`mode.${option}`) }}
@@ -170,7 +170,7 @@ const symbols = computed(() => (mode.value === "chemistry" ? CHEMISTRY_SYMBOLS :
       <button
         v-for="symbol in symbols"
         :key="symbol.label"
-        class="min-w-8 rounded border border-border px-1.5 py-0.5 text-sm hover:bg-accent"
+        class="min-w-8 rounded border border-border px-1.5 py-0.5 text-sm hover:bg-hover"
         :title="symbol.id ? t(`symbol.${symbol.id}`) : symbol.before"
         @click="insert(symbol)"
       >
@@ -185,7 +185,7 @@ const symbols = computed(() => (mode.value === "chemistry" ? CHEMISTRY_SYMBOLS :
     <div class="flex items-center justify-between gap-2">
       <span class="text-xs text-muted-foreground">{{ t(`hint.${mode}`) }}</span>
       <div class="flex gap-1">
-        <button class="rounded px-2 py-1 text-sm text-muted-foreground hover:bg-accent" @click="cancel">{{ t('cancel') }}</button>
+        <button class="rounded px-2 py-1 text-sm text-muted-foreground hover:bg-hover" @click="cancel">{{ t('cancel') }}</button>
         <button
           class="rounded bg-primary px-2 py-1 text-sm text-primary-foreground disabled:opacity-50"
           :disabled="reason !== null"

@@ -55,7 +55,7 @@ function resetPageMargins() {
   <ShadcnPopover>
     <ShadcnPopoverTrigger as-child>
       <button
-        class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-30"
+        class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground disabled:opacity-30"
         :title="t('title')"
         :disabled="!background"
       >
@@ -67,7 +67,7 @@ function resetPageMargins() {
       <button
         v-for="tmpl in PAGE_TEMPLATES"
         :key="tmpl.id"
-        class="flex w-full items-center justify-between rounded px-2 py-1 text-left text-sm hover:bg-accent"
+        class="flex w-full items-center justify-between rounded px-2 py-1 text-left text-sm hover:bg-hover"
         :aria-pressed="background.template === tmpl.id"
         @click="choose({ template: tmpl.id })"
       >
@@ -76,7 +76,7 @@ function resetPageMargins() {
       </button>
       <button
         v-if="rows"
-        class="mt-1 w-full rounded border border-border px-2 py-1 text-left text-sm hover:bg-accent"
+        class="mt-1 w-full rounded border border-border px-2 py-1 text-left text-sm hover:bg-hover"
         @click="alignText"
       >
         {{ t('alignText') }}

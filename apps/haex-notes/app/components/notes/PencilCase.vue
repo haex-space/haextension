@@ -42,7 +42,7 @@ const removeEditingSlot = async () => {
   <div class="flex shrink-0 flex-col items-center gap-0.5 border-r border-border bg-background px-1 py-2">
     <button
       class="flex size-10 items-center justify-center rounded-lg transition-all"
-      :class="pencilCase.selecting ? 'ring-2 ring-primary shadow-md scale-110' : 'text-muted-foreground hover:bg-accent'"
+      :class="pencilCase.selecting ? 'ring-2 ring-primary shadow-md scale-110' : 'text-muted-foreground hover:bg-hover'"
       :title="t('select')"
       @click="pencilCase.startSelecting()"
     >
@@ -54,7 +54,7 @@ const removeEditingSlot = async () => {
       class="flex size-10 items-center justify-center rounded-lg transition-all"
       :class="!pencilCase.selecting && pencilCase.activeSlotId === slot.id
         ? 'ring-2 ring-primary shadow-md scale-110'
-        : 'hover:bg-accent'"
+        : 'hover:bg-hover'"
       :title="slot.name"
       @click="pencilCase.selectSlot(slot.id)"
       @dblclick.stop="openSlotEditor(slot)"
@@ -73,7 +73,7 @@ const removeEditingSlot = async () => {
     <!-- Add slot button -->
     <button
       v-if="pencilCase.slots.length < pencilCase.maxSlots"
-      class="flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+      class="flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground"
       @click="async () => { const s = await pencilCase.addSlot(); if (s) openSlotEditor(s); }"
     >
       <Plus class="size-5" />
@@ -84,7 +84,7 @@ const removeEditingSlot = async () => {
 
     <!-- Settings -->
     <button
-      class="flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+      class="flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground"
       :title="t('settings')"
       @click="router.push('/settings')"
     >

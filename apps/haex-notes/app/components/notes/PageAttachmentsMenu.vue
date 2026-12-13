@@ -51,7 +51,7 @@ const remove = async (attachment: PageAttachment) => {
   <ShadcnPopover>
     <ShadcnPopoverTrigger as-child>
       <button
-        class="relative rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-30"
+        class="relative rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground disabled:opacity-30"
         :title="t('title')"
         :disabled="!notebook.currentDoc"
       >
@@ -66,7 +66,7 @@ const remove = async (attachment: PageAttachment) => {
       <div class="mb-1 px-1 text-xs font-medium text-muted-foreground">{{ t('title') }}</div>
       <p v-if="!attachments.length" class="px-1 py-2 text-sm text-muted-foreground">{{ t('none') }}</p>
       <ul v-else class="space-y-1">
-        <li v-for="attachment in attachments" :key="attachment.id" class="flex items-center gap-1 rounded px-1 py-1 hover:bg-accent/50">
+        <li v-for="attachment in attachments" :key="attachment.id" class="flex items-center gap-1 rounded px-1 py-1 hover:bg-hover/50">
           <FileIcon class="size-4 shrink-0 text-muted-foreground" />
           <button class="min-w-0 flex-1 text-left" :title="t('beside')" @click="viewer.show(attachment.id, 'side')">
             <div class="truncate text-sm">{{ attachment.kind === 'original' ? t('original') : attachment.name }}</div>
@@ -75,14 +75,14 @@ const remove = async (attachment: PageAttachment) => {
               {{ attachment.size !== undefined ? formatBytes(attachment.size, locale) : attachment.mimeType }}
             </div>
           </button>
-          <button class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" :title="t('beside')" @click="viewer.show(attachment.id, 'side')">
+          <button class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground" :title="t('beside')" @click="viewer.show(attachment.id, 'side')">
             <PanelRightOpen class="size-4" />
           </button>
-          <button class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" :title="t('fullscreen')" @click="viewer.show(attachment.id, 'full')">
+          <button class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground" :title="t('fullscreen')" @click="viewer.show(attachment.id, 'full')">
             <Maximize2 class="size-4" />
           </button>
           <button
-            class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-destructive"
+            class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-destructive"
             :title="t('remove')"
             @click="remove(attachment)"
           >
@@ -90,7 +90,7 @@ const remove = async (attachment: PageAttachment) => {
           </button>
         </li>
       </ul>
-      <label class="mt-2 flex cursor-pointer items-center gap-2 rounded border border-border px-2 py-1.5 text-sm hover:bg-accent">
+      <label class="mt-2 flex cursor-pointer items-center gap-2 rounded border border-border px-2 py-1.5 text-sm hover:bg-hover">
         <FilePlus class="size-4" />{{ t('attach') }}
         <input class="sr-only" type="file" @change="onFileAsync">
       </label>
