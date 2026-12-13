@@ -23,7 +23,7 @@ async function confirmFilter() {
       class="rounded-md px-3 py-2 text-left text-sm transition-colors"
       :class="editor.activeFilter === f.id
         ? 'bg-primary text-primary-foreground'
-        : 'hover:bg-accent/50'"
+        : 'hover:bg-hover/50'"
       @click="editor.activeFilter = f.id"
     >
       {{ f.label }}

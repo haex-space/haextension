@@ -59,7 +59,7 @@ async function confirmResize() {
       class="rounded-md border border-border bg-background px-2 py-1.5 text-sm"
       @change="onResizeHeightChange"
     >
-    <label class="flex cursor-pointer items-center justify-between gap-2 rounded-md bg-accent/30 px-3 py-2">
+    <label class="flex cursor-pointer items-center justify-between gap-2 rounded-md bg-hover/30 px-3 py-2">
       <span class="text-xs text-foreground">{{ t("lockAspect") }}</span>
       <ShadcnSwitch v-model="editor.resizeLockAspect" />
     </label>

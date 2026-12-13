@@ -30,7 +30,7 @@ const { t } = useI18n();
     </div>
     <div class="flex gap-2">
       <button
-        class="flex flex-1 items-center justify-center gap-1 rounded-md bg-accent/50 py-2 text-sm hover:bg-accent"
+        class="flex flex-1 items-center justify-center gap-1 rounded-md bg-hover/50 py-2 text-sm hover:bg-hover"
         @click="emit('reset')"
       >
         <X class="size-4" />

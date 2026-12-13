@@ -32,7 +32,7 @@ async function confirmCrop() {
       class="rounded-md px-2 py-1 text-xs transition-colors"
       :class="editor.cropAspectRatio === preset.ratio
         ? 'bg-primary text-primary-foreground'
-        : 'bg-accent/50 text-foreground hover:bg-accent'"
+        : 'bg-hover/50 text-foreground hover:bg-hover'"
       @click="editor.cropAspectRatio = preset.ratio"
     >
       {{ preset.label }}
