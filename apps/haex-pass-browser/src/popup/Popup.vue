@@ -117,11 +117,11 @@ onMounted(async () => {
         <div class="min-w-0 truncate">
           <span class="text-muted-foreground">{{ t('settings.bookmarks.collection') }}:</span> {{ bookmarkStatus.collectionName }}
         </div>
-        <button class="shrink-0 px-2 py-0.5 rounded border hover:bg-accent" :disabled="bookmarkSyncing" @click="handleBookmarkSyncNow">
+        <button class="shrink-0 px-2 py-0.5 rounded border hover:bg-hover" :disabled="bookmarkSyncing" @click="handleBookmarkSyncNow">
           {{ t('settings.bookmarks.syncNow') }}
         </button>
       </div>
-      <button class="w-full px-2 py-1 rounded border hover:bg-accent" @click="toggleBookmarkSwitcher">
+      <button class="w-full px-2 py-1 rounded border hover:bg-hover" @click="toggleBookmarkSwitcher">
         {{ t('settings.bookmarks.switchCollection') }}
       </button>
 
@@ -137,13 +137,13 @@ onMounted(async () => {
             {{ collection.name }} ({{ collection.bookmarkCount }})
           </option>
         </select>
-        <p v-if="bookmarkSwitchTarget" class="text-amber-500">
+        <p v-if="bookmarkSwitchTarget" class="text-warning">
           {{ t('settings.bookmarks.replaceWarning', { name: bookmarkSwitchTarget.name }) }}
         </p>
         <p v-if="bookmarkSwitchLocked" class="text-muted-foreground">
           {{ t('settings.bookmarks.lockedWhileDirty') }}
         </p>
-        <p v-if="bookmarkSwitchError" class="text-red-500">
+        <p v-if="bookmarkSwitchError" class="text-destructive">
           {{ bookmarkSwitchError }}
         </p>
         <button

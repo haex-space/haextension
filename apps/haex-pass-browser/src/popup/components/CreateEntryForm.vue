@@ -216,7 +216,7 @@ onMounted(() => {
           >
           <button
             type="button"
-            class="rounded-md border px-2 py-1.5 text-sm hover:bg-accent"
+            class="rounded-md border px-2 py-1.5 text-sm hover:bg-hover"
             :title="t('createEntry.togglePassword')"
             @click="showPassword = !showPassword"
           >
@@ -225,7 +225,7 @@ onMounted(() => {
           </button>
           <button
             type="button"
-            class="rounded-md border px-2 py-1.5 text-sm hover:bg-accent"
+            class="rounded-md border px-2 py-1.5 text-sm hover:bg-hover"
             :title="t('createEntry.generatePassword')"
             @click.stop.prevent="openPasswordGenerator($event)"
           >
@@ -234,14 +234,14 @@ onMounted(() => {
         </div>
       </div>
 
-      <p v-if="createError" class="text-xs text-red-500">
+      <p v-if="createError" class="text-xs text-destructive">
         {{ createError }}
       </p>
 
       <div class="flex gap-2 pt-1">
         <button
           type="button"
-          class="flex-1 rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-accent"
+          class="flex-1 rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-hover"
           @click="closeForm"
         >
           {{ t('createEntry.cancel') }}

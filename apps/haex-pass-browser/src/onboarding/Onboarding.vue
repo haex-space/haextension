@@ -235,14 +235,14 @@ async function handleActivateSubmit() {
         </div>
 
         <template v-else>
-          <p v-if="decisionError" class="text-sm text-red-500">
+          <p v-if="decisionError" class="text-sm text-destructive">
             {{ decisionError }}
           </p>
 
           <!-- Choice screen -->
           <div v-if="mode === 'choose'" class="space-y-3">
             <button
-              class="w-full text-left rounded-lg border p-4 hover:bg-accent disabled:opacity-50"
+              class="w-full text-left rounded-lg border p-4 hover:bg-hover disabled:opacity-50"
               :disabled="decisionInProgress"
               @click="handleLater"
             >
@@ -255,7 +255,7 @@ async function handleActivateSubmit() {
             </button>
 
             <button
-              class="w-full text-left rounded-lg border p-4 hover:bg-accent"
+              class="w-full text-left rounded-lg border p-4 hover:bg-hover"
               @click="mode = 'create'"
             >
               <div class="font-medium">
@@ -268,7 +268,7 @@ async function handleActivateSubmit() {
 
             <button
               v-if="collectionsLoaded && collections.length > 0"
-              class="w-full text-left rounded-lg border p-4 hover:bg-accent"
+              class="w-full text-left rounded-lg border p-4 hover:bg-hover"
               @click="mode = 'activate'"
             >
               <div class="font-medium">
@@ -279,7 +279,7 @@ async function handleActivateSubmit() {
               </div>
             </button>
 
-            <p v-if="collectionsError" class="text-sm text-red-500">
+            <p v-if="collectionsError" class="text-sm text-destructive">
               {{ collectionsError }}
               <button class="underline" @click="loadCollections">
                 {{ t('onboarding.retry') }}
@@ -300,7 +300,7 @@ async function handleActivateSubmit() {
                 :placeholder="t('onboarding.create.namePlaceholder')"
                 class="w-full rounded-md border bg-background px-3 py-2 text-sm"
               >
-              <p v-if="newCollectionNameError" class="text-sm text-red-500 mt-1">
+              <p v-if="newCollectionNameError" class="text-sm text-destructive mt-1">
                 {{ translateFieldError(newCollectionNameError) }}
               </p>
             </div>
@@ -315,7 +315,7 @@ async function handleActivateSubmit() {
                 type="text"
                 class="w-full rounded-md border bg-background px-3 py-2 text-sm"
               >
-              <p v-if="deviceLabelError" class="text-sm text-red-500 mt-1">
+              <p v-if="deviceLabelError" class="text-sm text-destructive mt-1">
                 {{ translateFieldError(deviceLabelError) }}
               </p>
             </div>
@@ -361,7 +361,7 @@ async function handleActivateSubmit() {
             </ul>
 
             <template v-if="selectedCollection">
-              <p class="text-sm text-amber-500">
+              <p class="text-sm text-warning">
                 {{ t('onboarding.activate.replaceWarning', { name: selectedCollection.name }) }}
               </p>
 
@@ -375,7 +375,7 @@ async function handleActivateSubmit() {
                   type="text"
                   class="w-full rounded-md border bg-background px-3 py-2 text-sm"
                 >
-                <p v-if="deviceLabelError" class="text-sm text-red-500 mt-1">
+                <p v-if="deviceLabelError" class="text-sm text-destructive mt-1">
                   {{ translateFieldError(deviceLabelError) }}
                 </p>
               </div>

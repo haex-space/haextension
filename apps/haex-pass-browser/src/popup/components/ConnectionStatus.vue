@@ -74,7 +74,7 @@ onMounted(() => {
       </span>
     </div>
 
-    <p v-if="errorText" class="text-xs text-red-500 mb-2">
+    <p v-if="errorText" class="text-xs text-destructive mb-2">
       {{ errorText }}
     </p>
 
@@ -99,7 +99,7 @@ onMounted(() => {
 
       <button
         v-else
-        class="flex-1 inline-flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium hover:bg-accent"
+        class="flex-1 inline-flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium hover:bg-hover"
         @click="disconnect"
       >
         {{ t('button.disconnect') }}
