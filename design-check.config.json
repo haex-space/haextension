@@ -66,14 +66,39 @@
       "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
     },
     {
-      "path": "apps/haex-mail/**",
+      "path": "apps/haex-mail/app/assets/css/mail-paper.css",
       "rules": [
-        "colour-literal",
-        "palette-class",
-        "arbitrary-colour",
-        "old-neutral"
+        "colour-literal"
       ],
-      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+      "reason": "The mail preview is a light page whatever the app theme is: the colours of the mail document, not of the interface."
+    },
+    {
+      "path": "apps/haex-mail/app/lib/avatar.ts",
+      "rules": [
+        "palette-class"
+      ],
+      "reason": "Eight categorical colours tell senders and accounts apart; the theme has three brand roles, so there is no token per hue."
+    },
+    {
+      "path": "apps/haex-mail/app/lib/composeBody.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Inline table styles of an outgoing mail: mail clients ignore style sheets and do not know the app's tokens."
+    },
+    {
+      "path": "apps/haex-mail/app/lib/mailHtml.test.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "The test feeds mail HTML with colours to the sanitiser; the colours are the input."
+    },
+    {
+      "path": "apps/haex-mail/app/lib/mailHtml.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "The frame CSS of a received mail (a light page with the mail's own link colour): the colours of the mail document, not of the interface."
     },
     {
       "path": "apps/haex-notes/**",
