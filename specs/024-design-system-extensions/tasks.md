@@ -7,20 +7,20 @@ Tests: the root check is the test of the rename (US3); per app the existing test
 
 ## Phase 1: Foundation (pull request 0, blocks all app pull requests)
 
-- [ ] T001 [US3] Add the root `design-check.config.json` (`themeFile: packages/haex-ui/assets/css/theme.css`, `include: ["apps/**"]`, `migration: true`) with one transitional exception `apps/<app>/**` per app (12 entries, all rules, reason "not migrated yet (spec 024)") as in `contracts/root-check.md`.
-- [ ] T002 [US3] Add the root script `check:design` (`node packages/haex-ui/scripts/check-design.js`) to the root `package.json`; run it: 0 findings, 12 exceptions used.
-- [ ] T003 [US3] Seen failing: delete one transitional entry locally and confirm the app's findings are reported with file and line (for example 8 literals and 1 old name for haex-files); restore the entry. Record both outputs for the pull request.
-- [ ] T004 [US3] Add `.github/workflows/design-check.yml` (paths `apps/**`, `packages/haex-ui/**`, the config, the workflow; checkout, Node 22, `node packages/haex-ui/scripts/check-design.js`; no dependency install is needed).
-- [ ] T005 [US3] Open pull request 0 (`ci(design): add the repository-wide design check`); wait for CI; rebase-merge.
+- [x] T001 [US3] Add the root `design-check.config.json` (`themeFile: packages/haex-ui/assets/css/theme.css`, `include: ["apps/**"]`, `migration: true`) with one transitional exception `apps/<app>/**` per app (12 entries, all rules, reason "not migrated yet (spec 024)") as in `contracts/root-check.md`.
+- [x] T002 [US3] Add the root script `check:design` (`node packages/haex-ui/scripts/check-design.js`) to the root `package.json`; run it: 0 findings, 12 exceptions used.
+- [x] T003 [US3] Seen failing: delete one transitional entry locally and confirm the app's findings are reported with file and line (for example 8 literals and 1 old name for haex-files); restore the entry. Record both outputs for the pull request.
+- [x] T004 [US3] Add `.github/workflows/design-check.yml` (paths `apps/**`, `packages/haex-ui/**`, the config, the workflow; checkout, Node 22, `node packages/haex-ui/scripts/check-design.js`; no dependency install is needed).
+- [x] T005 [US3] Open pull request 0 (`ci(design): add the repository-wide design check`); wait for CI; rebase-merge.
 
 ## Phase 2: One pull request per extension (US1, US2, US3)
 
 Each app pull request starts after pull request 0 is merged and may run in parallel with the others, except that the root `package.json` (`pnpm.overrides`) and `design-check.config.json` are touched by all: rebase on `main` before opening. Order of merging (small first, so the recipe is proven): research.md R9.
 
-### haex-files
+### haex-files (done in #219, then removed from the repository in #222; no further work)
 
-- [ ] T006 [US2] [haex-files] Migrate by `contracts/migration-recipe.md` (steps 1 to 5): SDK `^6.4.0` with its own override key; local colour variable overrides (brand and neutral); 1 old neutral name(s); 8 literal(s) and 0 palette class(es) (counts of 2026-12-10); delete its transitional exception. Note: no fixed `--primary`; pilot of the recipe; no unit tests (build and `vue-tsc` are its gate). Files: `apps/haex-files/package.json`, `apps/haex-files/**`, root `package.json`, `design-check.config.json`.
-- [ ] T007 [US1] [haex-files] Verify: `pnpm check:design` 0 findings; `pnpm --filter haex-files build`, `run --if-present test`, `exec vue-tsc --noEmit` (for pass-browser: `build`, `lint`, `typecheck`, `test`); before/after screenshots of the main screens, default appearance, light and dark; live check in a vault (primary, secondary, tertiary, a tint follow within 1 s; an older vault shows the layer's defaults); open the pull request `refactor(haex-files): adopt the design system` with the checks, the named visual differences and what was not done; rebase-merge.
+- [x] T006 [US2] [haex-files] Migrate by `contracts/migration-recipe.md` (steps 1 to 5): SDK `^6.4.0` with its own override key; local colour variable overrides (brand and neutral); 1 old neutral name(s); 8 literal(s) and 0 palette class(es) (counts of 2026-12-10); delete its transitional exception. Note: no fixed `--primary`; pilot of the recipe; no unit tests (build and `vue-tsc` are its gate). Files: `apps/haex-files/package.json`, `apps/haex-files/**`, root `package.json`, `design-check.config.json`.
+- [x] T007 [US1] [haex-files] Verify: `pnpm check:design` 0 findings; `pnpm --filter haex-files build`, `run --if-present test`, `exec vue-tsc --noEmit` (for pass-browser: `build`, `lint`, `typecheck`, `test`); before/after screenshots of the main screens, default appearance, light and dark; live check in a vault (primary, secondary, tertiary, a tint follow within 1 s; an older vault shows the layer's defaults); open the pull request `refactor(haex-files): adopt the design system` with the checks, the named visual differences and what was not done; rebase-merge.
 
 ### haex-calendar
 
@@ -91,9 +91,9 @@ Each app pull request starts after pull request 0 is merged and may run in paral
 ## Dependencies
 
 - Phase 1 blocks Phase 2. Within Phase 2 the apps are independent (parallel); merge in the order of research.md R9.
-- Phase 3 starts when all twelve app pull requests are merged. Phase 4 after Phase 3.
+- Phase 3 starts when all eleven remaining app pull requests are merged. Phase 4 after Phase 3.
 - Within an app: migrate before verify.
 
 ## Implementation Strategy
 
-Pilot: haex-files, to prove the recipe, the live check and the screenshots; fix the recipe if it needs it before the big apps. Then the other business apps, the games, pass-browser. Stop and report after the pilot.
+Pilot: haex-mail (haex-files was the first pilot and is removed instead), to prove the live check and the screenshots; fix the recipe if it needs it before the big apps. Then the other business apps, the games, pass-browser. Stop and report after the pilot.

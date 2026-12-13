@@ -19,7 +19,9 @@ resulting colours to every open extension in its context (27 tokens). The shared
 the extension's page. Nothing of this reaches the user in the extensions yet, because the apps still carry their own
 fixed `--primary` and their own neutral class names. Measured on 2026-12-10 with the layer's check in migration mode over
 `apps/**`: 859 findings (521 colour literals, 275 old neutral names, 63 palette classes). Ten apps set a fixed
-`--primary` in their own stylesheet; eleven of twelve apps extend the layer (`haex-pass-browser` does not).
+`--primary` in their own stylesheet; eleven of twelve apps extend the layer (`haex-pass-browser` does not). Update
+2026-12-13: `haex-files` is not migrated but removed from the repository (it is integrated into the vault, the pilot #219
+had merged first); eleven apps remain; the ten fixed `--primary` overrides are all still there (haex-files had none).
 
 ## Clarifications
 
@@ -116,7 +118,7 @@ them: zero findings.
 - **FR-001**: Each migrated app, except the four games (FR-011), MUST remove its own fixed `--primary` (and the other
   brand variables it overrides) so the layer's theme and the vault's colours decide.
 - **FR-002**: Each migrated Nuxt app MUST receive the vault's colours through the layer's plugin, which needs an SDK release
-  that exposes the context tokens (vault-sdk 6.2.0 or later; the workspace pins 5.4.2 for ten apps today). `haex-pass-browser`
+  that exposes the context tokens (vault-sdk 6.2.0 or later; the workspace pins 5.4.2 for nine apps today). `haex-pass-browser`
   is the exception (FR-008).
 - **FR-003**: Every old neutral class or variable (`accent`, `accent-foreground`, `sidebar-accent`, neutral `secondary`)
   MUST be replaced by the layer's name with the same look in the default appearance, or by a brand role where the old
@@ -128,7 +130,7 @@ them: zero findings.
 - **FR-006**: Per migrated app, the default appearance (light and dark) MUST look unchanged except where an old brand
   colour of the app is replaced on purpose; those places are named in the pull request.
 - **FR-007**: Each app MUST keep working, and release, on its own: the migration is delivered per app or per small group
-  of apps, not as one change to all twelve.
+  of apps, not as one change to all eleven.
 - **FR-008**: `haex-pass-browser` MUST adopt the theme of `packages/haex-ui` (today it keeps its own stylesheet), lose its
   fixed `--primary` and pass the check; it uses the layer's default colours and does not follow the vault's colours.
 - **FR-009**: The migration MUST be delivered as one pull request per extension, all under this one specification.
