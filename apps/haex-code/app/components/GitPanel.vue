@@ -124,7 +124,7 @@ const handleCommit = async () => {
           {{ isCommitting ? t('committing') : t('commit') }}
         </button>
         <button
-          class="rounded p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          class="rounded p-1 text-muted-foreground hover:bg-hover hover:text-hover-foreground"
           :title="t('refresh')"
           @click="refresh"
         >
@@ -140,7 +140,7 @@ const handleCommit = async () => {
       <!-- Staged Changes -->
       <div v-if="gitStore.stagedFiles.length > 0">
         <button
-          class="flex w-full items-center gap-1 px-2 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:bg-accent"
+          class="flex w-full items-center gap-1 px-2 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:bg-hover"
           @click="stagedExpanded = !stagedExpanded"
         >
           <ChevronDown v-if="stagedExpanded" class="size-3" />
@@ -152,7 +152,7 @@ const handleCommit = async () => {
           <div
             v-for="file in gitStore.stagedFiles"
             :key="file.path"
-            class="group flex items-center gap-1 px-2 hover:bg-accent"
+            class="group flex items-center gap-1 px-2 hover:bg-hover"
             :class="settings.scale.rowPadding"
           >
             <span
@@ -174,7 +174,7 @@ const handleCommit = async () => {
               {{ GIT_STATUS_LABEL[file.status] }}
             </span>
             <button
-              class="shrink-0 rounded p-0.5 opacity-0 hover:bg-accent group-hover:opacity-100"
+              class="shrink-0 rounded p-0.5 opacity-0 hover:bg-hover group-hover:opacity-100"
               :title="t('unstage')"
               @click="unstageFile(file.path)"
             >
@@ -187,7 +187,7 @@ const handleCommit = async () => {
       <!-- Changes -->
       <div>
         <button
-          class="flex w-full items-center gap-1 px-2 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:bg-accent"
+          class="flex w-full items-center gap-1 px-2 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:bg-hover"
           @click="changesExpanded = !changesExpanded"
         >
           <ChevronDown v-if="changesExpanded" class="size-3" />
@@ -195,7 +195,7 @@ const handleCommit = async () => {
           {{ t('changes') }} ({{ gitStore.unstagedFiles.length }})
           <button
             v-if="gitStore.unstagedFiles.length > 0"
-            class="ml-auto rounded p-0.5 hover:bg-accent/80 hover:text-green-500"
+            class="ml-auto rounded p-0.5 hover:bg-hover/80 hover:text-success"
             :title="t('stageAll')"
             @click.stop="stageAll"
           >
@@ -207,7 +207,7 @@ const handleCommit = async () => {
           <div
             v-for="file in gitStore.unstagedFiles"
             :key="file.path"
-            class="group flex items-center gap-1 px-2 hover:bg-accent"
+            class="group flex items-center gap-1 px-2 hover:bg-hover"
             :class="settings.scale.rowPadding"
           >
             <span
@@ -224,14 +224,14 @@ const handleCommit = async () => {
             </span>
             <button
               v-if="file.status !== 'untracked'"
-              class="shrink-0 rounded p-1 opacity-0 hover:bg-accent hover:text-destructive group-hover:opacity-100"
+              class="shrink-0 rounded p-1 opacity-0 hover:bg-hover hover:text-destructive group-hover:opacity-100"
               :title="t('discardChanges')"
               @click="askToDiscard(file.path)"
             >
               <RotateCcw class="size-3.5" />
             </button>
             <button
-              class="shrink-0 rounded p-1 opacity-0 hover:bg-accent hover:text-green-500 group-hover:opacity-100"
+              class="shrink-0 rounded p-1 opacity-0 hover:bg-hover hover:text-success group-hover:opacity-100"
               :title="t('stage')"
               @click="stageFile(file.path)"
             >

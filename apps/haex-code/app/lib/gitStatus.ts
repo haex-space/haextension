@@ -24,13 +24,13 @@ export const GIT_STATUS_LABEL: Record<GitStatus, string> = {
 };
 
 export const GIT_STATUS_COLOR: Record<GitStatus, string> = {
-  modified: "text-yellow-500",
-  deleted: "text-red-500",
-  untracked: "text-green-500",
-  "staged-added": "text-green-500",
-  "staged-modified": "text-yellow-500",
-  "staged-deleted": "text-red-500",
-  staged: "text-yellow-500",
+  modified: "text-warning",
+  deleted: "text-destructive",
+  untracked: "text-success",
+  "staged-added": "text-success",
+  "staged-modified": "text-warning",
+  "staged-deleted": "text-destructive",
+  staged: "text-warning",
 };
 
 export function isStaged(status: GitStatus): boolean {

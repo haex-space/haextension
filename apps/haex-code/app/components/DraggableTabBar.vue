@@ -65,7 +65,7 @@ const onDragEnd = () => {
         :class="[
           tab.id === activeTabId
             ? 'bg-card text-foreground'
-            : 'bg-background text-muted-foreground hover:bg-accent',
+            : 'bg-background text-muted-foreground hover:bg-hover',
           dragIndex === index ? 'opacity-30' : '',
           dropIndicatorClass(index),
         ]"

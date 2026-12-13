@@ -47,7 +47,7 @@ const terminalStore = useTerminalStore();
   <div class="flex items-center justify-between border-b border-border bg-background px-2 py-1.5">
     <div class="flex items-center gap-1">
       <button
-        class="rounded-md p-2.5 text-muted-foreground hover:bg-accent active:bg-accent/70"
+        class="rounded-md p-2.5 text-muted-foreground hover:bg-hover active:bg-hover/70"
         @click="sidebarVisible = true"
       >
         <PanelLeftOpen class="size-5" />
@@ -58,13 +58,13 @@ const terminalStore = useTerminalStore();
     </div>
     <div class="flex items-center gap-1">
       <button
-        class="rounded-md p-2.5 text-muted-foreground hover:bg-accent active:bg-accent/70"
+        class="rounded-md p-2.5 text-muted-foreground hover:bg-hover active:bg-hover/70"
         @click="terminalVisible = true"
       >
         <TerminalIcon class="size-5" />
       </button>
       <button
-        class="rounded-md p-2.5 text-muted-foreground hover:bg-accent active:bg-accent/70"
+        class="rounded-md p-2.5 text-muted-foreground hover:bg-hover active:bg-hover/70"
         @click="emit('openSettings')"
       >
         <Settings class="size-5" />
@@ -100,7 +100,7 @@ const terminalStore = useTerminalStore();
           <div class="flex items-center gap-1">
             <ShadcnDropdownMenu>
               <ShadcnDropdownMenuTrigger as-child>
-                <button class="rounded-md p-2.5 text-muted-foreground hover:bg-accent active:bg-accent/70">
+                <button class="rounded-md p-2.5 text-muted-foreground hover:bg-hover active:bg-hover/70">
                   <Menu class="size-5" />
                 </button>
               </ShadcnDropdownMenuTrigger>
@@ -116,7 +116,7 @@ const terminalStore = useTerminalStore();
               </ShadcnDropdownMenuContent>
             </ShadcnDropdownMenu>
             <button
-              class="rounded-md p-2.5 text-muted-foreground hover:bg-accent active:bg-accent/70"
+              class="rounded-md p-2.5 text-muted-foreground hover:bg-hover active:bg-hover/70"
               @click="sidebarVisible = false"
             >
               <X class="size-5" />
@@ -151,7 +151,7 @@ const terminalStore = useTerminalStore();
         <div class="flex items-center gap-1">
           <ShadcnDropdownMenu>
             <ShadcnDropdownMenuTrigger as-child>
-              <button class="flex items-center gap-1 rounded-md p-2.5 text-muted-foreground hover:bg-accent active:bg-accent/70">
+              <button class="flex items-center gap-1 rounded-md p-2.5 text-muted-foreground hover:bg-hover active:bg-hover/70">
                 <Plus class="size-5" />
                 <ChevronDownIcon class="size-4" />
               </button>
@@ -178,14 +178,14 @@ const terminalStore = useTerminalStore();
           :key="tab.id"
           class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-3 py-2 text-xs"
           :class="tab.id === terminalStore.activeTabId
-            ? 'bg-accent text-foreground'
+            ? 'bg-hover text-foreground'
             : 'text-muted-foreground'"
           @click="terminalStore.activeTabId = tab.id"
         >
           <TerminalIcon class="size-3.5" />
           {{ tab.name }}
           <button
-            class="ml-1 rounded p-0.5 hover:bg-accent"
+            class="ml-1 rounded p-0.5 hover:bg-hover"
             @click.stop="terminalStore.closeTab(tab.id)"
           >
             <X class="size-3.5" />
