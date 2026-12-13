@@ -210,7 +210,7 @@ watch(
     resetForm()
     if (editBackend) {
       form.name = editBackend.name
-      form.bucket = editBackend.bucket
+      if (editBackend.type === 's3') form.bucket = editBackend.bucket
     }
   },
   { immediate: true }

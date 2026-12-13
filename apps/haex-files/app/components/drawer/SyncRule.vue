@@ -175,7 +175,7 @@
               >
                 <Cloud class="size-4 text-muted-foreground" />
                 {{ backend.name }}
-                <span class="text-xs text-muted-foreground">({{ backend.providerName }} · {{ backend.bucket }})</span>
+                <span class="text-xs text-muted-foreground">({{ backend.providerName }} · {{ backend.type === 's3' ? backend.bucket : backend.folder }})</span>
               </label>
             </div>
           </div>
