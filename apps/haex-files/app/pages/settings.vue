@@ -48,7 +48,7 @@
               <div class="flex-1 min-w-0">
                 <div class="font-medium truncate">{{ backend.name }}</div>
                 <div class="text-sm text-muted-foreground truncate">
-                  {{ backend.providerName }} · {{ backend.bucket }}
+                  {{ backend.providerName }} · {{ backend.type === 's3' ? backend.bucket : backend.folder }}
                 </div>
                 <div
                   v-if="testFailure(backend.id)"
