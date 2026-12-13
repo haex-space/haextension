@@ -4,7 +4,7 @@
       v-for="file in files"
       :ref="(el) => setupLongPress(el, file)"
       :key="file.path"
-      class="relative flex items-center gap-3 p-3 rounded-md border border-border hover:bg-accent cursor-pointer group overflow-hidden select-none"
+      class="relative flex items-center gap-3 p-3 rounded-md border border-border hover:bg-hover cursor-pointer group overflow-hidden select-none"
       :class="{
         'opacity-50': isFileIgnored(file.relativePath),
         'border-primary/50': getFileSyncStatus(file.relativePath)?.status === QUEUE_STATUS.IN_PROGRESS,
