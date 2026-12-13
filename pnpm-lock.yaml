@@ -11,6 +11,7 @@ overrides:
   haex-image>@haex-space/vault-sdk: ^6.4.0
   haex-code>@haex-space/vault-sdk: ^6.4.0
   haex-draw>@haex-space/vault-sdk: ^6.4.0
+  haex-game-unicorn>@haex-space/vault-sdk: ^6.4.0
   haex-mail>@haex-space/vault-sdk: ^6.3.0
   haex-notes>@haex-space/vault-sdk: ^6.4.0
   haex-pass-browser>@haex-space/vault-sdk: ^6.0.0
@@ -393,8 +394,8 @@ importers:
   apps/haex-game-unicorn:
     dependencies:
       '@haex-space/vault-sdk':
-        specifier: 5.4.2
-        version: 5.4.2(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
+        specifier: ^6.4.0
+        version: 6.4.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
       '@lucide/vue':
         specifier: ^1.45.0
         version: 1.46.0(vue@3.5.26(typescript@5.9.3))
