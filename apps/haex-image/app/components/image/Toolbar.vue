@@ -31,7 +31,7 @@ function selectTool(id: string) {
   <header class="flex items-center gap-1 border-b border-border px-2 py-1.5">
     <!-- Open -->
     <button
-      class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+      class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
       :title="t('open')"
       @click="emit('open')"
     >
@@ -43,7 +43,7 @@ function selectTool(id: string) {
 
     <!-- Undo/Redo -->
     <button
-      class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent disabled:opacity-30"
+      class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-hover disabled:opacity-30"
       :disabled="!editor.canUndo"
       :title="t('undo')"
       @click="editor.undo()"
@@ -51,7 +51,7 @@ function selectTool(id: string) {
       <Undo2 class="size-4" />
     </button>
     <button
-      class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent disabled:opacity-30"
+      class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-hover disabled:opacity-30"
       :disabled="!editor.canRedo"
       :title="t('redo')"
       @click="editor.redo()"
@@ -70,7 +70,7 @@ function selectTool(id: string) {
           class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors"
           :class="editor.activeTool === tool.id
             ? 'bg-primary text-primary-foreground'
-            : 'text-muted-foreground hover:bg-accent hover:text-foreground'"
+            : 'text-muted-foreground hover:bg-hover hover:text-foreground'"
           @click="selectTool(tool.id)"
         >
           <component :is="tool.icon" class="size-4" />
@@ -82,7 +82,7 @@ function selectTool(id: string) {
       <ShadcnDropdownMenu>
         <ShadcnDropdownMenuTrigger as-child>
           <button
-            class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:hidden"
+            class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-hover hover:text-foreground lg:hidden"
           >
             <Menu class="size-4" />
             <span>{{ t("tools") }}</span>
@@ -111,7 +111,7 @@ function selectTool(id: string) {
     <!-- Save -->
     <button
       v-if="editor.hasImage"
-      class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+      class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
       :title="t('saveAs')"
       @click="emit('save')"
     >

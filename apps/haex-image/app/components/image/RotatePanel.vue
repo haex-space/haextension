@@ -25,13 +25,13 @@ function onDegreesChange(event: Event) {
   <p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{{ t("rotate") }}</p>
   <div class="flex gap-2">
     <button
-      class="flex flex-1 items-center justify-center gap-1 rounded-md bg-accent/50 py-2 text-sm hover:bg-accent"
+      class="flex flex-1 items-center justify-center gap-1 rounded-md bg-hover/50 py-2 text-sm hover:bg-hover"
       @click="processor.applyRotate90('ccw')"
     >
       <RotateCcw class="size-4" /> 90°
     </button>
     <button
-      class="flex flex-1 items-center justify-center gap-1 rounded-md bg-accent/50 py-2 text-sm hover:bg-accent"
+      class="flex flex-1 items-center justify-center gap-1 rounded-md bg-hover/50 py-2 text-sm hover:bg-hover"
       @click="processor.applyRotate90('cw')"
     >
       <RotateCw class="size-4" /> 90°
@@ -73,13 +73,13 @@ function onDegreesChange(event: Event) {
   <p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{{ t("flip") }}</p>
   <div class="flex gap-2">
     <button
-      class="flex flex-1 items-center justify-center gap-1 rounded-md bg-accent/50 py-2 text-sm hover:bg-accent"
+      class="flex flex-1 items-center justify-center gap-1 rounded-md bg-hover/50 py-2 text-sm hover:bg-hover"
       @click="processor.applyFlip('horizontal')"
     >
       <FlipHorizontal2 class="size-4" /> H
     </button>
     <button
-      class="flex flex-1 items-center justify-center gap-1 rounded-md bg-accent/50 py-2 text-sm hover:bg-accent"
+      class="flex flex-1 items-center justify-center gap-1 rounded-md bg-hover/50 py-2 text-sm hover:bg-hover"
       @click="processor.applyFlip('vertical')"
     >
       <FlipVertical2 class="size-4" /> V

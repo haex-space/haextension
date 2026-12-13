@@ -57,7 +57,7 @@ function formatFileSize(bytes: number): string {
           class="flex-1 rounded-md px-2 py-1.5 text-xs uppercase transition-colors"
           :class="compressFormat === fmt
             ? 'bg-primary text-primary-foreground'
-            : 'bg-accent/50 text-foreground hover:bg-accent'"
+            : 'bg-hover/50 text-foreground hover:bg-hover'"
           @click="compressFormat = fmt"
         >
           {{ fmt }}
@@ -78,7 +78,7 @@ function formatFileSize(bytes: number): string {
       >
     </div>
     <p v-else class="text-xs text-muted-foreground">{{ t("pngLossless") }}</p>
-    <div v-if="compressOriginalSize != null" class="rounded-md bg-accent/30 p-2 text-xs">
+    <div v-if="compressOriginalSize != null" class="rounded-md bg-hover/30 p-2 text-xs">
       <div class="flex justify-between">
         <span class="text-muted-foreground">{{ t("current") }}</span>
         <span class="font-mono text-foreground">{{ formatFileSize(compressOriginalSize) }}</span>
@@ -90,7 +90,7 @@ function formatFileSize(bytes: number): string {
       </div>
       <div v-if="compressEstimatedSize != null && compressOriginalSize > 0 && !compressEstimating" class="mt-1 flex justify-between">
         <span class="text-muted-foreground">{{ t("savings") }}</span>
-        <span class="font-mono text-green-500">-{{ Math.round((1 - compressEstimatedSize / compressOriginalSize) * 100) }}%</span>
+        <span class="font-mono text-success">-{{ Math.round((1 - compressEstimatedSize / compressOriginalSize) * 100) }}%</span>
       </div>
     </div>
     <button
