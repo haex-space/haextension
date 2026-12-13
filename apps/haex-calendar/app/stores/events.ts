@@ -15,11 +15,12 @@ import {
   parseLocalDate,
   toLocalDateKey,
 } from "~/lib/dates";
+import { DEFAULT_COLOR } from "~/lib/colors";
 import { expandOccurrences, nextOccurrence, pinCount } from "~/lib/rrule";
 
 export type { SelectEvent, InsertEvent };
 
-const DEFAULT_EVENT_COLOR = "#3b82f6";
+const DEFAULT_EVENT_COLOR = DEFAULT_COLOR;
 
 /**
  * A concrete occurrence of an event in a view. For recurring events the same

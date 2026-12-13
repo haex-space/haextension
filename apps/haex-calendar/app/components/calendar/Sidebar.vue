@@ -52,7 +52,7 @@
       >
         <ShadcnCheckbox
           :model-value="cal.visible"
-          :style="{ '--color-primary': cal.color, '--color-primary-foreground': '#fff' }"
+          :style="{ '--color-primary': cal.color, '--color-primary-foreground': ON_CALENDAR_COLOR }"
           @update:model-value="calendarsStore.toggleVisibilityAsync(cal.id)"
         />
         <span
@@ -95,7 +95,7 @@
         <ShadcnDropdownMenu v-model:open="calendarMenuOpen[cal.id]">
           <ShadcnDropdownMenuTrigger as-child>
             <button
-              class="p-1 rounded-md hover:bg-accent transition-colors opacity-0 group-hover:opacity-100"
+              class="p-1 rounded-md hover:bg-hover transition-colors opacity-0 group-hover:opacity-100"
               @click.stop
             >
               <EllipsisVertical class="w-4 h-4" />
@@ -160,7 +160,7 @@ import {
 } from "@lucide/vue";
 import { CalendarDate, type DateValue } from "@internationalized/date";
 import { onClickOutside } from "@vueuse/core";
-import { PRESET_COLORS } from "~/lib/colors";
+import { ON_CALENDAR_COLOR, PRESET_COLORS } from "~/lib/colors";
 
 const emit = defineEmits<{
   "add-local": [];
