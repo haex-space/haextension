@@ -170,15 +170,15 @@ onMounted(async () => {
                   {{ t('settings.save') }}
                 </button>
               </div>
-              <p v-if="portError" class="text-sm text-red-500 mt-1">
+              <p v-if="portError" class="text-sm text-destructive mt-1">
                 {{ portError }}
               </p>
-              <p v-else-if="portSaved" class="text-sm text-green-500 mt-1">
+              <p v-else-if="portSaved" class="text-sm text-success mt-1">
                 {{ t('settings.saved') }}
               </p>
             </div>
 
-            <p v-if="portSaved" class="text-xs text-amber-500">
+            <p v-if="portSaved" class="text-xs text-warning">
               {{ t('settings.restartRequired') }}
             </p>
           </div>
@@ -206,7 +206,7 @@ onMounted(async () => {
             </button>
             <button
               v-else
-              class="px-4 py-2 rounded-md border text-sm font-medium hover:bg-accent"
+              class="px-4 py-2 rounded-md border text-sm font-medium hover:bg-hover"
               @click="handleDisconnect"
             >
               {{ t('settings.disconnect.button') }}
@@ -254,7 +254,7 @@ onMounted(async () => {
                 </div>
               </div>
               <button
-                class="px-3 py-1 rounded-md border text-xs font-medium hover:bg-accent"
+                class="px-3 py-1 rounded-md border text-xs font-medium hover:bg-hover"
                 @click="handleRemovePref(pref.rpId)"
               >
                 {{ t('settings.passkeyPrefs.remove') }}

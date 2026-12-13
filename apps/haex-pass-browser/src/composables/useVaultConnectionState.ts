@@ -21,10 +21,10 @@ const STATUS_TEXT_KEYS: Partial<Record<ExternalConnectionState, string>> = {
 }
 
 const STATUS_CLASSES: Partial<Record<ExternalConnectionState, string>> = {
-  [ExternalConnectionState.PAIRED]: 'text-green-500',
-  [ExternalConnectionState.PENDING_APPROVAL]: 'text-orange-500',
-  [ExternalConnectionState.CONNECTED]: 'text-yellow-500',
-  [ExternalConnectionState.CONNECTING]: 'text-blue-500',
+  [ExternalConnectionState.PAIRED]: 'text-success',
+  [ExternalConnectionState.PENDING_APPROVAL]: 'text-warning',
+  [ExternalConnectionState.CONNECTED]: 'text-tertiary',
+  [ExternalConnectionState.CONNECTING]: 'text-primary',
 }
 
 /**
@@ -39,7 +39,7 @@ export function useVaultConnectionState() {
 
   const canSendRequests = computed(() => canExternalClientSendRequests(connection.value.state))
   const statusText = computed(() => t(STATUS_TEXT_KEYS[connection.value.state] ?? 'status.disconnected'))
-  const statusClass = computed(() => STATUS_CLASSES[connection.value.state] ?? 'text-red-500')
+  const statusClass = computed(() => STATUS_CLASSES[connection.value.state] ?? 'text-destructive')
 
   async function refresh() {
     try {

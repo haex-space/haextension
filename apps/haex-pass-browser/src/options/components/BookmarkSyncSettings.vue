@@ -159,14 +159,14 @@ onMounted(loadBookmarkStatus)
         <div>
           <span class="text-muted-foreground">{{ t('settings.bookmarks.status') }}:</span>
           <span v-if="bookmarkStatus.lastError === BOOKMARKS_NOT_SUPPORTED" class="text-muted-foreground">{{ t('settings.bookmarks.notSupported') }}</span>
-          <span v-else-if="bookmarkStatus.lastError" class="text-red-500">{{ bookmarkStatus.lastError }}</span>
-          <span v-else-if="bookmarkStatus.dirty" class="text-amber-500">{{ t('settings.bookmarks.dirty') }}</span>
-          <span v-else class="text-green-500">{{ t('settings.bookmarks.synced') }}</span>
+          <span v-else-if="bookmarkStatus.lastError" class="text-destructive">{{ bookmarkStatus.lastError }}</span>
+          <span v-else-if="bookmarkStatus.dirty" class="text-warning">{{ t('settings.bookmarks.dirty') }}</span>
+          <span v-else class="text-success">{{ t('settings.bookmarks.synced') }}</span>
         </div>
       </div>
 
       <!-- OWN_COLLECTION_MISSING -->
-      <div v-if="bookmarkStatus.ownCollectionMissing" class="rounded-md border border-red-500/50 p-3 text-sm space-y-2">
+      <div v-if="bookmarkStatus.ownCollectionMissing" class="rounded-md border border-destructive/50 p-3 text-sm space-y-2">
         <p>{{ t('settings.bookmarks.ownCollectionMissing') }}</p>
         <button class="px-3 py-1 rounded-md bg-primary text-primary-foreground text-xs font-medium" @click="handleBookmarkRecreateCollection">
           {{ t('settings.bookmarks.recreate') }}
@@ -174,7 +174,7 @@ onMounted(loadBookmarkStatus)
       </div>
 
       <!-- Bulk-delete quarantine -->
-      <div v-if="bookmarkStatus.pendingDeletionReview" class="rounded-md border border-amber-500/50 p-3 text-sm space-y-2">
+      <div v-if="bookmarkStatus.pendingDeletionReview" class="rounded-md border border-warning/50 p-3 text-sm space-y-2">
         <p>
           {{ t('settings.bookmarks.pendingDeletionReview', {
             count: bookmarkStatus.pendingDeletionReview.deletedCount,
@@ -193,19 +193,19 @@ onMounted(loadBookmarkStatus)
 
       <div class="flex flex-wrap gap-2">
         <button
-          class="px-3 py-1.5 rounded-md border text-sm font-medium hover:bg-accent disabled:opacity-50"
+          class="px-3 py-1.5 rounded-md border text-sm font-medium hover:bg-hover disabled:opacity-50"
           :disabled="bookmarkSyncNowInProgress"
           @click="handleBookmarkSyncNow"
         >
           {{ t('settings.bookmarks.syncNow') }}
         </button>
-        <button class="px-3 py-1.5 rounded-md border text-sm font-medium hover:bg-accent" @click="openBookmarkSwitcher">
+        <button class="px-3 py-1.5 rounded-md border text-sm font-medium hover:bg-hover" @click="openBookmarkSwitcher">
           {{ t('settings.bookmarks.switchCollection') }}
         </button>
-        <button class="px-3 py-1.5 rounded-md border text-sm font-medium hover:bg-accent" @click="handleBookmarkDisable">
+        <button class="px-3 py-1.5 rounded-md border text-sm font-medium hover:bg-hover" @click="handleBookmarkDisable">
           {{ t('settings.bookmarks.disable') }}
         </button>
-        <button class="px-3 py-1.5 rounded-md border text-sm font-medium text-red-500 hover:bg-accent" @click="handleBookmarkRevokePermission">
+        <button class="px-3 py-1.5 rounded-md border text-sm font-medium text-destructive hover:bg-hover" @click="handleBookmarkRevokePermission">
           {{ t('settings.bookmarks.revokePermission') }}
         </button>
       </div>
@@ -215,14 +215,14 @@ onMounted(loadBookmarkStatus)
         <div class="flex gap-2 text-sm">
           <button
             class="px-2 py-1 rounded-md"
-            :class="!bookmarkCreateMode ? 'bg-accent' : ''"
+            :class="!bookmarkCreateMode ? 'bg-hover' : ''"
             @click="bookmarkCreateMode = false"
           >
             {{ t('settings.bookmarks.switchExisting') }}
           </button>
           <button
             class="px-2 py-1 rounded-md"
-            :class="bookmarkCreateMode ? 'bg-accent' : ''"
+            :class="bookmarkCreateMode ? 'bg-hover' : ''"
             @click="bookmarkCreateMode = true"
           >
             {{ t('settings.bookmarks.switchNew') }}
@@ -248,13 +248,13 @@ onMounted(loadBookmarkStatus)
               {{ collection.name }} ({{ collection.bookmarkCount }})
             </li>
           </ul>
-          <p v-if="bookmarkSwitchTarget" class="text-sm text-amber-500">
+          <p v-if="bookmarkSwitchTarget" class="text-sm text-warning">
             {{ t('settings.bookmarks.replaceWarning', { name: bookmarkSwitchTarget.name }) }}
           </p>
           <p v-if="bookmarkSwitchLocked" class="text-xs text-muted-foreground">
             {{ t('settings.bookmarks.lockedWhileDirty') }}
           </p>
-          <p v-if="bookmarkSwitchError" class="text-sm text-red-500">
+          <p v-if="bookmarkSwitchError" class="text-sm text-destructive">
             {{ bookmarkSwitchError }}
           </p>
           <div class="flex gap-2">
@@ -278,10 +278,10 @@ onMounted(loadBookmarkStatus)
             :placeholder="t('onboarding.create.namePlaceholder')"
             class="w-full rounded-md border bg-background px-3 py-2 text-sm"
           >
-          <p v-if="bookmarkNewNameError" class="text-sm text-red-500">
+          <p v-if="bookmarkNewNameError" class="text-sm text-destructive">
             {{ t(`onboarding.validation.${bookmarkNewNameError}`) }}
           </p>
-          <p v-if="bookmarkSwitchError" class="text-sm text-red-500">
+          <p v-if="bookmarkSwitchError" class="text-sm text-destructive">
             {{ bookmarkSwitchError }}
           </p>
           <div class="flex gap-2">

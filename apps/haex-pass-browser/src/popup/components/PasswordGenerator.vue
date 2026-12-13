@@ -145,17 +145,17 @@ onMounted(() => {
         >
         <button
           type="button"
-          class="rounded-md border px-2 py-1.5 hover:bg-accent"
+          class="rounded-md border px-2 py-1.5 hover:bg-hover"
           @click="regeneratePassword"
         >
           <RefreshCw class="w-4 h-4" />
         </button>
         <button
           type="button"
-          class="rounded-md border px-2 py-1.5 hover:bg-accent"
+          class="rounded-md border px-2 py-1.5 hover:bg-hover"
           @click="copyPassword"
         >
-          <Check v-if="passwordCopied" class="w-4 h-4 text-green-500" />
+          <Check v-if="passwordCopied" class="w-4 h-4 text-success" />
           <Copy v-else class="w-4 h-4" />
         </button>
       </div>
@@ -180,7 +180,7 @@ onMounted(() => {
         <button
           type="button"
           class="px-2 py-1 text-xs rounded-md border"
-          :class="passwordConfig.uppercase ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'"
+          :class="passwordConfig.uppercase ? 'bg-primary text-primary-foreground' : 'hover:bg-hover'"
           @click="toggleOption('uppercase')"
         >
           {{ t('passwordGenerator.uppercase') }}
@@ -188,7 +188,7 @@ onMounted(() => {
         <button
           type="button"
           class="px-2 py-1 text-xs rounded-md border"
-          :class="passwordConfig.lowercase ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'"
+          :class="passwordConfig.lowercase ? 'bg-primary text-primary-foreground' : 'hover:bg-hover'"
           @click="toggleOption('lowercase')"
         >
           {{ t('passwordGenerator.lowercase') }}
@@ -196,7 +196,7 @@ onMounted(() => {
         <button
           type="button"
           class="px-2 py-1 text-xs rounded-md border"
-          :class="passwordConfig.numbers ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'"
+          :class="passwordConfig.numbers ? 'bg-primary text-primary-foreground' : 'hover:bg-hover'"
           @click="toggleOption('numbers')"
         >
           {{ t('passwordGenerator.numbers') }}
@@ -204,7 +204,7 @@ onMounted(() => {
         <button
           type="button"
           class="px-2 py-1 text-xs rounded-md border"
-          :class="passwordConfig.symbols ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'"
+          :class="passwordConfig.symbols ? 'bg-primary text-primary-foreground' : 'hover:bg-hover'"
           @click="toggleOption('symbols')"
         >
           {{ t('passwordGenerator.symbols') }}
