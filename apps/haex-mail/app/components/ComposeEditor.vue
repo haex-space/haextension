@@ -389,8 +389,8 @@ const tools = computed<Tool[][]>(() => {
                 :key="group.key"
                 type="button"
                 role="tab"
-                class="rounded px-2 py-1 text-base hover:bg-accent"
-                :class="{ 'bg-accent': emojiGroup === group.key }"
+                class="rounded px-2 py-1 text-base hover:bg-hover"
+                :class="{ 'bg-hover': emojiGroup === group.key }"
                 :aria-selected="emojiGroup === group.key"
                 :aria-label="t(`emojiGroup.${group.key}`)"
                 :title="t(`emojiGroup.${group.key}`)"
@@ -404,7 +404,7 @@ const tools = computed<Tool[][]>(() => {
                 v-for="emoji in emojiGroupEmojis"
                 :key="emoji"
                 type="button"
-                class="rounded p-1 text-lg leading-none hover:bg-accent"
+                class="rounded p-1 text-lg leading-none hover:bg-hover"
                 data-emoji
                 @click="insertEmoji(emoji)"
               >
@@ -601,7 +601,7 @@ const tools = computed<Tool[][]>(() => {
       <div class="shrink-0 border-t border-border text-xs" data-testid="md-lint">
         <button
           type="button"
-          class="w-full flex items-center gap-1.5 px-3 py-1 text-left hover:bg-accent/50"
+          class="w-full flex items-center gap-1.5 px-3 py-1 text-left hover:bg-hover/50"
           :aria-expanded="lintIssues.length > 0 && lintOpen"
           :disabled="lintIssues.length === 0"
           @click="lintOpen = !lintOpen"

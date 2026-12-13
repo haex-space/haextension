@@ -138,7 +138,7 @@ const onContextCreateRule = (msg: SelectMessage) => {
 const rowClass = (msg: SelectMessage) => {
   if (selectionStore.isSelected(msg.id))
     return "bg-primary/20 ring-1 ring-inset ring-primary/30";
-  if (mailStore.selectedMessageId === msg.id) return "bg-accent";
+  if (mailStore.selectedMessageId === msg.id) return "bg-hover";
   return "";
 };
 
@@ -306,7 +306,7 @@ const formatTime = (ts: number | null): string => {
               <li
                 :ref="(el) => setupLongPress(el, msg)"
                 tabindex="0"
-                class="border-b border-border py-3 pr-4 pl-3 flex gap-2.5 cursor-pointer hover:bg-accent/50 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                class="border-b border-border py-3 pr-4 pl-3 flex gap-2.5 cursor-pointer hover:bg-hover/50 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 :class="rowClass(msg)"
                 @click="onClickMessage(msg, $event)"
                 @dblclick="emit('fullscreen', msg)"
