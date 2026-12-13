@@ -58,14 +58,18 @@
       "reason": "Canvas rendering paints a drawing: paper, grid lines, stencils and stroke defaults are pixels of the drawing, not interface colours; the test fixtures use the same values."
     },
     {
-      "path": "apps/haex-game-unicorn/**",
+      "path": "apps/haex-game-unicorn/app/assets/css/tailwind.css",
       "rules": [
-        "colour-literal",
-        "palette-class",
-        "arbitrary-colour",
-        "old-neutral"
+        "colour-literal"
       ],
-      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+      "reason": "Game keeps its own fixed primary colour (documented exception: games keep their palette)"
+    },
+    {
+      "path": "apps/haex-game-unicorn/app/game/config.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Phaser canvas background colour is game content, not UI chrome"
     },
     {
       "path": "apps/haex-image/app/assets/css/transparency-grid.css",
