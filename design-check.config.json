@@ -232,14 +232,32 @@
       "reason": "The ruling and line colours of the page templates: part of the page a person writes on."
     },
     {
-      "path": "apps/haex-pass-browser/**",
+      "path": "apps/haex-pass-browser/src/contentScripts/entryDropdown.ts",
       "rules": [
-        "colour-literal",
-        "palette-class",
-        "arbitrary-colour",
-        "old-neutral"
+        "colour-literal"
       ],
-      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+      "reason": "Overlay injected into arbitrary host pages inside a shadow root; fixed colours independent of the app theme"
+    },
+    {
+      "path": "apps/haex-pass-browser/src/contentScripts/fieldIcon.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Field icon injected into arbitrary host pages; fixed brand green independent of the app theme"
+    },
+    {
+      "path": "apps/haex-pass-browser/src/contentScripts/index.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Overlay injected into arbitrary host pages; fixed colours independent of the app theme"
+    },
+    {
+      "path": "apps/haex-pass-browser/src/contentScripts/views/PasskeyConsentPrompt.vue",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Passkey prompt rendered on arbitrary host pages in a shadow root; fixed colours independent of the app theme"
     },
     {
       "path": "apps/haex-puzzle/app/assets/css/tailwind.css",
