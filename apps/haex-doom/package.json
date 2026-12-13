@@ -18,7 +18,7 @@
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
-    "@haex-space/vault-sdk": "^4.9.0",
+    "@haex-space/vault-sdk": "^6.4.0",
     "@nuxt/eslint": "^1.12.1",
     "@nuxt/icon": "^2.1.1",
     "@nuxtjs/i18n": "^10.2.1",
