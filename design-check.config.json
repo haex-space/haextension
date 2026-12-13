@@ -244,14 +244,39 @@
       "reason": "Background of the encoded picture is image content"
     },
     {
-      "path": "apps/haex-tetris/**",
+      "path": "apps/haex-tetris/app/assets/css/tailwind.css",
       "rules": [
-        "colour-literal",
-        "palette-class",
-        "arbitrary-colour",
-        "old-neutral"
+        "colour-literal"
       ],
-      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+      "reason": "Game keeps its own fixed primary colour (documented exception: games keep their palette)"
+    },
+    {
+      "path": "apps/haex-tetris/app/components/tetris/Board.vue",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Grid line colours on the game board are game content"
+    },
+    {
+      "path": "apps/haex-tetris/app/components/tetris/NextPiece.vue",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Grid line colours on the preview board are game content"
+    },
+    {
+      "path": "apps/haex-tetris/app/lib/tetris.test.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Tests assert the tetromino palette colours"
+    },
+    {
+      "path": "apps/haex-tetris/app/lib/tetris.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Tetromino colours are the game palette"
     }
   ]
 }
