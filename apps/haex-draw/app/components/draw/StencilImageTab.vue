@@ -60,7 +60,7 @@ const resetImageAdjustments = () => {
     <div class="flex flex-col gap-4 p-3">
       <!-- Crop button -->
       <button
-        class="flex w-full items-center justify-center gap-2 rounded-lg border border-input px-3 py-2 text-sm text-foreground hover:bg-accent"
+        class="flex w-full items-center justify-center gap-2 rounded-lg border border-input px-3 py-2 text-sm text-foreground hover:bg-hover"
         @click="emit('crop')"
       >
         <Crop class="size-4" /> {{ t("crop") }}
@@ -108,7 +108,7 @@ const resetImageAdjustments = () => {
 
       <!-- Reset -->
       <button
-        class="flex w-full items-center justify-center gap-2 rounded-lg border border-input px-3 py-2 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+        class="flex w-full items-center justify-center gap-2 rounded-lg border border-input px-3 py-2 text-xs text-muted-foreground hover:bg-hover hover:text-hover-foreground"
         @click="resetImageAdjustments"
       >
         {{ t("resetAdjustments") }}

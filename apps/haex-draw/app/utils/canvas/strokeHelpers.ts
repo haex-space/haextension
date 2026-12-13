@@ -2,6 +2,7 @@ import type { StrokeData } from "~/database/schemas";
 import type { BrushPreset } from "~/types";
 import { BRUSH_PRESETS } from "~/utils/brushPresets";
 
+import { PAPER_COLOR } from "~/utils/canvas/colors";
 // Seeded random for consistent texture per stroke
 export function seededRandom(seed: number) {
   let s = seed;
@@ -40,5 +41,5 @@ export function getPreset(presetId?: string): BrushPreset {
 
 /** Returns the effective fill color — white for eraser presets, otherwise the stroke color */
 export function getStrokeColor(stroke: StrokeData, preset: BrushPreset): string {
-  return preset.isEraser ? "#ffffff" : stroke.color;
+  return preset.isEraser ? PAPER_COLOR : stroke.color;
 }

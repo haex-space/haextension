@@ -3,6 +3,7 @@ import type { Stencil } from "~/types/stencil";
 import { preloadStencilImagesAsync, renderStencil, type StencilDecoration } from "./stencilRenderer";
 import { renderStroke } from "./strokeRenderer";
 
+import { PAPER_COLOR } from "~/utils/canvas/colors";
 export interface SceneBounds {
   minX: number;
   minY: number;
@@ -105,7 +106,7 @@ export async function rasterizeSceneAsync(
 
   await preloadStencilImagesAsync(stencils);
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = PAPER_COLOR;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.scale(scale, scale);
   ctx.translate(-minX, -minY);

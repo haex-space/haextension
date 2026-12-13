@@ -95,7 +95,7 @@ const placeStencil = (presetId: string) => {
         class="relative flex items-center justify-center rounded-lg p-2 transition-colors"
         :class="canvas.activeTool === 'stencil'
           ? 'bg-primary text-primary-foreground'
-          : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'"
+          : 'text-muted-foreground hover:bg-hover hover:text-hover-foreground'"
         :title="t('stencils')"
         @click.exact="canvas.lastStencilPreset ? canvas.activeTool = 'stencil' : null"
       >

@@ -31,7 +31,7 @@ const newDrawing = () => router.push(localePath(newDrawingLocation()));
   <ShadcnDropdownMenu @update:open="(open: boolean) => { if (open) loadRecent(); }">
     <ShadcnDropdownMenuTrigger as-child>
       <button
-        class="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+        class="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-hover hover:text-hover-foreground"
         :title="t('menu')"
       >
         <Menu class="size-6" />

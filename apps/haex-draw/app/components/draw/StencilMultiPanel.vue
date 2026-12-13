@@ -81,22 +81,22 @@ const allPinned = computed(() => selectedStencils.value.every((s) => s.pinned));
       <div>
         <label class="mb-1 block text-xs text-muted-foreground">{{ t("rotation") }}</label>
         <div class="flex items-center gap-1">
-          <button class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-input bg-background hover:bg-accent active:bg-accent/70" @click="multiRotationDeg -= 1">
+          <button class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-input bg-background hover:bg-hover active:bg-hover/70" @click="multiRotationDeg -= 1">
             <Minus class="size-4" />
           </button>
           <div class="relative flex-1">
             <input :value="multiRotationDeg" type="text" inputmode="numeric" class="h-9 w-full rounded-md border border-input bg-background px-2 pr-7 text-center text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring" @change="multiRotationDeg = Number(($event.target as HTMLInputElement).value) || 0" />
             <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">°</span>
           </div>
-          <button class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-input bg-background hover:bg-accent active:bg-accent/70" @click="multiRotationDeg += 1">
+          <button class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-input bg-background hover:bg-hover active:bg-hover/70" @click="multiRotationDeg += 1">
             <Plus class="size-4" />
           </button>
         </div>
         <div class="mt-1.5 flex items-center gap-2">
-          <button class="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-input bg-background text-sm hover:bg-accent active:bg-accent/70" @click="rotateAll(-Math.PI / 2)">
+          <button class="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-input bg-background text-sm hover:bg-hover active:bg-hover/70" @click="rotateAll(-Math.PI / 2)">
             <RotateCcw class="size-4" /> -90°
           </button>
-          <button class="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-input bg-background text-sm hover:bg-accent active:bg-accent/70" @click="rotateAll(Math.PI / 2)">
+          <button class="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-input bg-background text-sm hover:bg-hover active:bg-hover/70" @click="rotateAll(Math.PI / 2)">
             <RotateCw class="size-4" /> +90°
           </button>
         </div>
@@ -107,14 +107,14 @@ const allPinned = computed(() => selectedStencils.value.every((s) => s.pinned));
       <div v-if="allResizable">
         <label class="mb-1 block text-xs text-muted-foreground">{{ t("diameter") }}</label>
         <div class="flex items-center gap-1">
-          <button class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-input bg-background hover:bg-accent active:bg-accent/70" @click="multiSizeValue -= 10">
+          <button class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-input bg-background hover:bg-hover active:bg-hover/70" @click="multiSizeValue -= 10">
             <Minus class="size-4" />
           </button>
           <div class="relative flex-1">
             <input :value="multiSizeValue" type="text" inputmode="numeric" class="h-9 w-full rounded-md border border-input bg-background px-2 pr-7 text-center text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring" @change="multiSizeValue = Number(($event.target as HTMLInputElement).value) || 50" />
             <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">px</span>
           </div>
-          <button class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-input bg-background hover:bg-accent active:bg-accent/70" @click="multiSizeValue += 10">
+          <button class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-input bg-background hover:bg-hover active:bg-hover/70" @click="multiSizeValue += 10">
             <Plus class="size-4" />
           </button>
         </div>
@@ -124,10 +124,10 @@ const allPinned = computed(() => selectedStencils.value.every((s) => s.pinned));
       <div class="h-px bg-border" />
 
       <!-- Multi actions -->
-      <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-accent" @click="stencilStore.copySelected()">
+      <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-hover" @click="stencilStore.copySelected()">
         <Copy class="size-4" /> {{ t("copyAll") }}
       </button>
-      <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-accent" @click="pinAll()">
+      <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-hover" @click="pinAll()">
         <component :is="allPinned ? PinOff : Pin" class="size-4" />
         {{ allPinned ? t("unpinAll") : t("pinAll") }}
       </button>
