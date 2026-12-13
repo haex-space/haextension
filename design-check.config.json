@@ -46,16 +46,6 @@
       "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
     },
     {
-      "path": "apps/haex-files/**",
-      "rules": [
-        "colour-literal",
-        "palette-class",
-        "arbitrary-colour",
-        "old-neutral"
-      ],
-      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
-    },
-    {
       "path": "apps/haex-game-unicorn/**",
       "rules": [
         "colour-literal",

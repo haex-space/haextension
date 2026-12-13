@@ -29,15 +29,14 @@ Browser-Extension für HaexPass zum automatischen Ausfüllen von Login-Formulare
 
 ### haex-files - File-Sync (in HaexVault integriert)
 
-> **Hinweis:** haex-files wurde vollständig in [HaexVault](https://haex.space) integriert und wird nicht mehr als separate Extension veröffentlicht. Das Verzeichnis `apps/haex-files/` bleibt nur als Archiv erhalten.
+> **Hinweis:** haex-files wurde vollständig in [HaexVault](https://haex.space) integriert und wird nicht mehr als separate Extension veröffentlicht. Das Verzeichnis `apps/haex-files/` wurde aus diesem Repository entfernt (es steht in der Git-Historie).
 
 ## Projektstruktur
 
 ```
 haextension/
 ├── apps/
-│   ├── haex-pass-browser/   # Browser-Extension für Autofill
-│   └── haex-files/          # File-Sync Extension (WIP)
+│   └── haex-pass-browser/   # Browser-Extension für Autofill
 └── packages/
     └── haex-ui/             # Shared UI-Komponenten (shadcn-vue basiert)
 ```
@@ -64,9 +63,6 @@ pnpm install
 ### Development
 
 ```bash
-# haex-files entwickeln
-pnpm --filter haex-files dev
-
 # haex-pass-browser entwickeln (Chrome)
 pnpm --filter haex-pass-browser dev
 
@@ -77,9 +73,6 @@ pnpm --filter haex-pass-browser dev-firefox
 ### Build
 
 ```bash
-# haex-files bauen und signieren
-pnpm --filter haex-files build:release
-
 # haex-pass-browser für Chrome bauen
 pnpm --filter haex-pass-browser build
 pnpm --filter haex-pass-browser pack:zip
@@ -136,20 +129,6 @@ pnpm --filter haex-pass-browser pack:xpi
    - Klicke auf das Zahnrad-Icon im Popup
    - **Sprache:** Auto, Deutsch oder Englisch
    - **WebSocket-Port:** Standard 19455 (nur ändern wenn nötig)
-
-### haex-files (Preview)
-
-> **Hinweis:** haex-files befindet sich noch in aktiver Entwicklung.
-
-1. **Sync-Regel erstellen:**
-   - Öffne haex-files in HaexVault
-   - Wähle einen lokalen Ordner
-   - Konfiguriere das Storage-Backend (S3, R2, MinIO)
-
-2. **Backend-Konfiguration:**
-   - Unterstützte Backends: S3, Cloudflare R2, MinIO
-   - Credentials werden verschlüsselt gespeichert
-   - Verbindungstest vor Aktivierung
 
 ## Architektur
 
@@ -227,9 +206,6 @@ Extensions können in zwei Modi laufen:
 ### Tests ausführen
 
 ```bash
-# haex-files Tests
-pnpm --filter haex-files test
-
 # Alle Tests
 pnpm test
 ```
