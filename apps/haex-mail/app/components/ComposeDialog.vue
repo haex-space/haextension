@@ -418,7 +418,7 @@ const discardAsync = () => {
               <span class="text-muted-foreground">({{ formatSize(attachmentBytes(att.data)) }})</span>
               <button
                 type="button"
-                class="ml-0.5 rounded p-0.5 hover:bg-accent"
+                class="ml-0.5 rounded p-0.5 hover:bg-hover"
                 :aria-label="t('removeAttachment')"
                 @click="removeAttachment(i)"
               >
