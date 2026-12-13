@@ -583,13 +583,13 @@ const tools = computed<Tool[][]>(() => {
         />
         <div
           v-if="previewOn"
-          class="flex-1 min-h-0 min-w-0 overflow-y-auto border-t md:border-t-0 md:border-l border-border bg-white text-neutral-900 [color-scheme:light]"
+          class="flex-1 min-h-0 min-w-0 overflow-y-auto border-t md:border-t-0 md:border-l border-border mail-paper"
           data-testid="md-preview"
           :aria-label="t('preview')"
         >
           <p
             v-if="!previewHtml"
-            class="px-4 py-4 text-sm text-neutral-500"
+            class="px-4 py-4 text-sm mail-paper-quiet"
           >
             {{ t("previewEmpty") }}
           </p>
@@ -606,8 +606,8 @@ const tools = computed<Tool[][]>(() => {
           :disabled="lintIssues.length === 0"
           @click="lintOpen = !lintOpen"
         >
-          <CircleCheck v-if="lintIssues.length === 0" class="size-3.5 text-green-600" />
-          <TriangleAlert v-else class="size-3.5 text-amber-600" />
+          <CircleCheck v-if="lintIssues.length === 0" class="size-3.5 text-success" />
+          <TriangleAlert v-else class="size-3.5 text-warning" />
           {{ lintIssues.length === 0 ? t("lintNone") : t("lintCount", { n: lintIssues.length }) }}
         </button>
         <ul
@@ -633,7 +633,7 @@ const tools = computed<Tool[][]>(() => {
 
 <style scoped>
 :deep(.compose-editor a) {
-  color: var(--color-primary, #2563eb);
+  color: var(--color-primary);
   text-decoration: underline;
 }
 :deep(.compose-editor ul) {
@@ -645,7 +645,7 @@ const tools = computed<Tool[][]>(() => {
   padding-left: 1.5rem;
 }
 :deep(.compose-editor blockquote) {
-  border-left: 3px solid var(--color-border, #d4d4d8);
+  border-left: 3px solid var(--color-border);
   padding-left: 0.75rem;
   margin: 0.25rem 0;
   color: var(--color-muted-foreground, inherit);
@@ -695,7 +695,7 @@ const tools = computed<Tool[][]>(() => {
 }
 :deep(.compose-editor th),
 :deep(.compose-editor td) {
-  border: 1px solid var(--color-border, #d4d4d8);
+  border: 1px solid var(--color-border);
   padding: 0.25rem 0.5rem;
   vertical-align: top;
   text-align: left;
@@ -711,16 +711,16 @@ const tools = computed<Tool[][]>(() => {
   margin: 0;
 }
 :deep(.compose-editor .selectedCell) {
-  background: color-mix(in srgb, var(--color-primary, #2563eb) 15%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
 }
 :deep([data-testid="md-preview"] blockquote) {
   /* The preview is a light page whatever the app theme is. */
-  border-left-color: #d4d4d8;
-  color: #52525b;
+  border-left-color: var(--paper-rule);
+  color: var(--paper-quote);
 }
 :deep(.compose-editor hr) {
   border: 0;
-  border-top: 1px solid var(--color-border, #d4d4d8);
+  border-top: 1px solid var(--color-border);
   margin: 0.75rem 0;
 }
 </style>

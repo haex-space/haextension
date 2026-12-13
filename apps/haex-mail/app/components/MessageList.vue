@@ -2,7 +2,7 @@
 import { onLongPress, useMediaQuery } from "@vueuse/core";
 import { PanelLeftClose, PanelLeftOpen, Paperclip, RefreshCw, Search } from "@lucide/vue";
 import type { SelectMessage } from "~/database/schemas";
-import { getAvatarColor, getAvatarInitials } from "~/lib/avatar";
+import { ACCOUNT_COLORS, getAvatarColor, getAvatarInitials } from "~/lib/avatar";
 import { isMessageUnread, mailboxDisplayName, roleLabelKey } from "~/lib/mail";
 import { ruleDraftFromMessage } from "~/lib/rules";
 
@@ -180,15 +180,6 @@ const headerLabel = computed(() => {
     ? mailboxDisplayName(mailStore.selectedMailboxName, tRole("mail.roles.inbox"))
     : t("noMailbox");
 });
-
-/** Stable per-account color for the unified view's row indicator. */
-const ACCOUNT_COLORS = [
-  "bg-sky-500",
-  "bg-emerald-500",
-  "bg-amber-500",
-  "bg-rose-500",
-  "bg-violet-500",
-];
 
 const accountColor = (accountId: string) => {
   const idx = accountsStore.accounts.findIndex((a) => a.id === accountId);
