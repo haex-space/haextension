@@ -1,0 +1,129 @@
+{
+  "themeFile": "packages/haex-ui/assets/css/theme.css",
+  "migration": true,
+  "include": [
+    "apps/**"
+  ],
+  "exceptions": [
+    {
+      "path": "apps/haex-calendar/**",
+      "rules": [
+        "colour-literal",
+        "palette-class",
+        "arbitrary-colour",
+        "old-neutral"
+      ],
+      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+    },
+    {
+      "path": "apps/haex-code/**",
+      "rules": [
+        "colour-literal",
+        "palette-class",
+        "arbitrary-colour",
+        "old-neutral"
+      ],
+      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+    },
+    {
+      "path": "apps/haex-doom/**",
+      "rules": [
+        "colour-literal",
+        "palette-class",
+        "arbitrary-colour",
+        "old-neutral"
+      ],
+      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+    },
+    {
+      "path": "apps/haex-draw/**",
+      "rules": [
+        "colour-literal",
+        "palette-class",
+        "arbitrary-colour",
+        "old-neutral"
+      ],
+      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+    },
+    {
+      "path": "apps/haex-files/**",
+      "rules": [
+        "colour-literal",
+        "palette-class",
+        "arbitrary-colour",
+        "old-neutral"
+      ],
+      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+    },
+    {
+      "path": "apps/haex-game-unicorn/**",
+      "rules": [
+        "colour-literal",
+        "palette-class",
+        "arbitrary-colour",
+        "old-neutral"
+      ],
+      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+    },
+    {
+      "path": "apps/haex-image/**",
+      "rules": [
+        "colour-literal",
+        "palette-class",
+        "arbitrary-colour",
+        "old-neutral"
+      ],
+      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+    },
+    {
+      "path": "apps/haex-mail/**",
+      "rules": [
+        "colour-literal",
+        "palette-class",
+        "arbitrary-colour",
+        "old-neutral"
+      ],
+      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+    },
+    {
+      "path": "apps/haex-notes/**",
+      "rules": [
+        "colour-literal",
+        "palette-class",
+        "arbitrary-colour",
+        "old-neutral"
+      ],
+      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+    },
+    {
+      "path": "apps/haex-pass-browser/**",
+      "rules": [
+        "colour-literal",
+        "palette-class",
+        "arbitrary-colour",
+        "old-neutral"
+      ],
+      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+    },
+    {
+      "path": "apps/haex-puzzle/**",
+      "rules": [
+        "colour-literal",
+        "palette-class",
+        "arbitrary-colour",
+        "old-neutral"
+      ],
+      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+    },
+    {
+      "path": "apps/haex-tetris/**",
+      "rules": [
+        "colour-literal",
+        "palette-class",
+        "arbitrary-colour",
+        "old-neutral"
+      ],
+      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+    }
+  ]
+}
