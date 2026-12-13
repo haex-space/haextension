@@ -20,7 +20,7 @@ largest part of the work; rejected).
 ## R2. Where the check runs in CI
 
 **Decision**: a new small workflow `design-check.yml` (paths `apps/**`, `packages/haex-ui/**`, the config and the
-workflow itself; install, then `pnpm check:design`), next to `ui-ci.yml`. **Rationale**: `ui-ci.yml` only triggers on the
+workflow itself; Node 22 runs the check directly, without installing dependencies), next to `ui-ci.yml`. **Rationale**: `ui-ci.yml` only triggers on the
 layer's paths, and `extension-build.yml` builds per extension from a changed-path matrix; the check spans all apps and is
 fast (about 1 s). **Alternative**: a step in `extension-build.yml`'s matrix (runs the whole check once per extension).
 

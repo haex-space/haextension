@@ -9,6 +9,7 @@
   commit that makes the app pass; the check then runs on the app's files.
 - Content exceptions are never whole-app and never silence `old-neutral`.
 - Workflow `design-check.yml`: on pull requests and on `main` for `apps/**`, `packages/haex-ui/**`, the config and the
-  workflow; steps: checkout, pnpm, Node 22, `pnpm install --frozen-lockfile`, `pnpm check:design`.
+  workflow; steps: checkout, Node 22, `node packages/haex-ui/scripts/check-design.js`. The check uses only Node built-ins,
+  so the workflow does not need pnpm setup or dependency installation.
 - Seen failing before it is trusted: a planted `bg-accent` and `bg-blue-500` in a migrated app are reported with file and
   line; removed, 0 findings.
