@@ -53,14 +53,25 @@
       "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
     },
     {
-      "path": "apps/haex-image/**",
+      "path": "apps/haex-image/app/assets/css/transparency-grid.css",
       "rules": [
-        "colour-literal",
-        "palette-class",
-        "arbitrary-colour",
-        "old-neutral"
+        "colour-literal"
       ],
-      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+      "reason": "The chequerboard behind a transparent image: pixels of the editing surface, not interface colours."
+    },
+    {
+      "path": "apps/haex-image/app/composables/useCanvasRenderer.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "The crop overlay is drawn on the canvas on top of the image (a dimmed outside, white handles); canvas drawing cannot use theme tokens."
+    },
+    {
+      "path": "apps/haex-image/app/composables/useImageProcessor.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "The white background of an exported JPEG, which has no alpha channel: a property of the output image."
     },
     {
       "path": "apps/haex-mail/app/assets/css/mail-paper.css",
