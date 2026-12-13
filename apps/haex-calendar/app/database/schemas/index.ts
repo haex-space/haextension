@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { DEFAULT_COLOR } from "~/lib/colors";
 import {
   integer,
   sqliteTable,
@@ -28,7 +29,7 @@ export const calendars = sqliteTable(
   {
     id: text().primaryKey(),
     name: text().notNull(),
-    color: text().notNull().default("#3b82f6"), // Default blue
+    color: text().notNull().default(DEFAULT_COLOR),
     spaceId: text("space_id"), // null = personal, non-null = shared Space
     visible: integer({ mode: "boolean" }).notNull().default(true),
     caldavAccountId: text("caldav_account_id"),

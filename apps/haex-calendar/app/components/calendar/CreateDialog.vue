@@ -52,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { PRESET_COLORS } from "~/lib/colors";
+import { DEFAULT_COLOR, PRESET_COLORS } from "~/lib/colors";
 const isOpen = defineModel<boolean>("open", { default: false });
 
 const { t } = useI18n();
@@ -60,13 +60,13 @@ const calendarsStore = useCalendarsStore();
 
 const nameInput = ref<HTMLInputElement | null>(null);
 const name = ref("");
-const selectedColor = ref("#3b82f6");
+const selectedColor = ref(DEFAULT_COLOR);
 
 
 watch(isOpen, (open) => {
   if (open) {
     name.value = "";
-    selectedColor.value = "#3b82f6";
+    selectedColor.value = DEFAULT_COLOR;
     nextTick(() => nameInput.value?.focus());
   }
 });

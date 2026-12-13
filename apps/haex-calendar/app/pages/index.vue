@@ -213,6 +213,7 @@ import {
 import { watchDebounced, useMediaQuery } from "@vueuse/core";
 import { toast } from "vue-sonner";
 import { calendars } from "~/database/schemas";
+import { DEFAULT_COLOR } from "~/lib/colors";
 import { parseEventInstant } from "~/lib/dates";
 import { parseEventDeepLink } from "~/lib/deepLink";
 
@@ -278,7 +279,7 @@ onMounted(async () => {
     if (existing.length === 0) {
       await calendarsStore.createCalendarAsync({
         name: t("defaultCalendarName"),
-        color: "#3b82f6",
+        color: DEFAULT_COLOR,
       });
     }
   }
@@ -414,7 +415,7 @@ const deleteCalendarName = computed(() => {
 
 const deleteCalendarColor = computed(() => {
   if (!confirmDeleteCalendarId.value) return "";
-  return calendarsStore.getCalendar(confirmDeleteCalendarId.value)?.color ?? "#3b82f6";
+  return calendarsStore.getCalendar(confirmDeleteCalendarId.value)?.color ?? DEFAULT_COLOR;
 });
 
 async function executeDeleteCalendar() {

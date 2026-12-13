@@ -56,7 +56,7 @@
               />
               <span
                 class="w-3 h-3 rounded-full shrink-0"
-                :style="{ backgroundColor: cal.color || '#3b82f6' }"
+                :style="{ backgroundColor: cal.color || DEFAULT_COLOR }"
               />
               <span class="text-sm flex-1 truncate">{{ cal.displayName }}</span>
             </label>
@@ -105,6 +105,7 @@
 <script setup lang="ts">
 import { Loader2 } from "@lucide/vue";
 import type { CaldavCalendarInfo, CaldavDiscoveryResult } from "~/lib/caldav";
+import { DEFAULT_COLOR } from "~/lib/colors";
 import { getErrorMessage } from "~/lib/errors";
 import { calendars, type InsertCalendar } from "~/database/schemas";
 
@@ -205,7 +206,7 @@ async function handleSubscribe() {
       const entry: InsertCalendar = {
         id,
         name: cal.displayName,
-        color: cal.color || "#3b82f6",
+        color: cal.color || DEFAULT_COLOR,
         caldavAccountId: accountId,
         caldavPath: cal.path,
         // Left empty so the first sync doesn't take the discovery CTag as

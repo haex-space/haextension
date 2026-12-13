@@ -13,13 +13,8 @@
 }
 
 :root {
-  --calendar-surface: oklch(0.955 0 0);
-  --calendar-bg: oklch(1 0 0);
-}
-
-.dark {
-  --calendar-surface: oklch(0.205 0 0);
-  --calendar-bg: oklch(0.16 0 0);
+  --calendar-surface: var(--background);
+  --calendar-bg: var(--card);
 }
 
 @layer base {
