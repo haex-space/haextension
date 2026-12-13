@@ -13,14 +13,18 @@
       "reason": "The colours a person can give a calendar, an event or an event type are data the app stores, not interface colours."
     },
     {
-      "path": "apps/haex-code/**",
+      "path": "apps/haex-code/app/components/MonacoEditor.vue",
       "rules": [
-        "colour-literal",
-        "palette-class",
-        "arbitrary-colour",
-        "old-neutral"
+        "colour-literal"
       ],
-      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+      "reason": "The diff-gutter colours of the Monaco theme: the editor takes them as hex strings, not as CSS variables."
+    },
+    {
+      "path": "apps/haex-code/app/components/TerminalView.vue",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "The terminal theme (background, foreground, cursor, selection) is handed to xterm as hex strings, not as CSS variables."
     },
     {
       "path": "apps/haex-doom/**",
