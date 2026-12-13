@@ -41,12 +41,14 @@
   --popover-foreground: var(--doom-bone);
   --primary: var(--doom-blood);
   --primary-foreground: #fff6e0;
-  --secondary: #2c150e;
-  --secondary-foreground: var(--doom-bone);
+  --secondary: var(--doom-amber);
+  --secondary-foreground: #1a0603;
+  --tertiary: var(--doom-tan);
+  --tertiary-foreground: #1a0603;
   --muted: #26120c;
   --muted-foreground: var(--doom-tan);
-  --accent: #4a1d11;
-  --accent-foreground: #fff0c8;
+  --hover: #4a1d11;
+  --hover-foreground: #fff0c8;
   --destructive: #ff7358;
   --destructive-foreground: #1a0603;
   --error: #ff7358;
