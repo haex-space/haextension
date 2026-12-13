@@ -27,14 +27,40 @@
       "reason": "The terminal theme (background, foreground, cursor, selection) is handed to xterm as hex strings, not as CSS variables."
     },
     {
-      "path": "apps/haex-doom/**",
+      "path": "apps/haex-doom/app/assets/css/doom-menu.css",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Game keeps its own palette for the menu (documented exception: games keep their palette)"
+    },
+    {
+      "path": "apps/haex-doom/app/assets/css/doom-theme.css",
       "rules": [
         "colour-literal",
-        "palette-class",
-        "arbitrary-colour",
         "old-neutral"
       ],
-      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+      "reason": "Game keeps its own palette and fixed brand colours; secondary and tertiary are brand roles taken from that palette"
+    },
+    {
+      "path": "apps/haex-doom/app/components/doom/Scene.vue",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Lava and scene colours are game content"
+    },
+    {
+      "path": "apps/haex-doom/app/lib/doomTheme.test.ts",
+      "rules": [
+        "old-neutral"
+      ],
+      "reason": "Contrast test names the secondary brand role, which the game defines from its palette"
+    },
+    {
+      "path": "apps/haex-doom/engine/e2e/harness.html",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Standalone engine test harness page, not app UI"
     },
     {
       "path": "apps/haex-draw/app/components/draw/ColorPicker.vue",
