@@ -7,14 +7,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-:root {
-  --primary: oklch(0.65 0.17 280);
-}
-
-.dark {
-  --primary: oklch(0.7 0.15 280);
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
