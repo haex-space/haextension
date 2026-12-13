@@ -124,14 +124,82 @@
       "reason": "The frame CSS of a received mail (a light page with the mail's own link colour): the colours of the mail document, not of the interface."
     },
     {
-      "path": "apps/haex-notes/**",
+      "path": "apps/haex-notes/app/components/notes/PageCanvas.vue",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "The edge and shadow of the paper page drawn on the canvas."
+    },
+    {
+      "path": "apps/haex-notes/app/components/notes/PencilCase.vue",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "The pen colour choices of the pencil case: the colours a person writes with are content."
+    },
+    {
+      "path": "apps/haex-notes/app/components/notes/TrashPagePreview.vue",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "The paper page preview of a trashed page: the colour of the paper, not of the interface."
+    },
+    {
+      "path": "apps/haex-notes/app/composables/useAreaPick.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "The selection rectangle drawn on the canvas over a page; canvas drawing cannot use theme tokens."
+    },
+    {
+      "path": "apps/haex-notes/app/composables/useElementEditing.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "The selection handles drawn on the canvas over a page; canvas drawing cannot use theme tokens."
+    },
+    {
+      "path": "apps/haex-notes/app/database/schemas/index.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Column defaults of stored colours (cover, pen, background): data, not interface colours."
+    },
+    {
+      "path": "apps/haex-notes/app/lib/**",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "Colours of the notebook's own content (text styles, page backgrounds, element defaults, paper-note mapping) and the test fixtures that feed them: pixels and stored values of a document, not interface colours."
+    },
+    {
+      "path": "apps/haex-notes/app/pages/index.vue",
       "rules": [
         "colour-literal",
-        "palette-class",
-        "arbitrary-colour",
-        "old-neutral"
+        "palette-class"
       ],
-      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+      "reason": "The cover colours a person can give a notebook and the text drawn on a cover: content of the notebook, not interface colours."
+    },
+    {
+      "path": "apps/haex-notes/app/stores/notebook.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "The default cover colour of a new notebook, stored with it."
+    },
+    {
+      "path": "apps/haex-notes/app/stores/pencilCase.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "The default pens of the pencil case: the colours a person writes with are content."
+    },
+    {
+      "path": "apps/haex-notes/app/utils/pageTemplates.ts",
+      "rules": [
+        "colour-literal"
+      ],
+      "reason": "The ruling and line colours of the page templates: part of the page a person writes on."
     },
     {
       "path": "apps/haex-pass-browser/**",
