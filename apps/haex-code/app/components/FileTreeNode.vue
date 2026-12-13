@@ -35,7 +35,7 @@ const handleClick = () => {
 <template>
   <div>
     <button
-      class="flex w-full items-center gap-1.5 pr-2 text-left hover:bg-accent"
+      class="flex w-full items-center gap-1.5 pr-2 text-left hover:bg-hover"
       :class="[settings.scale.fontSize, settings.scale.rowPadding, settings.scale.lineHeight]"
       :style="{ paddingLeft: `${entry.depth * settings.scale.indent + 8}px` }"
       @click="handleClick"

@@ -41,7 +41,7 @@ onUnmounted(() => window.removeEventListener("keydown", handleKeydown));
     <!-- Header -->
     <div class="flex items-center gap-3 border-b border-border px-6 py-4">
       <button
-        class="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+        class="rounded-md p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
         @click="emit('close')"
       >
         <ArrowLeft class="size-5" />

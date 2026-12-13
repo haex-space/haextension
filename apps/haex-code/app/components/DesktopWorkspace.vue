@@ -64,7 +64,7 @@ const terminalSize = ref(30);
     <Pane v-if="!sidebarVisible" :size="3" :min-size="3" :max-size="3">
       <div class="flex h-full flex-col items-center border-r border-border bg-sidebar pt-3">
         <button
-          class="rounded-md p-2.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          class="rounded-md p-2.5 text-muted-foreground hover:bg-hover hover:text-hover-foreground"
           :title="t('toggleSidebar') + ' (Ctrl+B)'"
           @click="sidebarVisible = true"
         >
@@ -84,7 +84,7 @@ const terminalSize = ref(30);
           <div class="flex items-center gap-1">
             <ShadcnDropdownMenu>
               <ShadcnDropdownMenuTrigger as-child>
-                <button class="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground">
+                <button class="rounded-md p-2 text-muted-foreground hover:bg-hover hover:text-hover-foreground">
                   <Menu class="size-4" />
                 </button>
               </ShadcnDropdownMenuTrigger>
@@ -100,7 +100,7 @@ const terminalSize = ref(30);
               </ShadcnDropdownMenuContent>
             </ShadcnDropdownMenu>
             <button
-              class="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              class="rounded-md p-2 text-muted-foreground hover:bg-hover hover:text-hover-foreground"
               :title="t('hideSidebar')"
               @click="sidebarVisible = false"
             >
@@ -144,7 +144,7 @@ const terminalSize = ref(30);
               <div class="flex items-center gap-1">
                 <ShadcnDropdownMenu>
                   <ShadcnDropdownMenuTrigger as-child>
-                    <button class="flex items-center gap-0.5 rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground">
+                    <button class="flex items-center gap-0.5 rounded-md p-2 text-muted-foreground hover:bg-hover hover:text-hover-foreground">
                       <Plus class="size-4" />
                       <ChevronDownIcon class="size-3" />
                     </button>
@@ -162,7 +162,7 @@ const terminalSize = ref(30);
                   </ShadcnDropdownMenuContent>
                 </ShadcnDropdownMenu>
                 <button
-                  class="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                  class="rounded-md p-2 text-muted-foreground hover:bg-hover hover:text-hover-foreground"
                   @click="terminalVisible = false"
                 >
                   <X class="size-4" />
@@ -182,14 +182,14 @@ const terminalSize = ref(30);
                   :key="tab.id"
                   class="group flex cursor-pointer items-center gap-2 border-b border-border px-3 py-2 text-sm"
                   :class="tab.id === terminalStore.activeTabId
-                    ? 'bg-accent/50 text-foreground'
-                    : 'text-muted-foreground hover:bg-accent/30'"
+                    ? 'bg-hover/50 text-foreground'
+                    : 'text-muted-foreground hover:bg-hover/30'"
                   @click="terminalStore.activeTabId = tab.id"
                 >
                   <TerminalIcon class="size-4 shrink-0" />
                   <span class="flex-1 truncate">{{ tab.name }}</span>
                   <button
-                    class="shrink-0 rounded p-0.5 opacity-0 hover:bg-accent group-hover:opacity-100"
+                    class="shrink-0 rounded p-0.5 opacity-0 hover:bg-hover group-hover:opacity-100"
                     @click.stop="terminalStore.closeTab(tab.id)"
                   >
                     <X class="size-3.5" />
