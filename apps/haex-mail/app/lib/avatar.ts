@@ -9,6 +9,9 @@ const AVATAR_COLORS = [
   "bg-pink-500",
 ];
 
+/** Stable per-account color for the unified view's row indicator: the first five avatar colors. */
+export const ACCOUNT_COLORS = AVATAR_COLORS.slice(0, 5);
+
 export const getAvatarInitials = (name: string | undefined, email: string): string => {
   const trimmedName = name?.trim();
   if (trimmedName) {

@@ -25,7 +25,7 @@ export default defineNuxtConfig({
     classSuffix: "",
   },
 
-  css: ["~/assets/css/tailwind.css"],
+  css: ["~/assets/css/tailwind.css", "~/assets/css/mail-paper.css"],
 
   runtimeConfig: {
     public: {

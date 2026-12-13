@@ -36,7 +36,7 @@ let view: EditorView | undefined;
 const fromModel = Annotation.define<boolean>();
 
 const muted = "color-mix(in srgb, currentColor 50%, transparent)";
-const accent = "var(--color-primary, #2563eb)";
+const accent = "var(--color-primary)";
 
 const highlight = HighlightStyle.define([
   { tag: tags.heading, fontWeight: "600", color: accent },
@@ -60,11 +60,11 @@ const theme = EditorView.theme({
   ".cm-gutters": { backgroundColor: "transparent", border: "none", color: muted },
   ".cm-placeholder": { color: muted },
   "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground":
-    { backgroundColor: "color-mix(in srgb, var(--color-primary, #2563eb) 25%, transparent)" },
+    { backgroundColor: "color-mix(in srgb, var(--color-primary) 25%, transparent)" },
   ".cm-tooltip": {
-    backgroundColor: "var(--color-popover, #fff)",
-    color: "var(--color-popover-foreground, #111)",
-    border: "1px solid var(--color-border, #d4d4d8)",
+    backgroundColor: "var(--color-popover)",
+    color: "var(--color-popover-foreground)",
+    border: "1px solid var(--color-border)",
     borderRadius: "0.375rem",
   },
 });

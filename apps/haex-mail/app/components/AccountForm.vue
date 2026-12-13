@@ -65,7 +65,7 @@ watch(
 const testResultClass = (result: TestResult) => {
   switch (result.status) {
     case "success":
-      return "text-green-600 dark:text-green-500";
+      return "text-success";
     case "error":
       return "text-destructive";
     default:

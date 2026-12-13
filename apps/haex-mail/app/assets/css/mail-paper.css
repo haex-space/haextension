@@ -1,0 +1,16 @@
+/*
+ * The mail preview is a light page whatever the app theme is: these are the colours of the mail document, not of the
+ * app's interface (spec 024). They are the only colour literals of the preview and the only place the design check
+ * is silenced for it.
+ */
+.mail-paper {
+  background: #fff;
+  color: #171717;
+  color-scheme: light;
+  --paper-quiet: #737373;
+  --paper-quote: #52525b;
+  --paper-rule: #d4d4d8;
+}
+.mail-paper-quiet {
+  color: var(--paper-quiet);
+}
