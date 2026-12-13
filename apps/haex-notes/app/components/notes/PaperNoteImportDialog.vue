@@ -7,11 +7,11 @@
     <template #content>
       <div class="space-y-4 p-4">
         <div v-if="!photo" class="flex flex-wrap gap-2">
-          <label class="cursor-pointer rounded-lg border border-border px-3 py-2 text-sm hover:bg-accent">
+          <label class="cursor-pointer rounded-lg border border-border px-3 py-2 text-sm hover:bg-hover">
             <Camera class="mr-1 inline size-4" />{{ t('takePhoto') }}
             <input class="sr-only" type="file" accept="image/*" capture="environment" @change="onFileAsync">
           </label>
-          <label class="cursor-pointer rounded-lg border border-border px-3 py-2 text-sm hover:bg-accent">
+          <label class="cursor-pointer rounded-lg border border-border px-3 py-2 text-sm hover:bg-hover">
             <ImageUp class="mr-1 inline size-4" />{{ t('chooseFile') }}
             <input class="sr-only" type="file" accept="image/*" @change="onFileAsync">
           </label>
@@ -25,17 +25,17 @@
           </div>
           <div class="flex items-center justify-center gap-2">
             <button
-class="rounded p-1.5 text-muted-foreground hover:bg-accent disabled:opacity-30" :title="t('turnLeft')"
+class="rounded p-1.5 text-muted-foreground hover:bg-hover disabled:opacity-30" :title="t('turnLeft')"
               :disabled="reading" @click="turn(270)">
               <RotateCcw class="size-4" />
             </button>
             <button
-class="rounded p-1.5 text-muted-foreground hover:bg-accent disabled:opacity-30" :title="t('turnRight')"
+class="rounded p-1.5 text-muted-foreground hover:bg-hover disabled:opacity-30" :title="t('turnRight')"
               :disabled="reading" @click="turn(90)">
               <RotateCw class="size-4" />
             </button>
           </div>
-          <p v-if="hints.length" class="rounded-md bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+          <p v-if="hints.length" class="rounded-md bg-warning/10 px-3 py-2 text-sm text-warning">
             {{ hints.map((hint) => t(`quality.${hint}`)).join(' ') }} {{ t('quality.retake') }}
           </p>
         </template>

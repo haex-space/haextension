@@ -28,7 +28,7 @@ const onMaxSlotsChange = (val: number) => {
     <!-- Header -->
     <header class="flex items-center gap-3 border-b border-border px-4 py-3">
       <button
-        class="rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+        class="rounded-lg p-2 text-muted-foreground hover:bg-hover hover:text-foreground"
         @click="goBack"
       >
         <ArrowLeft class="size-5" />

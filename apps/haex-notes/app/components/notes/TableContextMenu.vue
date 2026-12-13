@@ -19,27 +19,27 @@ const run = (action: (id: string) => void) => {
     :style="{ left: `${pageX}px`, top: `${pageY}px` }"
   >
     <button
-      class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent"
+      class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-hover"
       @click="run(notebook.addTableRow)"
     >
       {{ t("addRow") }}
     </button>
     <button
-      class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent"
+      class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-hover"
       @click="run(notebook.addTableColumn)"
     >
       {{ t("addColumn") }}
     </button>
     <div class="my-1 h-px bg-border" />
     <button
-      class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent"
+      class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-hover"
       :class="table.rows <= 1 ? 'opacity-30 pointer-events-none' : ''"
       @click="run(notebook.removeTableRow)"
     >
       {{ t("removeRow") }}
     </button>
     <button
-      class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent"
+      class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-hover"
       :class="table.columns <= 1 ? 'opacity-30 pointer-events-none' : ''"
       @click="run(notebook.removeTableColumn)"
     >

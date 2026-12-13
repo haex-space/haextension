@@ -51,7 +51,7 @@ const emptyTrash = async () => {
         {{ t("pages") }}
       </span>
       <button
-        class="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+        class="rounded p-1 text-muted-foreground hover:bg-hover hover:text-foreground"
         @click="emit('close')"
       >
         <X class="size-4" />
@@ -66,7 +66,7 @@ const emptyTrash = async () => {
     <!-- Trash section -->
     <div class="border-t border-border">
       <button
-        class="flex w-full items-center justify-between px-3 py-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+        class="flex w-full items-center justify-between px-3 py-2 text-xs text-muted-foreground hover:bg-hover hover:text-foreground"
         @click="showTrash = !showTrash"
       >
         <div class="flex items-center gap-1.5">

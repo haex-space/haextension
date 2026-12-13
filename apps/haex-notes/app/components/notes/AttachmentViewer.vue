@@ -220,42 +220,42 @@ async function saveAsync() {
       </div>
       <template v-if="pdf && pageCount > 1">
         <button
-          class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-30"
+          class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground disabled:opacity-30"
           :title="t('previousPage')" :disabled="pageIndex === 0" @click="turnPage(-1)"
         >
           <ChevronLeft class="size-4" />
         </button>
         <span class="min-w-12 text-center text-xs tabular-nums text-muted-foreground">{{ pageIndex + 1 }} / {{ pageCount }}</span>
         <button
-          class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-30"
+          class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground disabled:opacity-30"
           :title="t('nextPage')" :disabled="pageIndex >= pageCount - 1" @click="turnPage(1)"
         >
           <ChevronRight class="size-4" />
         </button>
       </template>
       <template v-if="isImage && url">
-        <button class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" :title="t('zoomOut')" @click="zoomBy(1 / 1.25)">
+        <button class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground" :title="t('zoomOut')" @click="zoomBy(1 / 1.25)">
           <ZoomOut class="size-4" />
         </button>
-        <button class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" :title="t('zoomIn')" @click="zoomBy(1.25)">
+        <button class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground" :title="t('zoomIn')" @click="zoomBy(1.25)">
           <ZoomIn class="size-4" />
         </button>
-        <button class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" :title="t('fit')" @click="fit">
+        <button class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground" :title="t('fit')" @click="fit">
           <ScanSearch class="size-4" />
         </button>
       </template>
-      <button class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" :title="t('save')" @click="saveAsync">
+      <button class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground" :title="t('save')" @click="saveAsync">
         <Download class="size-4" />
       </button>
       <button
-        class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+        class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
         :title="full ? t('beside') : t('fullscreen')"
         @click="viewer.show(attachment.id, full ? 'side' : 'full')"
       >
         <PanelRightOpen v-if="full" class="size-4" />
         <Maximize2 v-else class="size-4" />
       </button>
-      <button class="rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" :title="t('close')" @click="viewer.close()">
+      <button class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground" :title="t('close')" @click="viewer.close()">
         <X class="size-4" />
       </button>
     </header>
