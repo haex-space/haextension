@@ -31,6 +31,10 @@ except haex-mail (`^6.3.0`) and haex-pass-browser (`^6.0.0`), which have their o
 only from vault-sdk 6.2.0 (`ApplicationContext.tokens`, vault-sdk v6.2.0). The only breaking change between 5.x and 6.x is
 the contacts type rename (`ContactHolzi*` to `ContactHaexVault*`, v6.0.0); no file under `apps/` or `packages/` uses the
 old names.
+**Correction (pilot haex-files, #219)**: the bump is not free of breaking changes. SDK 6 lists WebDAV and SFTP storages
+(`StorageBackendInfo = S3BackendInfo | FolderBackendInfo`, vault-sdk #67, a minor release), so code that reads `bucket`
+without checking `type` no longer type-checks; haex-files had three such places. The check is `vue-tsc --noEmit` right after
+the bump.
 **Decision**: each migration pull request of an app below 6.2.0 sets its dependency to `^6.4.0` and adds its own override key
 (`<app>>@haex-space/vault-sdk`) as haex-mail and haex-pass-browser already do; the last pull request removes the global
 `5.4.2` override. **Rationale**: a global bump would change all twelve apps in one pull request (FR-009, FR-010).
@@ -43,7 +47,12 @@ state in every place, so `bg-accent` becomes `bg-hover`, `hover:bg-accent` becom
 `text-accent-foreground` becomes `text-hover-foreground`. Old neutral `bg-secondary` (a chip, a code background) becomes
 `bg-muted`. See `contracts/migration-recipe.md` for the table; a use that meant a brand colour is decided per place.
 
-## R5. Fixed `--primary` overrides
+## R5. Fixed `--primary` overrides and other local token overrides
+
+Besides `--primary`, apps override neutrals of the layer in their own stylesheet (haex-files: `--background`, `--sidebar`,
+`--foreground`, `--card`, `--popover`, pure neutrals against the layer's cool-tinted ones). They are colour-literal findings
+and hide the layer's defaults; they are removed with the `--primary` block, and the pull request names the change of the
+default look.
 
 Ten stylesheets set `--primary`: pass-browser, notes, image, mail, tetris, code, game-unicorn, puzzle, draw, doom. They
 sit in the app's own `tailwind.css` (the layer's `theme.css` is imported there already, so the layer's values are present).
