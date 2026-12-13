@@ -6,14 +6,11 @@
   ],
   "exceptions": [
     {
-      "path": "apps/haex-calendar/**",
+      "path": "apps/haex-calendar/app/lib/colors.ts",
       "rules": [
-        "colour-literal",
-        "palette-class",
-        "arbitrary-colour",
-        "old-neutral"
+        "colour-literal"
       ],
-      "reason": "Not migrated yet (spec 024); this entry is deleted by the pull request that migrates the app."
+      "reason": "The colours a person can give a calendar, an event or an event type are data the app stores, not interface colours."
     },
     {
       "path": "apps/haex-code/**",
