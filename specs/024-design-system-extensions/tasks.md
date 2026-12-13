@@ -10,7 +10,7 @@ Tests: the root check is the test of the rename (US3); per app the existing test
 - [ ] T001 [US3] Add the root `design-check.config.json` (`themeFile: packages/haex-ui/assets/css/theme.css`, `include: ["apps/**"]`, `migration: true`) with one transitional exception `apps/<app>/**` per app (12 entries, all rules, reason "not migrated yet (spec 024)") as in `contracts/root-check.md`.
 - [ ] T002 [US3] Add the root script `check:design` (`node packages/haex-ui/scripts/check-design.js`) to the root `package.json`; run it: 0 findings, 12 exceptions used.
 - [ ] T003 [US3] Seen failing: delete one transitional entry locally and confirm the app's findings are reported with file and line (for example 8 literals and 1 old name for haex-files); restore the entry. Record both outputs for the pull request.
-- [ ] T004 [US3] Add `.github/workflows/design-check.yml` (paths `apps/**`, `packages/haex-ui/**`, the config, the workflow; checkout, pnpm, Node 22, `pnpm install --frozen-lockfile`, `pnpm check:design`).
+- [ ] T004 [US3] Add `.github/workflows/design-check.yml` (paths `apps/**`, `packages/haex-ui/**`, the config, the workflow; checkout, Node 22, `node packages/haex-ui/scripts/check-design.js`; no dependency install is needed).
 - [ ] T005 [US3] Open pull request 0 (`ci(design): add the repository-wide design check`); wait for CI; rebase-merge.
 
 ## Phase 2: One pull request per extension (US1, US2, US3)
