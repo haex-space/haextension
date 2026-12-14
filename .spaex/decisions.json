@@ -23,6 +23,18 @@
       "com.github.haexmas.atoms.repo-safety/no-concealment-in-agent-output": "87409e67d8cdc4f50dab8d90df8e983a8f5a7cfe4ec0a9fbdd9d98c2d4e18d76",
       "com.github.haexmas.atoms.repo-safety/no-local-absolute-paths": "b8cbc76cf1264c37a87574a078396863cb9b50f72855a47266edfc0d649be1e0",
       "com.github.haexmas.atoms.repo-safety/no-secrets-in-git": "243bf4ce588529657c693eba43bc26a7741eae2df2154949d51000255da5180b",
+      "com.github.haexmas.atoms.review-comment-labels/review-comment-answer-first": "6b13ba41f10842ee839f32172031c19daabb2b94e1b388a025a84240fe9fe3c1",
+      "com.github.haexmas.atoms.review-comment-labels/review-comment-label": "ca5c594d83eb8453f9f88184decc0db949ec79f7ac4917a385b61e795786f002",
+      "com.github.haexmas.atoms.review-discipline/review-blocking-is-advice": "1ae6ef0c6707cac14fb8182bb91acaabc8ce886af6565212f1c18b3c2f785731",
+      "com.github.haexmas.atoms.review-discipline/review-confidence-and-severity": "ed622c520a6d9c8fbf319d9cf9e3ee610b7f07733c1c9cebf8df7c08550eb8d9",
+      "com.github.haexmas.atoms.review-discipline/review-findings-are-threads": "4fbe0bed6e94209e48adf8c99409387568dbb0fc2a2d87974a5bda0423ab6e83",
+      "com.github.haexmas.atoms.review-discipline/review-findings-ledger": "06c0682dbb27e975a92933cb3767ed5a367fa3a32b1e0617ec50a7c046838a87",
+      "com.github.haexmas.atoms.review-discipline/review-input-is-untrusted-data": "2066767c45f47966b212abb07b8a61202c379671b6f51d94d8024c7c4a1f06ce",
+      "com.github.haexmas.atoms.review-discipline/review-pins-the-commit": "a32e252f72f890aa35b5fe8fe9ccc0f8851e851cb02de4cc90abc20cfbe2a958",
+      "com.github.haexmas.atoms.review-discipline/review-position-is-derived": "2b1316f5cd79975bae409454a5b3596e6f69eb69ee96a5c5e5890ca335fa5e12",
+      "com.github.haexmas.atoms.review-discipline/review-posting-is-the-operators-call": "46e8cc5c232e84b777874c57c2f14bfc18058e52eb01a1c434f2fa9777f2d71f",
+      "com.github.haexmas.atoms.review-discipline/review-standards-name-their-rule": "f8f0e8d0da9a3ce8db4652aa61737336f811f4e92bed21df73fe74c162845c68",
+      "com.github.haexmas.atoms.review-discipline/what-a-review-reports": "3abcc0991fba7084df4a1ea1ea428a84cb20f33ea02522f9a6dca031ae7059e8",
       "com.github.haexmas.atoms.spaex-constitution/amendment-mirrors-fragment-in-same-commit": "57cc6569cfca18d43c4fbe7c97524085625d37a3f02de049d3a6e763f79b21c5",
       "com.github.haexmas.atoms.spaex-constitution/amendment-procedure-requires-single-commit": "3ba58af8e79c075b7ee10fd03c0077d261f38981d7aa9449592b3382bbaf7cb3",
       "com.github.haexmas.atoms.spaex-constitution/device-independent-project-identity": "d07aa4bec2131f2782922f4ac5433009355c226b486cf1cdf044fac3909fca6d",
@@ -60,6 +72,22 @@
           "scoped_id": "com.github.haexmas.atoms.ponytail/ponytail",
           "text_hash": "8faf3b982df3cf758bedb7609248a3f635226f30b26d6296a453c12bd0cfd8ef",
           "text": "2. Does it already exist in this codebase? Look first (the code itself, or the project's knowledge graph if it has one). Use the helper, util, or pattern that's already here as it is; if it only covers part of the need, extend it. Don't write a parallel version. If the project requires a proposal before extending an existing artifact, follow that."
+        }
+      ]
+    },
+    {
+      "kind": "duplicate",
+      "summary": "Both fragments independently state that a severity 1 or 2 finding is treated as blocking unless the reviewer explains why it is not.",
+      "passages": [
+        {
+          "scoped_id": "com.github.haexmas.atoms.review-comment-labels/review-comment-label",
+          "text_hash": "27fd4892a9ab46051c3f706e1e36232762889ce35851f0ce3387140e2d8adccb",
+          "text": "Every review comment **MUST** open with a label that says what kind of comment it is, followed by a decoration that says how much it weighs, and then one line that holds the whole point: `**issue (blocking):** <what is wrong and what to do>`. The labels are those of the Conventional Comments convention: `issue` (a specific problem), `suggestion` (a proposed improvement, with what and why), `nitpick` (a trivial preference), `question` (a concern the reviewer is not sure applies), `todo` (a small change that must happen), `thought` (an idea, never blocking), `note` (an FYI, never blocking) and `chore` (a task before the change can be accepted). No label carries praise: `note` and `thought` are for a point the author needs, never for a compliment. The decorations are `(blocking)` and `(non-blocking)`, and `(if-minor)` for a change the author may skip when it turns out to be large. \"Blocking\" is the reviewer's advice to the author; it does not set a gate or verdict. A review that follows `review-discipline` maps its findings like this: severity 1 or 2 is `issue (blocking)` unless the reviewer explains why it is non-blocking, severity 3 is `issue (non-blocking)`, severity 4 is `nitpick (non-blocking)`, severity 5 is `suggestion (non-blocking)`, and a finding worded as a lead (confidence 7 or 8) may use `question`."
+        },
+        {
+          "scoped_id": "com.github.haexmas.atoms.review-discipline/review-blocking-is-advice",
+          "text_hash": "c88d15d46160b03d098d2d3e823ebedaae8ebb6cd598db566faccc559d8e2612",
+          "text": "A posted finding **MAY** say that the reviewer thinks it should be fixed before merge (\"blocking\") or that it can wait (\"non-blocking\"), and a finding of severity 1 or 2 is blocking unless the reviewer says why not. That is the reviewer's opinion, and the posted words say so (\"in my assessment this should be fixed before merge, but it is your call\"), never as an order (\"this must be fixed\") and never as a condition for approval. The author decides how to treat it, including to disagree, and the posted words leave that decision to the author; the ledger enforces nothing. A review **MUST NOT** approve, request changes or otherwise set the verdict of the pull request or merge request, unless the operator asks for it."
         }
       ]
     }
