@@ -19,7 +19,7 @@ resulting colours to every open extension in its context (27 tokens). The shared
 the extension's page. Nothing of this reaches the user in the extensions yet, because the apps still carry their own
 fixed `--primary` and their own neutral class names. Measured on 2026-12-10 with the layer's check in migration mode over
 `apps/**`: 859 findings (521 colour literals, 275 old neutral names, 63 palette classes). Ten apps set a fixed
-`--primary` in their own stylesheet; eleven of twelve apps extend the layer (`haex-pass-browser` does not). Update
+`--primary` in their own stylesheet; ten of eleven apps extend the layer (`haex-pass-browser` does not). Update
 2026-12-13: `haex-files` is not migrated but removed from the repository (it is integrated into the vault, the pilot #219
 had merged first); eleven apps remain; the ten fixed `--primary` overrides are all still there (haex-files had none).
 
