@@ -86,7 +86,7 @@ Each app pull request starts after pull request 0 is merged and may run in paral
 ## Phase 4: Polish
 
 - [ ] T033 Tick `Rollout` step 4 as done in the vault's design document (a pull request in haex-space/haex-vault) and note the result (findings 859 to 0, exceptions listed).
-- [ ] T034 Add a short "Design check" note to the root `README.md`: what `pnpm check:design` does, how to add a content exception with its reason.
+- [x] T034 Add a short "Design check" note to the root `README.md`: what `pnpm check:design` does, how to add a content exception with its reason.
 
 ## Dependencies
 
