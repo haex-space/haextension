@@ -225,6 +225,12 @@ pnpm release:haex-calendar minor
 pnpm release:haex-calendar major
 ```
 
+## Design-Check
+
+`pnpm check:design` prüft alle Apps gegen das Design-System aus `packages/haex-ui`: keine Farb-Literale, keine Palettenklassen (`text-red-500`), keine beliebigen Farbwerte und keine alten Neutral-Namen (`bg-accent`, neutrales `bg-secondary`). Der Check läuft in CI und muss 0 Findings liefern.
+
+Inhaltsfarben, die kein Theme-Token sein können (Zeichenpalette, Bildverarbeitung, Spielpalette, Mail-Seite), werden in `design-check.config.json` als Ausnahme eingetragen: `path` so eng wie möglich (eine Datei, nie eine ganze App), `rules` nur die nötigen und ein `reason`, der erklärt, warum die Farbe Inhalt ist. Ungenutzte Ausnahmen meldet der Check selbst als Finding. Inline-Ignores gibt es nicht.
+
 ## Beitragen
 
 1. Fork das Repository
