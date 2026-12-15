@@ -6,18 +6,6 @@ settings:
 
 overrides:
   drizzle-orm: 0.45.1
-  '@haex-space/vault-sdk': 5.4.2
-  haex-calendar>@haex-space/vault-sdk: ^6.4.0
-  haex-image>@haex-space/vault-sdk: ^6.4.0
-  haex-code>@haex-space/vault-sdk: ^6.4.0
-  haex-draw>@haex-space/vault-sdk: ^6.4.0
-  haex-game-unicorn>@haex-space/vault-sdk: ^6.4.0
-  haex-puzzle>@haex-space/vault-sdk: ^6.4.0
-  haex-tetris>@haex-space/vault-sdk: ^6.4.0
-  haex-doom>@haex-space/vault-sdk: ^6.4.0
-  haex-mail>@haex-space/vault-sdk: ^6.3.0
-  haex-notes>@haex-space/vault-sdk: ^6.4.0
-  haex-pass-browser>@haex-space/vault-sdk: ^6.0.0
 
 importers:
 
@@ -34,7 +22,7 @@ importers:
     dependencies:
       '@haex-space/vault-sdk':
         specifier: ^6.4.0
-        version: 6.4.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
+        version: 6.4.1(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
       '@internationalized/date':
         specifier: ^3.10.1
         version: 3.10.1
@@ -131,7 +119,7 @@ importers:
     dependencies:
       '@haex-space/vault-sdk':
         specifier: ^6.4.0
-        version: 6.4.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
+        version: 6.4.1(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
       '@iconify-json/vscode-icons':
         specifier: ^1.2.45
         version: 1.2.45
@@ -234,7 +222,7 @@ importers:
     dependencies:
       '@haex-space/vault-sdk':
         specifier: ^6.4.0
-        version: 6.4.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
+        version: 6.4.1(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
       '@lucide/vue':
         specifier: ^1.45.0
         version: 1.46.0(vue@3.5.26(typescript@5.9.3))
@@ -316,7 +304,7 @@ importers:
         version: 1.2.1
       '@haex-space/vault-sdk':
         specifier: ^6.4.0
-        version: 6.4.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
+        version: 6.4.1(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
       '@lucide/vue':
         specifier: ^1.45.0
         version: 1.46.0(vue@3.5.26(typescript@5.9.3))
@@ -398,7 +386,7 @@ importers:
     dependencies:
       '@haex-space/vault-sdk':
         specifier: ^6.4.0
-        version: 6.4.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
+        version: 6.4.1(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
       '@lucide/vue':
         specifier: ^1.45.0
         version: 1.46.0(vue@3.5.26(typescript@5.9.3))
@@ -471,7 +459,7 @@ importers:
     dependencies:
       '@haex-space/vault-sdk':
         specifier: ^6.4.0
-        version: 6.4.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
+        version: 6.4.1(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
       '@lucide/vue':
         specifier: ^1.45.0
         version: 1.46.0(vue@3.5.26(typescript@5.9.3))
@@ -656,7 +644,7 @@ importers:
     dependencies:
       '@haex-space/vault-sdk':
         specifier: ^6.4.0
-        version: 6.4.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
+        version: 6.4.1(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
       '@lucide/vue':
         specifier: ^1.45.0
         version: 1.46.0(vue@3.5.26(typescript@5.9.3))
@@ -847,7 +835,7 @@ importers:
     dependencies:
       '@haex-space/vault-sdk':
         specifier: ^6.4.0
-        version: 6.4.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
+        version: 6.4.1(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
       '@lucide/vue':
         specifier: ^1.45.0
         version: 1.46.0(vue@3.5.26(typescript@5.9.3))
@@ -923,7 +911,7 @@ importers:
     dependencies:
       '@haex-space/vault-sdk':
         specifier: ^6.4.0
-        version: 6.4.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
+        version: 6.4.1(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
       '@lucide/vue':
         specifier: ^1.45.0
         version: 1.46.0(vue@3.5.26(typescript@5.9.3))
@@ -1951,27 +1939,6 @@ packages:
     resolution: {integrity: sha512-PyUXQWB42s4jBli435TDiYuVsadwRHnMc27YaLouINktvTWsL3FcKrRMGawTayFk46X+n5bE23RjUTWQwrukWw==}
     engines: {node: '>= 0.10.0'}
 
-  '@haex-space/vault-sdk@5.4.2':
-    resolution: {integrity: sha512-8F3uQKjUgbuRXlD1GDWc78kp/WiiV8kivoisU/a3B3WeXdGRjazQzOH2eFgMnfSczXZ0fih1NYyeFUQG5Fi3BQ==}
-    hasBin: true
-    peerDependencies:
-      '@nuxt/kit': ^3.0.0 || ^4.0.0
-      react: ^18.0.0 || ^19.0.0
-      svelte: ^4.0.0 || ^5.0.0
-      vite: ^5.0.0 || ^6.0.0 || ^7.0.0
-      vue: ^3.0.0
-    peerDependenciesMeta:
-      '@nuxt/kit':
-        optional: true
-      react:
-        optional: true
-      svelte:
-        optional: true
-      vite:
-        optional: true
-      vue:
-        optional: true
-
   '@haex-space/vault-sdk@6.0.0':
     resolution: {integrity: sha512-zi8bblFw61JZDmVih9duEZq15WSlh0JlUa+pwbFdB8kA21wsoGrmIa29Or1koy5VWfErUyff1DHeuAZX9QB4ow==}
     hasBin: true
@@ -1995,6 +1962,27 @@ packages:
 
   '@haex-space/vault-sdk@6.3.0':
     resolution: {integrity: sha512-iewACKgJPYY8wH5Am3gtT8xrHxvERI+mCM1jaE1bVG8MY3ObjXx7u2mDicTQFNPpTgZ2UkDYLJtxE6s3af3EIw==}
+    hasBin: true
+    peerDependencies:
+      '@nuxt/kit': ^3.0.0 || ^4.0.0
+      react: ^18.0.0 || ^19.0.0
+      svelte: ^4.0.0 || ^5.0.0
+      vite: ^5.0.0 || ^6.0.0 || ^7.0.0
+      vue: ^3.0.0
+    peerDependenciesMeta:
+      '@nuxt/kit':
+        optional: true
+      react:
+        optional: true
+      svelte:
+        optional: true
+      vite:
+        optional: true
+      vue:
+        optional: true
+
+  '@haex-space/vault-sdk@6.4.1':
+    resolution: {integrity: sha512-AAn9DjIVwdfwLJQdgCtppO4gjpZBdSRzJattvSXuU7LY0gIqvRqRHX31LkbO/9O0USlVnA+Rg3gG9wbtb5GvxA==}
     hasBin: true
     peerDependencies:
       '@nuxt/kit': ^3.0.0 || ^4.0.0
@@ -9669,45 +9657,6 @@ snapshots:
 
   '@fregante/relaxed-json@2.0.0': {}
 
-  '@haex-space/vault-sdk@5.4.2(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))':
-    dependencies:
-      commander: 15.0.0
-      drizzle-orm: 0.45.1
-    optionalDependencies:
-      '@nuxt/kit': 4.2.2(magicast@0.5.1)
-      vite: 7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2)
-      vue: 3.5.26(typescript@5.9.3)
-    transitivePeerDependencies:
-      - '@aws-sdk/client-rds-data'
-      - '@cloudflare/workers-types'
-      - '@electric-sql/pglite'
-      - '@libsql/client'
-      - '@libsql/client-wasm'
-      - '@neondatabase/serverless'
-      - '@op-engineering/op-sqlite'
-      - '@opentelemetry/api'
-      - '@planetscale/database'
-      - '@prisma/client'
-      - '@tidbcloud/serverless'
-      - '@types/better-sqlite3'
-      - '@types/pg'
-      - '@types/sql.js'
-      - '@upstash/redis'
-      - '@vercel/postgres'
-      - '@xata.io/client'
-      - better-sqlite3
-      - bun-types
-      - expo-sqlite
-      - gel
-      - knex
-      - kysely
-      - mysql2
-      - pg
-      - postgres
-      - prisma
-      - sql.js
-      - sqlite3
-
   '@haex-space/vault-sdk@6.0.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))':
     dependencies:
       commander: 15.0.0
@@ -9748,6 +9697,45 @@ snapshots:
       - sqlite3
 
   '@haex-space/vault-sdk@6.3.0(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))':
+    dependencies:
+      commander: 15.0.0
+      drizzle-orm: 0.45.1
+    optionalDependencies:
+      '@nuxt/kit': 4.2.2(magicast@0.5.1)
+      vite: 7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2)
+      vue: 3.5.26(typescript@5.9.3)
+    transitivePeerDependencies:
+      - '@aws-sdk/client-rds-data'
+      - '@cloudflare/workers-types'
+      - '@electric-sql/pglite'
+      - '@libsql/client'
+      - '@libsql/client-wasm'
+      - '@neondatabase/serverless'
+      - '@op-engineering/op-sqlite'
+      - '@opentelemetry/api'
+      - '@planetscale/database'
+      - '@prisma/client'
+      - '@tidbcloud/serverless'
+      - '@types/better-sqlite3'
+      - '@types/pg'
+      - '@types/sql.js'
+      - '@upstash/redis'
+      - '@vercel/postgres'
+      - '@xata.io/client'
+      - better-sqlite3
+      - bun-types
+      - expo-sqlite
+      - gel
+      - knex
+      - kysely
+      - mysql2
+      - pg
+      - postgres
+      - prisma
+      - sql.js
+      - sqlite3
+
+  '@haex-space/vault-sdk@6.4.1(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@7.3.0(@types/node@25.0.3)(jiti@2.6.1)(lightningcss@1.30.2)(terser@5.44.1)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))':
     dependencies:
       commander: 15.0.0
       drizzle-orm: 0.45.1
