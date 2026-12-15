@@ -1,4 +1,5 @@
-installed: []
+installed:
+- design
 settings:
   auto_execute_hooks: true
 hooks:
@@ -33,6 +34,14 @@ hooks:
     optional: true
     prompt: Commit outstanding changes before planning?
     description: Auto-commit before implementation planning
+    condition: null
+  - extension: design
+    command: speckit.design.plan
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.design.plan?
+    description: Check the feature's UI against DESIGN.md before planning
     condition: null
   before_tasks:
   - extension: git
