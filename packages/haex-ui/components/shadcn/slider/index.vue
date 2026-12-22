@@ -2,6 +2,7 @@
 import type { SliderRootEmits, SliderRootProps } from "reka-ui";
 import type { HTMLAttributes } from "vue";
 import { reactiveOmit } from "@vueuse/core";
+import { computed, useAttrs } from "vue";
 import {
   SliderRange,
   SliderRoot,
@@ -11,6 +12,11 @@ import {
 } from "reka-ui";
 import { cn } from "@/lib/utils";
 
+// Attributes such as id, aria-label, aria-valuetext or data-testid describe the
+// control, which is the thumb (role="slider"), so they go there; class and style
+// stay on the root. Ids must be unique, so only the first thumb gets the id.
+defineOptions({ inheritAttrs: false });
+
 const props = defineProps<
   SliderRootProps & { class?: HTMLAttributes["class"] }
 >();
@@ -19,6 +25,12 @@ const emits = defineEmits<SliderRootEmits>();
 const delegatedProps = reactiveOmit(props, "class");
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits);
+
+const attrs = useAttrs();
+const thumbAttrs = computed(() => {
+  const { style: _style, ...rest } = attrs;
+  return rest;
+});
 </script>
 
 <template>
@@ -31,6 +43,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
         props.class
       )
     "
+    :style="attrs.style"
     v-bind="forwarded"
   >
     <SliderTrack
@@ -46,6 +59,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
     <SliderThumb
       v-for="(_, key) in modelValue"
       :key="key"
+      v-bind="key === 0 ? thumbAttrs : { ...thumbAttrs, id: undefined }"
       data-slot="slider-thumb"
       class="border-primary bg-background ring-ring/50 block size-4 shrink-0 rounded-full border shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
     />
