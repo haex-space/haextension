@@ -125,3 +125,14 @@ describe('the defaults of the roles', () => {
     assert.equal(theme.dark.muted, theme.dark.hover)
   })
 })
+
+describe('status colours in the dark scheme', () => {
+  const card = parseOklch(theme.dark.card!)
+
+  for (const role of ['destructive', 'success']) {
+    it(`${role} reads as text on the card (>= ${MIN_CONTRAST}:1)`, () => {
+      const ratio = contrast(parseOklch(theme.dark[role]!), card)
+      assert.ok(ratio >= MIN_CONTRAST, `${ratio.toFixed(2)}:1`)
+    })
+  }
+})
