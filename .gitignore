@@ -58,3 +58,6 @@ apps/haex-doom/public/wads/
 apps/haex-doom/public/licenses/
 apps/haex-doom/engine/.build/
 .envrc.local
+
+# Bytecode written by the code-checks hooks
+.code-checks/__pycache__/

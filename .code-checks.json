@@ -1,0 +1,12 @@
+{
+  "baseline": {
+    "max-lines": {
+      "apps/haex-doom/engine/e2e/run.mjs": 647,
+      "apps/haex-mail/app/components/ComposeDialog.vue": 541,
+      "apps/haex-mail/app/components/ComposeEditor.vue": 837,
+      "apps/haex-mail/app/stores/mail/sync.ts": 560,
+      "apps/haex-pass-browser/src/background/connection.ts": 533
+    },
+    "inline-tests": []
+  }
+}
