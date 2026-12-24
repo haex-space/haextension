@@ -201,7 +201,7 @@
             {{ t('external.deleteConfirm.abort') }}
           </button>
           <button
-            class="bg-destructive text-destructive-foreground rounded-md px-4 py-2 hover:opacity-90 transition-opacity"
+            class="bg-destructive dark:bg-destructive/60 text-destructive-foreground rounded-md px-4 py-2 hover:opacity-90 transition-opacity"
             @click="executeDelete"
           >
             {{ t('external.deleteConfirm.confirm') }}

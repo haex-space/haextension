@@ -119,11 +119,11 @@
   --muted-foreground: oklch(0.708 0.02 240);
   --hover: oklch(0.269 0.02 240);
   --hover-foreground: oklch(0.985 0.003 240);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
   --error: oklch(0.577 0.245 27.325);
   --error-foreground: oklch(0.985 0 0);
-  --success: oklch(0.547 0.169 149.579);
+  --success: oklch(0.647 0.169 149.579);
   --success-foreground: oklch(0.985 0 0);
   --warning: oklch(0.645 0.15 74.304);
   --warning-foreground: oklch(0.985 0 0);
