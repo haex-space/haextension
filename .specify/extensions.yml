@@ -1,5 +1,6 @@
 installed:
 - design
+- reuse
 settings:
   auto_execute_hooks: true
 hooks:
@@ -42,6 +43,14 @@ hooks:
     priority: 10
     prompt: Execute speckit.design.plan?
     description: Check the feature's UI against DESIGN.md before planning
+    condition: null
+  - extension: reuse
+    command: speckit.reuse.plan
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.reuse.plan?
+    description: Match the feature against existing code before planning
     condition: null
   before_tasks:
   - extension: git
