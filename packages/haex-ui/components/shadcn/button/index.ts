@@ -19,6 +19,8 @@ export const buttonVariants = cva(
         ghost:
           "hover:bg-hover hover:text-hover-foreground dark:hover:bg-hover/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // No look of its own: for a list row, a sort header or a tile that stays as the caller draws it.
+        plain: "justify-start text-left font-normal whitespace-normal shrink",
       },
       size: {
         "default": "h-9 px-4 py-2 has-[>svg]:px-3",
@@ -27,6 +29,7 @@ export const buttonVariants = cva(
         "icon": "size-9",
         "icon-sm": "size-8",
         "icon-lg": "size-10",
+        "none": "",
       },
     },
     defaultVariants: {
