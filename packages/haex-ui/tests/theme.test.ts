@@ -79,20 +79,37 @@ function distance(a: Oklch, b: Oklch): number {
   return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2])
 }
 
-function luminance(colour: Oklch): number {
+type Rgb = [number, number, number]
+
+function linearRgb(colour: Oklch): Rgb {
   const [l, a, b] = oklab(colour)
   const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3
   const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3
   const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3
-  const lin = [
+  return [
     4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
     -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
     -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
-  ].map((v) => Math.min(1, Math.max(0, v)))
-  return 0.2126 * lin[0]! + 0.7152 * lin[1]! + 0.0722 * lin[2]!
+  ].map((v) => Math.min(1, Math.max(0, v))) as Rgb
+}
+
+function luminance([r, g, b]: Rgb): number {
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** `top` at `alpha` over `base`; browsers blend the gamma-encoded sRGB values, not the linear ones. */
+function blend(top: Oklch, alpha: number, base: Oklch): Rgb {
+  const encode = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)
+  const decode = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  const under = linearRgb(base)
+  return linearRgb(top).map((v, i) => decode(encode(v) * alpha + encode(under[i]!) * (1 - alpha))) as Rgb
 }
 
 function contrast(a: Oklch, b: Oklch): number {
+  return contrastRgb(linearRgb(a), linearRgb(b))
+}
+
+function contrastRgb(a: Rgb, b: Rgb): number {
   const [x, y] = [luminance(a), luminance(b)]
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
 }
@@ -135,4 +152,14 @@ describe('status colours in the dark scheme', () => {
       assert.ok(ratio >= MIN_CONTRAST, `${ratio.toFixed(2)}:1`)
     })
   }
+
+  it(`a focused destructive menu item reads on its tint (>= ${MIN_CONTRAST}:1)`, () => {
+    const item = readFileSync(new URL('../components/shadcn/dropdown-menu/Item.vue', import.meta.url), 'utf8')
+    const tint = /dark:data-\[variant=destructive\]:focus:bg-destructive\/(\d+)/.exec(item)
+    assert.ok(tint, 'the item has no dark focus tint')
+    const destructive = parseOklch(theme.dark.destructive!)
+    const surface = blend(destructive, Number(tint[1]) / 100, parseOklch(theme.dark.popover!))
+    const ratio = contrastRgb(linearRgb(destructive), surface)
+    assert.ok(ratio >= MIN_CONTRAST, `${ratio.toFixed(2)}:1`)
+  })
 })
