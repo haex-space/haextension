@@ -246,6 +246,26 @@ export const useMailSync = (
       .where(eq(schema.mailboxes.id, `${accountId}::${mailboxName}`));
   };
 
+  /** Brings the cache of one mailbox up to date and runs the mail rules on what came in. */
+  const cacheLatestAsync = async (
+    account: AccountWithCredentials,
+    mailboxName: string,
+    count: number,
+  ) => {
+    const envelopes = await haexVault.client.mail.fetchEnvelopesAsync(
+      account.imap,
+      mailboxName,
+      { type: "latest", count },
+    );
+    await persistEnvelopesAsync(account.account.id, mailboxName, envelopes);
+    // Before the list is read again, so a message a rule moves away never shows up first.
+    await afterEnvelopesPersisted(account.account.id, mailboxName, envelopes);
+    const confirmed = new Set(envelopes.map((e) => e.uid));
+    const unread = await persistUnreadBeyondWindowAsync(account, mailboxName, confirmed);
+    for (const uid of unread) confirmed.add(uid);
+    await purgeDeletedMessagesAsync(account, mailboxName, confirmed);
+  };
+
   const refreshMessagesAsync = async (
     account: AccountWithCredentials,
     mailboxName: string,
@@ -259,18 +279,7 @@ export const useMailSync = (
       // Detects a UIDVALIDITY reset (and drops the stale cache) before new
       // envelopes are merged into rows keyed by UID.
       await refreshMailboxStatusAsync(account.account.id, [mailboxName]);
-      const envelopes = await haexVault.client.mail.fetchEnvelopesAsync(
-        account.imap,
-        mailboxName,
-        { type: "latest", count },
-      );
-      await persistEnvelopesAsync(account.account.id, mailboxName, envelopes);
-      // Before the list is read again, so a message a rule moves away never shows up first.
-      await afterEnvelopesPersisted(account.account.id, mailboxName, envelopes);
-      const confirmed = new Set(envelopes.map((e) => e.uid));
-      const unread = await persistUnreadBeyondWindowAsync(account, mailboxName, confirmed);
-      for (const uid of unread) confirmed.add(uid);
-      await purgeDeletedMessagesAsync(account, mailboxName, confirmed);
+      await cacheLatestAsync(account, mailboxName, count);
       await loadMessagesAsync(account.account.id, mailboxName);
     } finally {
       if (seq === listRefreshSeq) isLoadingMessages.value = false;
@@ -512,16 +521,7 @@ export const useMailSync = (
           const roles = assignRoles(remote);
           const roleName = remote.find((_, i) => roles[i] === role)?.name;
           if (!roleName) return;
-          const envelopes = await haexVault.client.mail.fetchEnvelopesAsync(
-            acc.imap,
-            roleName,
-            { type: "latest", count },
-          );
-          await persistEnvelopesAsync(acc.account.id, roleName, envelopes);
-          const confirmed = new Set(envelopes.map((e) => e.uid));
-          const unread = await persistUnreadBeyondWindowAsync(acc, roleName, confirmed);
-          for (const uid of unread) confirmed.add(uid);
-          await purgeDeletedMessagesAsync(acc, roleName, confirmed);
+          await cacheLatestAsync(acc, roleName, count);
         }),
       );
       await loadMailboxesAsync();
