@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, ref } from 'vue'
 import { describe, expect, it } from 'vitest'
 
@@ -14,39 +14,40 @@ function harness(initial: string | number | null, modifiers?: Record<string, boo
     }),
   }))
   const input = wrapper.get('input').element as HTMLInputElement
-  const type = (text: string, event = 'input') => {
+  const type = async (text: string, event = 'input') => {
     input.value = text
     input.dispatchEvent(new Event(event))
+    await flushPromises()
   }
   return { value, input, type }
 }
 
 describe('ShadcnInput', () => {
-  it('passes the text on while typing without modifiers', () => {
+  it('passes the text on while typing without modifiers', async () => {
     const { value, type } = harness('')
-    type(' a ')
+    await type(' a ')
     expect(value.value).toBe(' a ')
   })
 
-  it('.lazy waits for change', () => {
+  it('.lazy waits for change', async () => {
     const { value, type } = harness('', { lazy: true })
-    type('abc')
+    await type('abc')
     expect(value.value).toBe('')
-    type('abc', 'change')
+    await type('abc', 'change')
     expect(value.value).toBe('abc')
   })
 
-  it('.number gives a number, and null for an emptied field', () => {
+  it('.number gives a number, and null for an emptied field', async () => {
     const { value, type } = harness(null, { number: true })
-    type('42')
+    await type('42')
     expect(value.value).toBe(42)
-    type('')
+    await type('')
     expect(value.value).toBeNull()
   })
 
-  it('.trim cuts the spaces', () => {
+  it('.trim cuts the spaces', async () => {
     const { value, type } = harness('', { trim: true })
-    type(' a ')
+    await type(' a ')
     expect(value.value).toBe('a')
   })
 })
