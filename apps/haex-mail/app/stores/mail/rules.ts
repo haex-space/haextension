@@ -76,7 +76,17 @@ export const useMailRules = (
     return touched;
   };
 
-  /** Runs `rules` on new messages the fetched window did not reach back to. */
+  const saveMarkAsync = async (mailboxId: string, rulesUidThrough: number) => {
+    await haexVault
+      .orm!.update(schema.mailboxes)
+      .set({ rulesUidThrough })
+      .where(eq(schema.mailboxes.id, mailboxId));
+  };
+
+  /**
+   * Runs `rules` on new messages the fetched window did not reach back to. The mark follows each
+   * range, so a run that breaks off goes on from there the next time.
+   */
   const applyToMissedAsync = async (
     rules: RuleDef[],
     accountId: string,
@@ -92,14 +102,16 @@ export const useMailRules = (
         ...range,
       });
       await applyToEnvelopesAsync(rules, accountId, envelopes);
+      await saveMarkAsync(`${accountId}::${mailboxName}`, range.end);
     }
   };
 
   /**
    * Runs the active rules for INBOX messages the rules have not seen. Never throws: a failed run
-   * leaves the mark where it was, so the next fetch tries again (the actions are idempotent).
+   * leaves the mark at what it finished, so the next fetch tries the rest again (the actions are
+   * idempotent).
    */
-  const applyRulesToNewInboxAsync: AfterEnvelopesPersisted = async (
+  const runOnNewInboxAsync: AfterEnvelopesPersisted = async (
     accountId,
     mailboxName,
     envelopes,
@@ -136,14 +148,22 @@ export const useMailRules = (
         }
       }
       if (nextThrough !== mailbox.rulesUidThrough) {
-        await haexVault.orm
-          .update(schema.mailboxes)
-          .set({ rulesUidThrough: nextThrough })
-          .where(eq(schema.mailboxes.id, mailboxId));
+        await saveMarkAsync(mailboxId, nextThrough);
       }
     } catch (err) {
       console.warn("[haex-mail] failed to run the mail rules", err);
     }
+  };
+
+  // A refresh and a new-mail event can overlap. One run at a time per account: the second one then
+  // reads the mark the first one left and does not move the same messages again.
+  const lastRun = new Map<string, Promise<void>>();
+  const applyRulesToNewInboxAsync: AfterEnvelopesPersisted = (accountId, mailboxName, envelopes) => {
+    const run = (lastRun.get(accountId) ?? Promise.resolve()).then(() =>
+      runOnNewInboxAsync(accountId, mailboxName, envelopes),
+    );
+    lastRun.set(accountId, run);
+    return run;
   };
 
   /**

@@ -108,7 +108,7 @@ describe("applyRulesToNewInboxAsync", () => {
   const moveUidsAsync = vi.fn();
   const fetchEnvelopesAsync = vi.fn();
 
-  const runAsync = async (uids: number[]) => {
+  const setup = () => {
     const orm = {
       select: () => ({
         from: () => ({
@@ -146,8 +146,9 @@ describe("applyRulesToNewInboxAsync", () => {
       ],
     }));
     const rules = useMailRules({ setFlagForUidsAsync: vi.fn(), moveUidsAsync });
-    await rules.applyRulesToNewInboxAsync("a", "INBOX", uids.map(envelope));
+    return (uids: number[]) => rules.applyRulesToNewInboxAsync("a", "INBOX", uids.map(envelope));
   };
+  const runAsync = (uids: number[]) => setup()(uids);
   const movedUids = () =>
     moveUidsAsync.mock.calls.flatMap((call) => call[2] as number[]).sort((a, b) => a - b);
 
@@ -181,5 +182,22 @@ describe("applyRulesToNewInboxAsync", () => {
     expect(movedUids()).toEqual(range(171, 220).filter((uid) => uid % 2));
     expect(mark).toBe(100);
     warn.mockRestore();
+  });
+
+  it("goes on after the last finished range when a later one fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    fetchEnvelopesAsync.mockImplementation(async (_imap, _mailbox, r: { start: number; end: number }) => {
+      if (r.start > 101) throw new Error("timeout");
+      return range(r.start, r.end).map(envelope);
+    });
+    await runAsync(range(700, 749));
+    expect(mark).toBe(350);
+    warn.mockRestore();
+  });
+
+  it("does not move a mail twice when two runs overlap", async () => {
+    const run = setup();
+    await Promise.all([run(range(171, 220)), run(range(171, 220))]);
+    expect(movedUids()).toEqual(range(101, 220).filter((uid) => uid % 2));
   });
 });
