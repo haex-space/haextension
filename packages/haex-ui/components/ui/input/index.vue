@@ -1,5 +1,5 @@
 <template>
-  <div :class="['relative w-full', props.class]">
+  <div :class="['relative w-full min-w-0', props.class]">
     <ShadcnInputGroup
       :class="[
         'group transition-[color,box-shadow] focus-within:border-primary focus-within:ring-primary/80 focus-within:ring-[3px]',
