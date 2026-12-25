@@ -1,6 +1,6 @@
 # Feature Specification: `v-model` modifiers on the layer's input
 
-**Feature Branch**: `026-ui-input-modifiers` · **Created**: 2026-12-25
+**Feature Branch**: `028-ui-input-modifiers` · **Created**: 2026-12-25
 
 `v-model.lazy`, `.number` and `.trim` on `ShadcnInput` are silently ignored. zvg-immo's search filters use `.lazy.number`.
 

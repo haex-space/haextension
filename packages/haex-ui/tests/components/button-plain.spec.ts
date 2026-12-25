@@ -14,4 +14,9 @@ describe('ShadcnButton plain', () => {
     expect(wrapper.element.tagName).toBe('BUTTON')
     expect(wrapper.classes()).toContain('w-full')
   })
+
+  it('says that it is plain, for the least touch height of the theme', () => {
+    const wrapper = mount(Button, { props: { variant: 'plain', size: 'none' } })
+    expect(wrapper.attributes('data-variant')).toBe('plain')
+  })
 })
