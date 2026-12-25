@@ -263,15 +263,15 @@ export const planRuleRun = (
   return { run, nextThrough: Math.max(through, highest) };
 };
 
-/** The most UIDs one catch-up fetch spans: the vault answers and moves at most 1000 messages at once. */
-const CATCH_UP_CHUNK = 1000;
+/** The most UIDs one catch-up fetch spans, small enough to finish in time on a slow server. */
+const CATCH_UP_CHUNK = 250;
 /** How far below the fetched window a catch-up looks; a server may skip any number of UIDs. */
 export const MAX_CATCH_UP = 5000;
 
 /**
- * The UIDs between the mark `through` and the oldest message of the fetched window, newest range
- * first: mail that arrived since the last run but is too old for the window, e.g. after a night
- * offline. Empty when the window reaches back to the mark.
+ * The UIDs between the mark `through` and the oldest message of the fetched window: mail that
+ * arrived since the last run but is too old for the window, e.g. after a night offline. Oldest range
+ * first, so the mark can follow range by range. Empty when the window reaches back to the mark.
  */
 export const missedUidRanges = (
   through: number | null,
@@ -279,10 +279,10 @@ export const missedUidRanges = (
 ): { start: number; end: number }[] => {
   if (through === null || uids.length === 0) return [];
   const oldest = uids.reduce((a, b) => Math.min(a, b));
-  const first = Math.max(through + 1, oldest - MAX_CATCH_UP);
+  const from = Math.max(through + 1, oldest - MAX_CATCH_UP);
   const ranges: { start: number; end: number }[] = [];
-  for (let end = oldest - 1; end >= first; end -= CATCH_UP_CHUNK) {
-    ranges.push({ start: Math.max(first, end - CATCH_UP_CHUNK + 1), end });
+  for (let start = from; start < oldest; start += CATCH_UP_CHUNK) {
+    ranges.push({ start, end: Math.min(start + CATCH_UP_CHUNK, oldest) - 1 });
   }
   return ranges;
 };

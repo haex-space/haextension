@@ -379,15 +379,15 @@ describe("missedUidRanges", () => {
     expect(missedUidRanges(100, [])).toEqual([]);
   });
 
-  it("splits a long gap, newest first, and stops at the limit", () => {
-    expect(missedUidRanges(0, [2501])).toEqual([
-      { start: 1501, end: 2500 },
-      { start: 501, end: 1500 },
-      { start: 1, end: 500 },
+  it("splits a long gap, oldest first, and stops at the limit", () => {
+    expect(missedUidRanges(0, [601])).toEqual([
+      { start: 1, end: 250 },
+      { start: 251, end: 500 },
+      { start: 501, end: 600 },
     ]);
     const far = missedUidRanges(0, [1_000_000]);
-    expect(far).toHaveLength(MAX_CATCH_UP / 1000);
-    expect(far.at(-1)!.start).toBe(1_000_000 - MAX_CATCH_UP);
+    expect(far[0]!.start).toBe(1_000_000 - MAX_CATCH_UP);
+    expect(far.at(-1)!.end).toBe(999_999);
   });
 });
 
