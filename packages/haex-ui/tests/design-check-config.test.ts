@@ -118,6 +118,14 @@ describe('design check CLI: findings and exceptions', () => {
     assert.equal(run(repo(files, base)).code, 0)
   })
 
+  it('an app declares its own values and tokens in its theme file', () => {
+    const files = {
+      'app.css': ':root { --primary: oklch(0.5 0.2 30); --brand-map: oklch(0.7 0.1 80); }\n.dark { --primary: oklch(0.7 0.2 30); }\n@theme inline { --color-brand-map: var(--brand-map); }\n',
+      'a.vue': '<div class="bg-primary text-brand-map"/>\n',
+    }
+    assert.equal(run(repo(files, { themeFile: 'app.css' })).code, 0)
+  })
+
   it('never reads node_modules, even when it is tracked', () => {
     const files = { ...THEME, 'node_modules/pkg/a.vue': '<div class="bg-blue-500"/>\n' }
     assert.equal(run(repo(files, base)).code, 0)

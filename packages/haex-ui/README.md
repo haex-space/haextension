@@ -37,8 +37,18 @@ export default defineNuxtConfig({
 }
 ```
 
-The layer's defaults are the haex look; an app declares no colour, spacing or radius of its own (see
-[DESIGN.md](./DESIGN.md)). The one exception is a user's choice made at runtime, below.
+The layer's defaults are the haex look. A haextension keeps them; an app outside haex-vault may have its own, see
+below and [DESIGN.md](./DESIGN.md).
+
+**An app's own colours.** Put them in one theme file of your own, import it after `theme.css` and name it as
+`themeFile` in `design-check.config.json`. Set each changed token in both blocks, or the light value also wins in the
+dark scheme:
+
+```css
+:root { --primary: oklch(0.5 0.2 30); --brand-map: oklch(0.7 0.1 80); }
+.dark { --primary: oklch(0.7 0.2 30); --brand-map: oklch(0.6 0.1 80); }
+@theme inline { --color-brand-map: var(--brand-map); }
+```
 
 The `@source` line is required: Tailwind v4 does not scan `node_modules` on
 its own. Adjust the relative path to where your CSS file lives.
