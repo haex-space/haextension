@@ -3,6 +3,8 @@ import {
   countMatches,
   describeRule,
   matchesRule,
+  MAX_CATCH_UP,
+  missedUidRanges,
   planActions,
   planRuleRun,
   RuleValidationError,
@@ -359,6 +361,33 @@ describe("planRuleRun", () => {
 
   it("keeps the mark when nothing is new", () => {
     expect(planRuleRun(12, [5, 12], 13)).toEqual({ run: [], nextThrough: 12 });
+  });
+});
+
+describe("missedUidRanges", () => {
+  it("names the UIDs between the mark and the oldest fetched message", () => {
+    expect(missedUidRanges(100, [172, 171, 220])).toEqual([{ start: 101, end: 170 }]);
+  });
+
+  it("is empty when the window reaches back to the mark, even over a gap", () => {
+    expect(missedUidRanges(100, [101, 102])).toEqual([]);
+    expect(missedUidRanges(100, [90, 150])).toEqual([]);
+  });
+
+  it("is empty on the first look and without messages", () => {
+    expect(missedUidRanges(null, [50])).toEqual([]);
+    expect(missedUidRanges(100, [])).toEqual([]);
+  });
+
+  it("splits a long gap, newest first, and stops at the limit", () => {
+    expect(missedUidRanges(0, [2501])).toEqual([
+      { start: 1501, end: 2500 },
+      { start: 501, end: 1500 },
+      { start: 1, end: 500 },
+    ]);
+    const far = missedUidRanges(0, [1_000_000]);
+    expect(far).toHaveLength(MAX_CATCH_UP / 1000);
+    expect(far.at(-1)!.start).toBe(1_000_000 - MAX_CATCH_UP);
   });
 });
 

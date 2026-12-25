@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import * as schema from "~/database/schemas";
-import { planActions, planRuleRun, resolveMoveTarget, type RuleDef } from "~/lib/rules";
+import { missedUidRanges, planActions, planRuleRun, resolveMoveTarget, type RuleDef } from "~/lib/rules";
 import type { MessageEnvelope } from "@haex-space/vault-sdk";
 import type { MessageChanges } from "./changes";
 import { notPendingMove } from "./notPendingMove";
@@ -76,6 +76,25 @@ export const useMailRules = (
     return touched;
   };
 
+  /** Runs `rules` on new messages the fetched window did not reach back to. */
+  const applyToMissedAsync = async (
+    rules: RuleDef[],
+    accountId: string,
+    mailboxName: string,
+    ranges: { start: number; end: number }[],
+  ) => {
+    if (ranges.length === 0) return;
+    const account = await accountsStore.getCredentialsCachedAsync(accountId);
+    if (!account) throw new Error("no credentials");
+    for (const range of ranges) {
+      const envelopes = await haexVault.client.mail.fetchEnvelopesAsync(account.imap, mailboxName, {
+        type: "uidRange",
+        ...range,
+      });
+      await applyToEnvelopesAsync(rules, accountId, envelopes);
+    }
+  };
+
   /**
    * Runs the active rules for INBOX messages the rules have not seen. Never throws: a failed run
    * leaves the mark where it was, so the next fetch tries again (the actions are idempotent).
@@ -96,11 +115,8 @@ export const useMailRules = (
           .limit(1)
       )[0];
       if (!mailbox) return;
-      const { run, nextThrough } = planRuleRun(
-        mailbox.rulesUidThrough,
-        envelopes.map((e) => e.uid),
-        mailbox.uidNext,
-      );
+      const uids = envelopes.map((e) => e.uid);
+      const { run, nextThrough } = planRuleRun(mailbox.rulesUidThrough, uids, mailbox.uidNext);
       if (run.length > 0) {
         await rulesStore.loadRulesAsync();
         const active = rulesStore.rules.filter((r) => r.enabled);
@@ -110,6 +126,12 @@ export const useMailRules = (
             active,
             accountId,
             envelopes.filter((e) => fresh.has(e.uid)),
+          );
+          await applyToMissedAsync(
+            active,
+            accountId,
+            mailboxName,
+            missedUidRanges(mailbox.rulesUidThrough, uids),
           );
         }
       }
