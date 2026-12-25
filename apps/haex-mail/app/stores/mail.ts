@@ -136,10 +136,8 @@ export const useMailStore = defineStore("mail", () => {
     updateLocalFlagsAsync,
   );
   const { enqueueMovesAsync, flushPendingMovesAsync } = useMoveOutbox(sync, { moveUidsAsync });
-  const { applyRulesToNewInboxAsync, applyRuleToExistingAsync } = useMailRules({
-    setFlagForUidsAsync,
-    moveUidsAsync,
-  });
+  const { applyRulesToNewInboxAsync, applyRuleToExistingAsync, loadRecentInboxAsync } =
+    useMailRules({ setFlagForUidsAsync, moveUidsAsync });
   afterPersist.run = applyRulesToNewInboxAsync;
 
   useNewMailWatch(state, sync, applyRulesToNewInboxAsync);
@@ -248,6 +246,7 @@ export const useMailStore = defineStore("mail", () => {
     moveUidsAsync,
     deleteUidsAsync,
     applyRuleToExistingAsync,
+    loadRecentInboxAsync,
     persistEnvelopesAsync: sync.persistEnvelopesAsync,
     selectAccount,
     selectMailbox,

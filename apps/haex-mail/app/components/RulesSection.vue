@@ -165,7 +165,7 @@ const toggleAsync = async (rule: RuleDef, enabled: boolean) => {
     <UiDrawerModal
       v-model:open="showDialog"
       :title="editRule ? t('editTitle') : t('addTitle')"
-      content-class="max-w-2xl"
+      content-class="sm:max-w-2xl"
     >
       <template #content>
         <div class="p-4">
