@@ -1,17 +1,18 @@
 import type { MessageEnvelope } from "@haex-space/vault-sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, ref } from "vue";
+import * as schema from "~/database/schemas";
 import type { AccountWithCredentials } from "../accounts";
 import type { AfterEnvelopesPersisted } from "./rules";
 import { useMailSync } from "./sync";
 
-/** A query that takes every builder call and answers no rows; `onRun` sees each query that is awaited. */
-const emptyQuery = (onRun: () => void): unknown =>
+/** A query that takes every builder call and answers no rows; `onRun` gets the calls once it is awaited. */
+const emptyQuery = (onRun: (calls: string[]) => void, calls: string[] = []): unknown =>
   new Proxy(() => undefined, {
     get: (_target, key) => {
-      if (key !== "then") return () => emptyQuery(onRun);
+      if (key !== "then") return () => emptyQuery(onRun, [...calls, String(key)]);
       return (resolve: (rows: unknown[]) => void) => {
-        onRun();
+        onRun(calls);
         resolve([]);
       };
     },
@@ -54,10 +55,12 @@ describe("refreshUnifiedAsync", () => {
     vi.stubGlobal("useAccountsStore", () => ({}));
     vi.stubGlobal("useHaexVaultStore", () => ({
       orm: {
-        select: () => emptyQuery(() => log.push("read")),
-        insert: () => emptyQuery(() => log.push("write")),
-        update: () => emptyQuery(() => log.push("write")),
-        delete: () => emptyQuery(() => log.push("write")),
+        // Only the query of the unified list joins the mailboxes.
+        select: () => emptyQuery((calls) => calls.includes("innerJoin") && log.push("list read")),
+        insert: (table: unknown) =>
+          emptyQuery(() => table === schema.messages && log.push("mails saved")),
+        update: () => emptyQuery(() => {}),
+        delete: () => emptyQuery(() => {}),
       },
       client: {
         mail: {
@@ -70,21 +73,27 @@ describe("refreshUnifiedAsync", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("hands the fetched envelopes of every account to the rules, before the list is read again", async () => {
+  it("hands the fetched envelopes of every account to the rules", async () => {
     const seen: [string, string, number[]][] = [];
     const sync = setup(async (accountId, mailboxName, envelopes) => {
       seen.push([accountId, mailboxName, envelopes.map((e) => e.uid)]);
-      log.push("rules");
     });
 
     await sync.refreshUnifiedAsync("inbox", [account("a"), account("b")]);
-
     expect(seen.sort()).toEqual([
       ["a", "INBOX", [1]],
       ["b", "INBOX", [2]],
     ]);
-    const lastRules = log.lastIndexOf("rules");
-    expect(log.indexOf("write")).toBeLessThan(log.indexOf("rules"));
-    expect(log.slice(lastRules)).toContain("read");
+  });
+
+  it("runs the rules after the mails are saved and before the list is read again", async () => {
+    const sync = setup(async () => {
+      log.push("rules");
+    });
+
+    await sync.refreshUnifiedAsync("inbox", [account("a")]);
+
+    // The first read shows the cache while the refresh runs.
+    expect(log).toEqual(["list read", "mails saved", "rules", "list read"]);
   });
 });
