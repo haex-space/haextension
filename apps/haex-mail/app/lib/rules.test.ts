@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  countMatches,
   describeRule,
   matchesRule,
   planActions,
@@ -420,5 +421,45 @@ describe("ruleDraftFromMessage", () => {
     expect(long.name).toHaveLength(80);
     const none = ruleDraftFromMessage({ accountId: "a1", fromJson: [] });
     expect(none.conditions).toEqual([{ field: "from", contains: "" }]);
+  });
+});
+
+describe("countMatches", () => {
+  const messages = [
+    message(),
+    message({ uid: 11, subject: "Invoice" }),
+    message({ uid: 12, accountId: "a2" }),
+    message({ uid: 13, fromJson: [{ email: "boss@example.org" }] }),
+  ];
+  const fromShop = { field: "from", contains: "shop.de" } as const;
+
+  it("counts the messages that meet every condition", () => {
+    expect(countMatches({ accountId: null, conditions: [fromShop] }, messages)).toBe(3);
+    expect(
+      countMatches(
+        { accountId: null, conditions: [fromShop, { field: "subject", contains: "invoice" }] },
+        messages,
+      ),
+    ).toBe(1);
+  });
+
+  it("is 0, not unknown, when nothing matches", () => {
+    const conditions = [fromShop, { field: "subject", contains: "[other/project]" } as const];
+    expect(countMatches({ accountId: null, conditions }, messages)).toBe(0);
+  });
+
+  it("counts only the account of the rule", () => {
+    expect(countMatches({ accountId: "a2", conditions: [fromShop] }, messages)).toBe(1);
+  });
+
+  it("is unknown without messages, without conditions or with an empty text", () => {
+    expect(countMatches({ accountId: null, conditions: [fromShop] }, [])).toBeNull();
+    expect(countMatches({ accountId: null, conditions: [] }, messages)).toBeNull();
+    expect(
+      countMatches(
+        { accountId: null, conditions: [fromShop, { field: "subject", contains: "  " }] },
+        messages,
+      ),
+    ).toBeNull();
   });
 });

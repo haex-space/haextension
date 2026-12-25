@@ -8,11 +8,13 @@ import { roleLabelKey } from "~/lib/mail";
 import {
   MAX_CONDITIONS,
   RuleValidationError,
+  countMatches,
   type RuleAccount,
   type RuleAction,
   type RuleCondition,
   type RuleDef,
   type RuleInput,
+  type RuleMessage,
 } from "~/lib/rules";
 import { getErrorMessage } from "~/lib/utils";
 
@@ -86,14 +88,42 @@ const removeRow = (index: number) => {
   rows.value.splice(index, 1);
 };
 
+const ruleAccountId = computed(() => (accountId.value === ALL ? null : accountId.value));
+const conditions = computed(() =>
+  rows.value.map(
+    (r): RuleCondition =>
+      r.field === "attachment" ? { field: "attachment" } : { field: r.field, contains: r.contains },
+  ),
+);
+
+// What the rule would match among the newest cached mails, so a rule that never matches shows it
+// before it is saved. Only a hint: when the mails cannot be read, the dialog goes without it.
+const recentMessages = ref<RuleMessage[]>([]);
+watch(
+  ruleAccountId,
+  async (id) => {
+    recentMessages.value = [];
+    try {
+      const messages = await mailStore.loadRecentInboxAsync(id);
+      if (ruleAccountId.value === id) recentMessages.value = messages;
+    } catch (err) {
+      console.warn("[haex-mail] failed to load the mails for the rule preview", err);
+    }
+  },
+  { immediate: true },
+);
+const matchCount = computed(() =>
+  countMatches(
+    { accountId: ruleAccountId.value, conditions: conditions.value },
+    recentMessages.value,
+  ),
+);
+
 const issues = ref<string[]>([]);
 const error = ref<string | null>(null);
 const isSaving = ref(false);
 
 const buildInput = () => {
-  const conditions: RuleCondition[] = rows.value.map((r) =>
-    r.field === "attachment" ? { field: "attachment" } : { field: r.field, contains: r.contains },
-  );
   const actions: RuleAction[] = [];
   if (moveTarget.value.startsWith("role:")) {
     actions.push({ type: "move", role: moveTarget.value.slice(5) as schema.MailboxRole });
@@ -104,9 +134,9 @@ const buildInput = () => {
   if (flag.value) actions.push({ type: "flag" });
   return {
     name: name.value,
-    accountId: accountId.value === ALL ? null : accountId.value,
+    accountId: ruleAccountId.value,
     enabled: props.rule?.enabled ?? true,
-    conditions,
+    conditions: conditions.value,
     actions,
   };
 };
@@ -172,9 +202,9 @@ const saveAsync = async () => {
         {{ t("conditions") }}
       </h2>
       <p class="text-xs text-muted-foreground">{{ t("conditionsHint") }}</p>
-      <div v-for="(row, index) in rows" :key="index" class="flex items-center gap-2">
+      <div v-for="(row, index) in rows" :key="index" class="flex flex-wrap items-center gap-2 sm:flex-nowrap">
         <ShadcnSelect v-model="row.field">
-          <ShadcnSelectTrigger class="w-40 shrink-0" :aria-label="t('conditionField')">
+          <ShadcnSelectTrigger class="w-full shrink-0 sm:w-40" :aria-label="t('conditionField')">
             <ShadcnSelectValue />
           </ShadcnSelectTrigger>
           <ShadcnSelectContent>
@@ -210,6 +240,11 @@ const saveAsync = async () => {
       >
         {{ t("addCondition") }}
       </UiButton>
+      <p class="text-xs text-muted-foreground" role="status">
+        <template v-if="matchCount !== null">
+          {{ t("matches", { count: matchCount, total: recentMessages.length }) }}
+        </template>
+      </p>
     </section>
 
     <section class="space-y-3">
@@ -291,6 +326,7 @@ de:
   hasAttachment: Die Mail hat einen Anhang
   addCondition: Bedingung hinzufügen
   removeCondition: Bedingung entfernen
+  matches: "Passt auf {count} der neuesten {total} Mails im Posteingang."
   actions: Aktionen
   moveTo: Verschieben nach
   noMove: Nicht verschieben
@@ -332,6 +368,7 @@ en:
   hasAttachment: The mail has an attachment
   addCondition: Add condition
   removeCondition: Remove condition
+  matches: "Matches {count} of the latest {total} mails in the inbox."
   actions: Actions
   moveTo: Move to
   noMove: Do not move

@@ -143,11 +143,27 @@ const meets = (condition: RuleCondition, message: RuleMessage): boolean => {
 };
 
 /** Whether `rule` is on, covers the message's account and every condition holds. */
-export const matchesRule = (rule: RuleDef, message: RuleMessage): boolean =>
+export const matchesRule = (
+  rule: Pick<RuleInput, "enabled" | "accountId" | "conditions">,
+  message: RuleMessage,
+): boolean =>
   rule.enabled &&
   (rule.accountId === null || rule.accountId === message.accountId) &&
   rule.conditions.length > 0 &&
   rule.conditions.every((condition) => meets(condition, message));
+
+/**
+ * How many of `messages` a rule that is still being edited would match, on or off. `null` when that
+ * says nothing: no messages, no conditions, or a text still empty (it would match everything).
+ */
+export const countMatches = (
+  rule: Pick<RuleInput, "accountId" | "conditions">,
+  messages: RuleMessage[],
+): number | null => {
+  const incomplete = rule.conditions.some((c) => c.field !== "attachment" && !c.contains.trim());
+  if (messages.length === 0 || rule.conditions.length === 0 || incomplete) return null;
+  return messages.filter((message) => matchesRule({ ...rule, enabled: true }, message)).length;
+};
 
 /** The mailbox a move names in `account`, or `null` when there is none (a role nobody has, a gone folder). */
 export const resolveMoveTarget = (account: RuleAccount, action: MoveAction): string | null => {

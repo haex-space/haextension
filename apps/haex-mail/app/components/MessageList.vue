@@ -398,7 +398,7 @@ const formatTime = (ts: number | null): string => {
       @select="bulkActions.moveToMailboxAsync"
     />
 
-    <UiDrawerModal v-model:open="showRuleDialog" :title="t('createRuleTitle')" content-class="max-w-2xl">
+    <UiDrawerModal v-model:open="showRuleDialog" :title="t('createRuleTitle')" content-class="sm:max-w-2xl">
       <template #content>
         <div class="p-4">
           <RuleDialog

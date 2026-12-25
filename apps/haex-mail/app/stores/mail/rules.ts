@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import * as schema from "~/database/schemas";
 import { planActions, planRuleRun, resolveMoveTarget, type RuleDef } from "~/lib/rules";
 import type { MessageEnvelope } from "@haex-space/vault-sdk";
@@ -7,6 +7,8 @@ import type { MessageChanges } from "./changes";
 const INBOX = "INBOX";
 /** The newest INBOX messages "apply to existing" looks at (the most one envelope fetch answers). */
 const EXISTING_LIMIT = 1000;
+/** The newest cached INBOX messages the rule dialog counts its matches in. */
+const PREVIEW_LIMIT = 50;
 
 /** Runs after the envelopes of a fetch were cached, before the list is shown again. */
 export type AfterEnvelopesPersisted = (
@@ -145,5 +147,21 @@ export const useMailRules = (
     return { applied, limited };
   };
 
-  return { applyRulesToNewInboxAsync, applyRuleToExistingAsync };
+  /** The newest cached INBOX messages of one account, or of all with `null`; asks no server. */
+  const loadRecentInboxAsync = async (accountId: string | null): Promise<schema.SelectMessage[]> => {
+    if (!haexVault.orm) return [];
+    return haexVault.orm
+      .select()
+      .from(schema.messages)
+      .where(
+        and(
+          eq(schema.messages.mailboxName, INBOX),
+          accountId === null ? undefined : eq(schema.messages.accountId, accountId),
+        ),
+      )
+      .orderBy(desc(schema.messages.internalDate))
+      .limit(PREVIEW_LIMIT);
+  };
+
+  return { applyRulesToNewInboxAsync, applyRuleToExistingAsync, loadRecentInboxAsync };
 };
