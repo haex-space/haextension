@@ -3,6 +3,7 @@ import * as schema from "~/database/schemas";
 import { planActions, planRuleRun, resolveMoveTarget, type RuleDef } from "~/lib/rules";
 import type { MessageEnvelope } from "@haex-space/vault-sdk";
 import type { MessageChanges } from "./changes";
+import { notPendingMove } from "./notPendingMove";
 
 const INBOX = "INBOX";
 /** The newest INBOX messages "apply to existing" looks at (the most one envelope fetch answers). */
@@ -150,17 +151,27 @@ export const useMailRules = (
   /** The newest cached INBOX messages of one account, or of all with `null`; asks no server. */
   const loadRecentInboxAsync = async (accountId: string | null): Promise<schema.SelectMessage[]> => {
     if (!haexVault.orm) return [];
-    return haexVault.orm
-      .select()
+    // By role, not by name: a server may list the inbox as "Inbox" and the cache keeps that name.
+    const rows = await haexVault.orm
+      .select({ message: schema.messages })
       .from(schema.messages)
+      .innerJoin(
+        schema.mailboxes,
+        and(
+          eq(schema.mailboxes.accountId, schema.messages.accountId),
+          eq(schema.mailboxes.name, schema.messages.mailboxName),
+        ),
+      )
       .where(
         and(
-          eq(schema.messages.mailboxName, INBOX),
+          eq(schema.mailboxes.role, "inbox"),
           accountId === null ? undefined : eq(schema.messages.accountId, accountId),
+          notPendingMove(haexVault.orm),
         ),
       )
       .orderBy(desc(schema.messages.internalDate))
       .limit(PREVIEW_LIMIT);
+    return rows.map((r) => r.message);
   };
 
   return { applyRulesToNewInboxAsync, applyRuleToExistingAsync, loadRecentInboxAsync };

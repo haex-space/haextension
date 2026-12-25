@@ -165,7 +165,7 @@ const executeDeleteAsync = async () => {
     <UiDrawerModal
       v-model:open="showAccountDialog"
       :title="editAccount ? t('accounts.editTitle') : t('accounts.addTitle')"
-      content-class="max-w-2xl"
+      content-class="sm:max-w-2xl"
     >
       <template #content>
         <div class="p-4">

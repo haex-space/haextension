@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import * as schema from "~/database/schemas";
 import { createStatusOrdering, MAX_UIDS_PER_FETCH, quoteImapString } from "~/lib/imap";
 import { assignRoles } from "~/lib/mailboxRoles";
@@ -7,6 +7,7 @@ import { chunk, getErrorMessage } from "~/lib/utils";
 import type { MailboxInfo, MessageEnvelope } from "@haex-space/vault-sdk";
 import type { ComputedRef, Ref } from "vue";
 import type { AccountWithCredentials } from "../accounts";
+import { notPendingMove } from "./notPendingMove";
 import type { AfterEnvelopesPersisted } from "./rules";
 
 interface MailSyncState {
@@ -43,12 +44,6 @@ export const useMailSync = (
 
   const statusOrdering = createStatusOrdering();
 
-  /** Messages the user already moved away whose server move is still to be done stay out of every list. */
-  const notPendingMove = () =>
-    notInArray(
-      schema.messages.id,
-      haexVault.orm!.select({ id: schema.pendingMoves.messageId }).from(schema.pendingMoves),
-    );
   // Only the latest refresh may clear its loading flag — an older one can
   // still be running after the user switched folder or account.
   let mailboxRefreshSeq = 0;
@@ -447,7 +442,7 @@ export const useMailSync = (
         and(
           eq(schema.messages.accountId, accountId),
           eq(schema.messages.mailboxName, mailboxName),
-          notPendingMove(),
+          notPendingMove(haexVault.orm),
         ),
       )
       .orderBy(desc(schema.messages.internalDate));
@@ -476,7 +471,7 @@ export const useMailSync = (
           eq(schema.mailboxes.name, schema.messages.mailboxName),
         ),
       )
-      .where(and(eq(schema.mailboxes.role, role), notPendingMove()))
+      .where(and(eq(schema.mailboxes.role, role), notPendingMove(haexVault.orm)))
       .orderBy(desc(schema.messages.internalDate));
     if (isUnifiedView.value && selectedRole.value === role) {
       messageList.value = rows.map((r) => r.message);
