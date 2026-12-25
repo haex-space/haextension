@@ -65,7 +65,8 @@ Use the layer's components before drawing your own: the `Shadcn*` primitives, an
 (inputs with a floating label, `UiSelectAction`, the named icon buttons, `UiProgress`).
 
 - Buttons: `default` for the one main action of a view, the `secondary` variant (neutral, `muted`) for the others,
-  `outline` and `ghost` for quiet ones, `destructive` for removal. One main action per view.
+  `outline` and `ghost` for quiet ones, `destructive` for removal. One main action per view. `plain`
+  with size `none` is a button without a look, for a row, a sort header or a tile that draws itself.
 - Fields take their focus ring from `primary`; an error is `destructive`.
 - A hover or selected row is `hover`; a chip or a quiet badge is `muted`.
 - Icons come from the layer's icon set at the size the component gives them.
