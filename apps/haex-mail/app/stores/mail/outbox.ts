@@ -179,15 +179,12 @@ export const useMoveOutbox = (
       toldAboutWaiting = toldAboutFailure = false;
       return;
     }
-    if (lastError !== undefined && !toldAboutFailure) {
+    // Moves queued during this run were not tried yet and are no news.
+    const count = left.filter((r) => r.attempts > 0).length;
+    if (count > 0 && lastError !== undefined && !toldAboutFailure) {
       toldAboutWaiting = toldAboutFailure = true;
-      toast.error(
-        $i18n.t("mail.pendingMoves.retrying", {
-          count: left.length,
-          reason: getErrorMessage(lastError),
-        }),
-      );
-    } else if (!toldAboutWaiting && left.some((r) => r.attempts > 0)) {
+      toast.error($i18n.t("mail.pendingMoves.retrying", { count, reason: getErrorMessage(lastError) }));
+    } else if (count > 0 && !toldAboutWaiting) {
       toldAboutWaiting = true;
       toast.info($i18n.t("mail.pendingMoves.waiting", { count: left.length }));
     }
