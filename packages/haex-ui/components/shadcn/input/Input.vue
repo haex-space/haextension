@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
 import { useVModel } from "@vueuse/core"
-import { computed } from "vue"
+import { computed, vModelText } from "vue"
 import { cn } from "@/lib/utils"
 
 const props = defineProps<{
@@ -22,16 +22,16 @@ const modelValue = useVModel(props, "modelValue", emits, {
   defaultValue: props.defaultValue,
 })
 
-// Vue applies the modifiers only where a component reads them itself; without them the plain `v-model` below stays.
-function commit(event: Event, onChange: boolean) {
-  if (!!props.modelModifiers?.lazy !== onChange) return
-  let value: string | number | null = (event.target as HTMLInputElement).value
-  if (props.modelModifiers?.trim) value = value.trim()
-  if (props.modelModifiers?.number) {
-    const number = Number(value)
-    value = value === "" ? null : Number.isNaN(number) ? value : number
-  }
-  modelValue.value = value
+// Vue applies the modifiers only where a component hands them on. This is Vue's own `v-model` of a text field, given
+// the caller's modifiers: it keeps what is being typed ("1.0", "-0", a trailing space) while the field has focus.
+function forward(hook: "created" | "mounted" | "beforeUpdate") {
+  return (el: any, binding: any, vnode: any, previous: any) =>
+    (vModelText as any)[hook]?.(el, { ...binding, modifiers: props.modelModifiers }, vnode, previous)
+}
+const vModified = { created: forward("created"), mounted: forward("mounted"), beforeUpdate: forward("beforeUpdate") }
+
+function assign(value: string | number) {
+  modelValue.value = props.modelModifiers?.number && value === "" ? null : value
 }
 
 const classes = computed(() => cn(
@@ -45,11 +45,10 @@ const classes = computed(() => cn(
 <template>
   <input
     v-if="modelModifiers"
-    :value="modelValue"
+    v-modified="modelValue"
+    v-bind="{ 'onUpdate:modelValue': assign }"
     data-slot="input"
     :class="classes"
-    @input="commit($event, false)"
-    @change="commit($event, true)"
   >
   <input v-else v-model="modelValue" data-slot="input" :class="classes">
 </template>

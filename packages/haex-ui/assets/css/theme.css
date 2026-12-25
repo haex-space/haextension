@@ -166,7 +166,9 @@
   /* A least touch height for every button a component drew itself (the layer's carry a `data-slot` and
      get their sizes below). Inline elements ignore it, so links in a text stay as they are. */
   button:not([data-slot], .haex-dense),
-  [role='button']:not([data-slot], .haex-dense) {
+  [role='button']:not([data-slot], .haex-dense),
+  /* A `plain` button draws itself like those, so it keeps the same least height. */
+  [data-slot='button'][data-variant='plain']:not(.haex-dense) {
     min-height: 2.75rem;
   }
 }
