@@ -34,9 +34,13 @@ export default defineNuxtPlugin((nuxtApp) => {
     // before the client exists, and Pinia keeps the half-built store.
     const client = (nuxtApp as ReturnType<typeof useNuxtApp>).$haexVault?.client;
     if (!client) return false;
-    listenForOpenRequests(client.openers, async (request, isLatest) =>
-      handleOpenRequest(request, await buildDeps(), isLatest),
-    );
+    listenForOpenRequests(client.openers, async (request, isLatest) => {
+      try {
+        await handleOpenRequest(request, await buildDeps(), isLatest);
+      } catch (err) {
+        await nuxtApp.runWithContext(() => useFailureToast()("openRequest", err));
+      }
+    });
     return true;
   };
 

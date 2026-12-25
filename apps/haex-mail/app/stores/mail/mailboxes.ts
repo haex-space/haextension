@@ -24,6 +24,7 @@ export const useMailboxManagement = (
   const accountsStore = useAccountsStore();
   const rulesStore = useRulesStore();
   const { $i18n } = useNuxtApp();
+  const reportFailure = useFailureToast();
 
   const credentialsAsync = async (accountId: string) => {
     const account = await accountsStore.getCredentialsCachedAsync(accountId);
@@ -36,7 +37,7 @@ export const useMailboxManagement = (
     try {
       await sync.refreshMailboxesAsync(await credentialsAsync(accountId));
     } catch (err) {
-      console.warn("[haex-mail] failed to refresh the mailboxes after a change", err);
+      reportFailure("refresh", err, { accountId });
     }
   };
 

@@ -17,6 +17,20 @@
       "saveAttachmentsFailed": "{count} attachment(s) could not be saved.",
       "moveFailed": "{count} message(s) could not be moved and are back in the list: {reason}"
     },
+    "failed": {
+      "rules": "The mail rules for {account} failed: {reason}",
+      "ruleTarget": "The rule “{rule}” was not applied: its target folder is missing in the account {account}.",
+      "rulePreview": "The matches of the rule could not be counted: {reason}",
+      "refresh": "{account} could not be refreshed completely: {reason}",
+      "watch": "New mail for {account} is not fetched automatically: {reason}",
+      "markRead": "The message could not be marked as read: {reason}",
+      "storeLocally": "The message could not be stored on this device: {reason}",
+      "inlineImage": "An image of the message could not be loaded: {reason}",
+      "queuedMoves": "Pending moves could not be carried out: {reason}",
+      "passwordItem": "The account was removed, but its password item was not: {reason}",
+      "openRequest": "The mail link could not be opened: {reason}",
+      "unexpected": "Unexpected error: {reason}"
+    },
     "quoteHeader": "On {date}, {sender} wrote:",
     "attachmentsSaved": "{count} attachment(s) saved.",
     "forwardAttachmentsFailed": "{count} attachment(s) could not be loaded and are missing from the forward.",
@@ -27,7 +41,8 @@
     "forwardTo": "To",
     "pendingMoves": {
       "moved": "{count} message(s) moved to “{folder}”",
-      "waiting": "{count} message(s) will be moved as soon as the mail server is reachable."
+      "waiting": "{count} message(s) will be moved as soon as the mail server is reachable.",
+      "retrying": "{count} message(s) could not be moved yet, haex-mail keeps trying: {reason}"
     }
   },
   "accounts": {

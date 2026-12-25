@@ -1,4 +1,5 @@
 import { eq, inArray } from "drizzle-orm";
+import { toast } from "vue-sonner";
 import * as schema from "~/database/schemas";
 import { parseConnectionSecurity, parsePort } from "~/lib/connection";
 import { createAlertOnce } from "~/lib/alertOnce";
@@ -62,6 +63,7 @@ export interface AccountWithCredentials {
 
 export const useAccountsStore = defineStore("accounts", () => {
   const haexVault = useHaexVaultStore();
+  const reportFailure = useFailureToast();
   const { $i18n } = useNuxtApp();
   const accounts = ref<schema.SelectAccount[]>([]);
   const isLoading = ref(false);
@@ -268,15 +270,17 @@ export const useAccountsStore = defineStore("accounts", () => {
    */
   const alertAccount = (kind: "credentialsAlert" | "loginAlert") =>
     createAlertOnce((account: schema.SelectAccount) => {
+      const body = $i18n.t(`accounts.${kind}.body`, { account: account.displayName });
       haexVault.client.notifications
         .show({
           title: $i18n.t(`accounts.${kind}.title`),
-          body: $i18n.t(`accounts.${kind}.body`, { account: account.displayName }),
+          body,
           primary: { path: "/settings" },
           tag: `${kind}:${account.id}`,
         })
         .catch((err: unknown) => {
           console.warn(`[haex-mail] failed to show the ${kind} notification`, err);
+          toast.error(body);
         });
     });
 
@@ -384,7 +388,7 @@ export const useAccountsStore = defineStore("accounts", () => {
     try {
       await haexVault.client.passwords.deleteAsync(account.passwordItemId);
     } catch (err) {
-      console.warn("[haex-mail] failed to delete password item", err);
+      reportFailure("passwordItem", err);
     }
 
     // Drop all cached mail data — bodies contain full message content

@@ -12,6 +12,7 @@ export const useMessageAttachments = () => {
   const haexVault = useHaexVaultStore();
   const uiStore = useUiStore();
   const { $i18n } = useNuxtApp();
+  const reportFailure = useFailureToast();
 
   /** The list row backing the open message — needed to fetch bytes by uid. */
   const currentRow = computed(
@@ -182,7 +183,7 @@ export const useMessageAttachments = () => {
             images.set(normalizeContentId(a.contentId!), `data:${a.contentType};base64,${b64}`);
           } catch (err) {
             // The image stays broken; the rest of the body is unaffected.
-            console.warn("[haex-mail] failed to load inline image", err);
+            reportFailure("inlineImage", err);
           }
         }),
       );

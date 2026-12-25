@@ -23,6 +23,7 @@ export const useMessageBody = (
   sync: Pick<MailSync, "refreshMailboxStatusAsync">,
 ) => {
   const haexVault = useHaexVaultStore();
+  const reportFailure = useFailureToast();
   const accountsStore = useAccountsStore();
   const { $i18n } = useNuxtApp();
   const { selectedMessageId, messageList, messageBody, isLoadingMessage } = state;
@@ -91,7 +92,7 @@ export const useMessageBody = (
       );
       await updateLocalFlagsAsync([message.id], "\\Seen", true);
     } catch (err) {
-      console.warn("[haex-mail] failed to set \\Seen flag", err);
+      reportFailure("markRead", err);
       return;
     }
     await refreshMailboxStatusAsync(message.accountId, [message.mailboxName]);
@@ -120,7 +121,7 @@ export const useMessageBody = (
         .set({ hasAttachments })
         .where(eq(schema.messages.id, messageId));
     } catch (err) {
-      console.warn("[haex-mail] failed to sync hasAttachments", err);
+      reportFailure("storeLocally", err);
     }
   };
 
@@ -162,7 +163,7 @@ export const useMessageBody = (
       );
       if (isCurrent()) messageBody.value = msg;
       persistMessageBodyAsync(message.id, msg).catch((err) =>
-        console.warn("[haex-mail] failed to cache message body", err),
+        reportFailure("storeLocally", err),
       );
       void syncHasAttachmentsAsync(message.id, msg.attachments.length > 0);
       void markSeenAsync(message, msg.envelope.flags);

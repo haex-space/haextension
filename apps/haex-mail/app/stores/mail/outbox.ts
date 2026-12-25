@@ -31,6 +31,7 @@ export const useMoveOutbox = (
   changes: Pick<MessageChanges, "moveUidsAsync">,
 ) => {
   const haexVault = useHaexVaultStore();
+  const reportFailure = useFailureToast();
   const accountsStore = useAccountsStore();
   const { $i18n } = useNuxtApp();
 
@@ -70,6 +71,7 @@ export const useMoveOutbox = (
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   // One hint per stretch of waiting, not one per retry.
   let toldAboutWaiting = false;
+  let toldAboutFailure = false;
 
   const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
 
@@ -174,10 +176,18 @@ export const useMoveOutbox = (
 
     const left = await orm.select().from(schema.pendingMoves);
     if (left.length === 0) {
-      toldAboutWaiting = false;
+      toldAboutWaiting = toldAboutFailure = false;
       return;
     }
-    if (!toldAboutWaiting && left.some((r) => r.attempts > 0)) {
+    if (lastError !== undefined && !toldAboutFailure) {
+      toldAboutWaiting = toldAboutFailure = true;
+      toast.error(
+        $i18n.t("mail.pendingMoves.retrying", {
+          count: left.length,
+          reason: getErrorMessage(lastError),
+        }),
+      );
+    } else if (!toldAboutWaiting && left.some((r) => r.attempts > 0)) {
       toldAboutWaiting = true;
       toast.info($i18n.t("mail.pendingMoves.waiting", { count: left.length }));
     }
@@ -204,7 +214,7 @@ export const useMoveOutbox = (
       try {
         await flushOnceAsync(force);
       } catch (err) {
-        console.warn("[haex-mail] flushing queued moves failed", err);
+        reportFailure("queuedMoves", err);
       } finally {
         flushing = null;
       }

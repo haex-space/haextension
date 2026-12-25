@@ -39,6 +39,7 @@ export const useNewMailWatch = (
   afterEnvelopesPersisted: AfterEnvelopesPersisted,
 ) => {
   const haexVault = useHaexVaultStore();
+  const reportFailure = useFailureToast();
   const accountsStore = useAccountsStore();
   const { selectedAccountId, selectedMailboxName, selectedRole, isUnifiedView } = state;
   const {
@@ -75,7 +76,7 @@ export const useNewMailWatch = (
       // Before the list is read again, so a message a rule moves away never shows up first.
       await afterEnvelopesPersisted(accountId, mailboxName, envelopes);
     } catch (err) {
-      console.warn("[haex-mail] failed to refresh after new-mail watch event", err);
+      reportFailure("refresh", err, { accountId });
       return;
     }
 
@@ -132,7 +133,7 @@ export const useNewMailWatch = (
           } catch (err) {
             // Unmarked, so the next change of the account list tries again.
             if (watchKeys.get(id) === key) watchKeys.delete(id);
-            console.warn("[haex-mail] failed to start new-mail watch", id, err);
+            reportFailure("watch", err, { accountId: id });
           }
         }),
       );
