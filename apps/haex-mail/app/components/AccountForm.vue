@@ -288,8 +288,8 @@ const PROVIDER_PRESETS: Record<string, ProviderPreset> = {
       <h2 class="text-sm font-medium uppercase tracking-wide text-muted-foreground">
         {{ t("sections.imap") }}
       </h2>
-      <div class="grid grid-cols-[1fr_120px_140px] gap-3">
-        <UiInput v-model="imapHost" placeholder="imap.example.com" required />
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_120px_140px]">
+        <UiInput v-model="imapHost" class="col-span-2 sm:col-span-1" placeholder="imap.example.com" required />
         <UiInput v-model.number="imapPort" type="number" placeholder="Port" required />
         <ShadcnSelect v-model="imapSecurity">
           <ShadcnSelectTrigger class="w-full" :aria-label="t('imapSecurity')">
@@ -308,8 +308,8 @@ const PROVIDER_PRESETS: Record<string, ProviderPreset> = {
       <h2 class="text-sm font-medium uppercase tracking-wide text-muted-foreground">
         {{ t("sections.smtp") }}
       </h2>
-      <div class="grid grid-cols-[1fr_120px_140px] gap-3">
-        <UiInput v-model="smtpHost" :placeholder="t('smtpHostPlaceholder')" />
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_120px_140px]">
+        <UiInput v-model="smtpHost" class="col-span-2 sm:col-span-1" :placeholder="t('smtpHostPlaceholder')" />
         <UiInput v-model.number="smtpPort" type="number" placeholder="Port" />
         <ShadcnSelect v-model="smtpSecurity">
           <ShadcnSelectTrigger class="w-full" :aria-label="t('smtpSecurity')">
