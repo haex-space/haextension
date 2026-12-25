@@ -248,8 +248,7 @@ export const planActions = (
  * through, so a failed run is tried again.
  *
  * `uids` are only the messages one fetch looked at (the newest 50 of a normal fetch). If more than
- * that arrive between two fetches, the older ones fall below the new `nextThrough` and no rule runs
- * for them; "apply to existing" is the way to catch up.
+ * that arrived since the last run, `missedUidRanges` names the rest.
  */
 export const planRuleRun = (
   through: number | null,
@@ -262,6 +261,30 @@ export const planRuleRun = (
   }
   const run = uids.filter((uid) => uid > through).sort((a, b) => a - b);
   return { run, nextThrough: Math.max(through, highest) };
+};
+
+/** The most UIDs one catch-up fetch spans: the vault answers and moves at most 1000 messages at once. */
+const CATCH_UP_CHUNK = 1000;
+/** How far below the fetched window a catch-up looks; a server may skip any number of UIDs. */
+export const MAX_CATCH_UP = 5000;
+
+/**
+ * The UIDs between the mark `through` and the oldest message of the fetched window, newest range
+ * first: mail that arrived since the last run but is too old for the window, e.g. after a night
+ * offline. Empty when the window reaches back to the mark.
+ */
+export const missedUidRanges = (
+  through: number | null,
+  uids: number[],
+): { start: number; end: number }[] => {
+  if (through === null || uids.length === 0) return [];
+  const oldest = uids.reduce((a, b) => Math.min(a, b));
+  const first = Math.max(through + 1, oldest - MAX_CATCH_UP);
+  const ranges: { start: number; end: number }[] = [];
+  for (let end = oldest - 1; end >= first; end -= CATCH_UP_CHUNK) {
+    ranges.push({ start: Math.max(first, end - CATCH_UP_CHUNK + 1), end });
+  }
+  return ranges;
 };
 
 export type ConditionPart = { key: RuleField; text: string } | { key: "attachment" };
