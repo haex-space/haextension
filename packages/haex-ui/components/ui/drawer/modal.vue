@@ -48,6 +48,7 @@
     <ShadcnDialogContent
       :class="['flex flex-col max-h-[85vh]', contentClass]"
       :hide-close="!dismissible"
+      :close-label="closeLabel"
       @escape-key-down="keepOpen"
       @pointer-down-outside="keepOpen"
       @focus-outside="keepOpen"
@@ -97,6 +98,8 @@ const props = withDefaults(
      * that must be answered, e.g. an agent asking for permission.
      */
     dismissible?: boolean
+    /** Name of the dialog's close button for screen readers (the drawer has none). */
+    closeLabel?: string
   }>(),
   { dismissible: true },
 )

@@ -40,6 +40,12 @@ export default defineNuxtConfig({
 The layer's defaults are the haex look. A haextension keeps them; an app outside haex-vault may have its own, see
 below and [DESIGN.md](./DESIGN.md).
 
+The `@source` line is required: Tailwind v4 does not scan `node_modules` on
+its own. Adjust the relative path to where your CSS file lives.
+
+Dark mode is opt-in: add the `dark` class to `<html>` (for example via
+`@nuxtjs/color-mode` with `classSuffix: ''`).
+
 **An app's own colours.** Put them in one theme file of your own, import it after `theme.css` and name it as
 `themeFile` in `design-check.config.json`. Set each changed token in both blocks, or the light value also wins in the
 dark scheme:
@@ -49,12 +55,6 @@ dark scheme:
 .dark { --primary: oklch(0.7 0.2 30); --brand-map: oklch(0.6 0.1 80); }
 @theme inline { --color-brand-map: var(--brand-map); }
 ```
-
-The `@source` line is required: Tailwind v4 does not scan `node_modules` on
-its own. Adjust the relative path to where your CSS file lives.
-
-Dark mode is opt-in: add the `dark` class to `<html>` (for example via
-`@nuxtjs/color-mode` with `classSuffix: ''`).
 
 ## Colours: roles, surfaces, host and check
 
