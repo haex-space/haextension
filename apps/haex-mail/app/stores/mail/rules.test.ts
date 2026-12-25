@@ -52,6 +52,7 @@ describe("loadRecentInboxAsync", () => {
     );
     vi.stubGlobal("useHaexVaultStore", () => ({ orm }));
     vi.stubGlobal("useAccountsStore", () => ({}));
+    vi.stubGlobal("useFailureToast", () => vi.fn());
     vi.stubGlobal("useRulesStore", () => ({}));
     addMailbox("a", "INBOX", "inbox");
     addMailbox("a", "Trash", "trash");
@@ -107,6 +108,8 @@ describe("applyRulesToNewInboxAsync", () => {
   let mark: number;
   const moveUidsAsync = vi.fn();
   const fetchEnvelopesAsync = vi.fn();
+  const reportFailure = vi.fn();
+  let mailboxes: { name: string; role: string }[];
 
   const setup = () => {
     const orm = {
@@ -124,6 +127,7 @@ describe("applyRulesToNewInboxAsync", () => {
       }),
     };
     vi.stubGlobal("useHaexVaultStore", () => ({ orm, client: { mail: { fetchEnvelopesAsync } } }));
+    vi.stubGlobal("useFailureToast", () => reportFailure);
     vi.stubGlobal("useAccountsStore", () => ({
       getCredentialsCachedAsync: async () => ({ imap: {} }),
     }));
@@ -142,7 +146,7 @@ describe("applyRulesToNewInboxAsync", () => {
       ],
       loadRulesAsync: async () => {},
       loadRuleAccountsAsync: async () => [
-        { id: "a", mailboxes: [{ name: "INBOX", role: "inbox" }, { name: "Trash", role: "trash" }] },
+        { id: "a", mailboxes },
       ],
     }));
     const rules = useMailRules({ setFlagForUidsAsync: vi.fn(), moveUidsAsync });
@@ -154,6 +158,11 @@ describe("applyRulesToNewInboxAsync", () => {
 
   beforeEach(() => {
     mark = 100;
+    mailboxes = [
+      { name: "INBOX", role: "inbox" },
+      { name: "Trash", role: "trash" },
+    ];
+    reportFailure.mockReset();
     moveUidsAsync.mockReset().mockResolvedValue(undefined);
     fetchEnvelopesAsync
       .mockReset()
@@ -176,28 +185,47 @@ describe("applyRulesToNewInboxAsync", () => {
   });
 
   it("keeps the mark when the older mails cannot be read, so the next refresh tries again", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     fetchEnvelopesAsync.mockRejectedValue(new Error("offline"));
     await runAsync(range(171, 220));
     expect(movedUids()).toEqual(range(171, 220).filter((uid) => uid % 2));
     expect(mark).toBe(100);
-    warn.mockRestore();
   });
 
   it("goes on after the last finished range when a later one fails", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     fetchEnvelopesAsync.mockImplementation(async (_imap, _mailbox, r: { start: number; end: number }) => {
       if (r.start > 101) throw new Error("timeout");
       return range(r.start, r.end).map(envelope);
     });
     await runAsync(range(700, 749));
     expect(mark).toBe(350);
-    warn.mockRestore();
   });
 
   it("does not move a mail twice when two runs overlap", async () => {
     const run = setup();
     await Promise.all([run(range(171, 220)), run(range(171, 220))]);
     expect(movedUids()).toEqual(range(101, 220).filter((uid) => uid % 2));
+  });
+
+  it("reports a move the server refuses", async () => {
+    const refused = new Error("NO [CANNOT] move");
+    moveUidsAsync.mockRejectedValue(refused);
+    await runAsync([100, 101]);
+    expect(reportFailure).toHaveBeenCalledExactlyOnceWith("rules", refused, { accountId: "a" });
+    expect(mark).toBe(100);
+  });
+
+  it("reports a rule whose target folder is missing, once for all its mails", async () => {
+    mailboxes = [{ name: "INBOX", role: "inbox" }];
+    await runAsync([100, 101, 103]);
+    expect(moveUidsAsync).not.toHaveBeenCalled();
+    expect(reportFailure).toHaveBeenCalledExactlyOnceWith("ruleTarget", expect.anything(), {
+      rule: "Bot",
+      accountId: "a",
+    });
+  });
+
+  it("reports nothing when all went well", async () => {
+    await runAsync(range(171, 220));
+    expect(reportFailure).not.toHaveBeenCalled();
   });
 });

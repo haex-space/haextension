@@ -29,6 +29,7 @@ export const useMailRules = (
   changes: Pick<MessageChanges, "setFlagForUidsAsync" | "moveUidsAsync">,
 ) => {
   const haexVault = useHaexVaultStore();
+  const reportFailure = useFailureToast();
   const accountsStore = useAccountsStore();
   const rulesStore = useRulesStore();
 
@@ -44,6 +45,7 @@ export const useMailRules = (
     const flagged: number[] = [];
     const moves = new Map<string, number[]>();
     let touched = 0;
+    const withoutTarget = new Set<string>();
     for (const envelope of envelopes) {
       const plan = planActions(
         rules,
@@ -59,11 +61,17 @@ export const useMailRules = (
         },
         (_accountId, action) => resolveMoveTarget(account, action),
       );
+      for (const { ruleId } of plan.skipped) withoutTarget.add(ruleId);
       if (plan.applied.length === 0) continue;
       touched++;
       if (plan.markRead && !isSeen(envelope.flags)) read.push(envelope.uid);
       if (plan.flag && !isFlagged(envelope.flags)) flagged.push(envelope.uid);
       if (plan.moveTo) moves.set(plan.moveTo, [...(moves.get(plan.moveTo) ?? []), envelope.uid]);
+    }
+    for (const { id, name } of rules) {
+      if (withoutTarget.has(id)) {
+        reportFailure("ruleTarget", "target folder missing", { rule: name, accountId });
+      }
     }
     // Flags first, so a message that is also moved carries them to its new folder.
     if (read.length > 0) await changes.setFlagForUidsAsync(accountId, INBOX, read, "\\Seen", true);
@@ -151,7 +159,7 @@ export const useMailRules = (
         await saveMarkAsync(mailboxId, nextThrough);
       }
     } catch (err) {
-      console.warn("[haex-mail] failed to run the mail rules", err);
+      reportFailure("rules", err, { accountId });
     }
   };
 

@@ -30,6 +30,7 @@ export const useMailSync = (
   afterEnvelopesPersisted: AfterEnvelopesPersisted,
 ) => {
   const haexVault = useHaexVaultStore();
+  const reportFailure = useFailureToast();
   const accountsStore = useAccountsStore();
   const {
     selectedAccountId,
@@ -197,7 +198,7 @@ export const useMailSync = (
         await loadMailboxesAsync(accountId);
       }
     } catch (err) {
-      console.warn("[haex-mail] failed to refresh mailbox status", err);
+      reportFailure("refresh", err, { accountId });
     }
   };
 
@@ -367,16 +368,15 @@ export const useMailSync = (
         cached.map((r) => r.uid),
       );
       for (const uids of chunk(missing, MAX_UIDS_PER_FETCH)) {
-        const envelopes = await haexVault.client.mail.fetchEnvelopesAsync(
-          account.imap,
-          mailboxName,
-          { type: "uidList", uids },
-        );
+        const envelopes = await haexVault.client.mail.fetchEnvelopesAsync(account.imap, mailboxName, {
+          type: "uidList",
+          uids,
+        });
         await persistEnvelopesAsync(account.account.id, mailboxName, envelopes);
         fetched.push(...envelopes.map((e) => e.uid));
       }
     } catch (err) {
-      console.warn("[haex-mail] failed to fetch unread mail beyond the newest window", err);
+      reportFailure("refresh", err, { accountId: account.account.id });
     }
     return fetched;
   };

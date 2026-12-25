@@ -34,6 +34,7 @@ const { t } = useI18n();
 const accountsStore = useAccountsStore();
 const rulesStore = useRulesStore();
 const mailStore = useMailStore();
+const reportFailure = useFailureToast();
 
 const ALL = "__all__";
 const NO_MOVE = "__none__";
@@ -107,7 +108,7 @@ watch(
       const messages = await mailStore.loadRecentInboxAsync(id);
       if (ruleAccountId.value === id) recentMessages.value = messages;
     } catch (err) {
-      console.warn("[haex-mail] failed to load the mails for the rule preview", err);
+      reportFailure("rulePreview", err);
     }
   },
   { immediate: true },

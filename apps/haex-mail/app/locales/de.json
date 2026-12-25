@@ -17,6 +17,20 @@
       "saveAttachmentsFailed": "{count} Anhang/Anhänge konnten nicht gespeichert werden.",
       "moveFailed": "{count} Nachricht(en) konnten nicht verschoben werden und sind wieder in der Liste: {reason}"
     },
+    "failed": {
+      "rules": "Die Mail-Regeln für {account} sind fehlgeschlagen: {reason}",
+      "ruleTarget": "Die Regel „{rule}“ wurde nicht angewendet: Ihr Zielordner fehlt im Konto {account}.",
+      "rulePreview": "Die Treffer der Regel konnten nicht gezählt werden: {reason}",
+      "refresh": "{account} konnte nicht vollständig aktualisiert werden: {reason}",
+      "watch": "Neue Mails für {account} werden nicht automatisch abgeholt: {reason}",
+      "markRead": "Die Nachricht konnte nicht als gelesen markiert werden: {reason}",
+      "storeLocally": "Die Nachricht konnte nicht auf diesem Gerät gespeichert werden: {reason}",
+      "inlineImage": "Ein Bild der Nachricht konnte nicht geladen werden: {reason}",
+      "queuedMoves": "Ausstehende Verschiebungen konnten nicht ausgeführt werden: {reason}",
+      "passwordItem": "Das Konto wurde entfernt, sein Passwort-Eintrag aber nicht: {reason}",
+      "openRequest": "Der Mail-Link konnte nicht geöffnet werden: {reason}",
+      "unexpected": "Unerwarteter Fehler: {reason}"
+    },
     "quoteHeader": "Am {date} schrieb {sender}:",
     "attachmentsSaved": "{count} Anhang/Anhänge gespeichert.",
     "forwardAttachmentsFailed": "{count} Anhang/Anhänge konnten nicht geladen werden und fehlen in der Weiterleitung.",
@@ -27,7 +41,8 @@
     "forwardTo": "An",
     "pendingMoves": {
       "moved": "{count} Nachricht(en) nach „{folder}“ verschoben",
-      "waiting": "{count} Nachricht(en) werden verschoben, sobald der Mailserver erreichbar ist."
+      "waiting": "{count} Nachricht(en) werden verschoben, sobald der Mailserver erreichbar ist.",
+      "retrying": "{count} Nachricht(en) konnten noch nicht verschoben werden, haex-mail versucht es weiter: {reason}"
     }
   },
   "accounts": {

@@ -53,6 +53,7 @@ describe("refreshUnifiedAsync", () => {
   beforeEach(() => {
     log.length = 0;
     vi.stubGlobal("useAccountsStore", () => ({}));
+    vi.stubGlobal("useFailureToast", () => vi.fn());
     vi.stubGlobal("useHaexVaultStore", () => ({
       orm: {
         // Only the query of the unified list joins the mailboxes.
