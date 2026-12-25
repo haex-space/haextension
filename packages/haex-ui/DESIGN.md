@@ -2,7 +2,8 @@
 
 This is the one description of the look of haex-vault and of every haextension of ours. The values live in
 `assets/css/theme.css`; this document names tokens and rules and repeats no value, so it cannot drift from the CSS. An
-app that extends this layer and declares no colour, spacing or radius of its own already looks right.
+app that extends this layer and declares no colour, spacing or radius of its own already looks right. An app may have a
+look of its own by giving tokens other values (section 2); components and rules stay the same.
 
 ## 1. Atmosphere
 
@@ -46,6 +47,11 @@ matters most for `tertiary` and `warning`, which are both warm: the defaults are
 test measures it), and a hint is not a warning. If a message needs the person's attention it is `warning`; if it only
 points at something it is `tertiary` or `muted-foreground`.
 
+**An app's own values.** An app may give any token another value and may add tokens of its own, in one theme file of
+its own that it imports after the layer's and names as `themeFile` in its design check. It sets every changed token for
+the light and for the dark scheme: a value set only for the light scheme also wins in the dark one. Outside that file
+the rule above holds. Colours a host sends still win for the tokens it sends; all others stay the app's.
+
 ## 3. Typography
 
 The font is the platform's own sans-serif; the layer sets no web font. Sizes are the Tailwind steps (`text-xs` to
@@ -63,6 +69,8 @@ Use the layer's components before drawing your own: the `Shadcn*` primitives, an
 - Fields take their focus ring from `primary`; an error is `destructive`.
 - A hover or selected row is `hover`; a chip or a quiet badge is `muted`.
 - Icons come from the layer's icon set at the size the component gives them.
+- `ShadcnAccordion`: sections under headers, of which one or several are open; each header is a native button.
+- Dialog and sheet name their close button in English; an app with other languages passes `close-label`.
 - `ShadcnCollapsible`: a collapsible region; its trigger is a native button, so Enter and Space operate it.
 - `ShadcnAlert`: a non-modal notice, not dismissible by itself; the `warning` variant only for the loss of a connection
   or of state, never for a hint (section 2).
@@ -89,8 +97,8 @@ Depth is mostly a thin `border` and a surface (`card` above `background`), not s
 - Do: use tokens, the layer's components and the spacing and radius steps.
 - Do: let `primary` mean the main action and the selection, and nothing decorative.
 - Don't: write a colour literal, a palette class or a colour in brackets (an arbitrary value such as `bg-[...]` holding a colour) in an app.
-- Don't: give an extension a colour of its own for its identity. The look is the same everywhere; an extension is
-  recognised by its content.
+- Don't: give a haextension a colour of its own for its identity. The look is the same across haex-vault; an extension
+  is recognised by its content. An app outside haex-vault may have its own (section 2).
 - Don't: use `bg-secondary` or `bg-accent` for a neutral surface.
 - **Exception:** a place that must hold its own colours (a game with its own palette, a drawing tool, user pictures) is
   declared in the repository's `design-check.config.json` with the path, the rules it silences and a reason. An
