@@ -121,7 +121,7 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 
 - A game needs a further file (a parent game or a system file) that is not in the folder: it does not start, and the message names the missing file.
 - A file belongs to another version of the ROM collection than the emulator expects: the message says that the file does not fit this emulator instead of showing a black screen.
-- A file is damaged or is not an archive: it counts as not recognised; the rest of the list is not affected.
+- A file is damaged: a file with the name of a known game stays in the list, and starting it says that it is damaged; the rest of the list is not affected.
 - The folder was moved, deleted or is on a drive that is not connected: the extension says so and offers to choose a folder; saved states remain.
 - The person withdraws the permission for the folder in haex-vault: the extension explains what is missing and asks again only when the person acts.
 - The extension window loses the focus or is hidden: the game and its sound pause, and they continue when the person returns.
@@ -210,7 +210,7 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 
 - The emulator is MAME 2003 Plus, as in the trial. It expects the ROM collection that belongs to it; files of other collections may not work.
 - Its licence forbids selling it. Whether it allows the planned distribution is checked before a release; nothing here is legal advice.
-- The ready-made package used in the trial joins the emulator with a player program under another licence (GPL), which may not be compatible with the emulator's non-commercial licence. Planning has to settle this before that package is used for a release; a player part of our own or another emulator are the alternatives.
+- The ready-made package used in the trial joins the emulator with a player program under another licence (GPL), which may not be compatible with the emulator's non-commercial licence. It is not used; the extension has a player part of its own (research R-1).
 - Obtaining ROM files legally is the person's responsibility. Tests use Gridlee, downloaded by the person who runs them; no ROM file is committed to the repository.
 - Games with a light gun, steering wheel, trackball or mouse are not a goal; they may start but are not adapted.
 - RetroPie is the model for how the extension is organised and operated. Its name, logo and artwork are not used, and its settings files are not read.

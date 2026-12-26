@@ -1,0 +1,69 @@
+# Data model: haex-arcade
+
+`system` is `arcade` everywhere for now (FR-002). `game` is the core's short name, for example `gridlee`.
+
+## Synced tables
+
+### `states` (FR-019 to FR-021)
+
+| Column | Type | Meaning |
+|---|---|---|
+| `id` | text, primary key | `<system>:<game>:<slot>`, so the same slot of two devices is one row |
+| `system`, `game` | text | |
+| `slot` | integer | 0 is the automatic state, 1 to 5 the fixed slots |
+| `data` | blob | the state, gzip |
+| `picture` | blob | PNG in the game's own resolution |
+| `core_version` | text | commit of the core that made it |
+| `saved_at` | text | ISO time |
+
+Rules: written with one upsert statement. Loaded only if `core_version` matches. Shown for a game that is in the folder; a row whose game is missing stays untouched (FR-023). Saving is offered only if the core reports a state size above 0.
+
+### `game_data` (FR-022)
+
+| Column | Type | Meaning |
+|---|---|---|
+| `id` | text, primary key | `<system>:<game>:<kind>` |
+| `system`, `game` | text | |
+| `kind` | text | `nvram`, `hi` or `cfg` |
+| `data` | blob | the file as the core wrote it |
+| `saved_at` | text | ISO time |
+
+Rules: put back before a start; written after unloading, only if the content changed.
+
+### `plays` (FR-007)
+
+| Column | Type | Meaning |
+|---|---|---|
+| `id` | text, primary key | `<system>:<game>` |
+| `system`, `game` | text | |
+| `last_played_at` | text | ISO time |
+
+## Device-local table
+
+### `local_settings_no_sync` (FR-001, FR-028)
+
+| Column | Type | Meaning |
+|---|---|---|
+| `key` | text, primary key | see below |
+| `value` | text | JSON, read tolerantly: an invalid field falls back to its default |
+
+| Key | Value |
+|---|---|
+| `folder` | path of the ROM folder |
+| `sound` | `{ volume: 0..1, muted: boolean }` |
+| `layout` | general layout, only what differs from the defaults |
+| `layout:<system>:<game>` | changes for one game |
+| `pad:<gamepad id>` | answers of the set-up for a gamepad without the standard layout: control to button or axis |
+
+## In memory
+
+- **Game** (from `games.json.gz`): `name`, `title`, `year`, `maker`, `working`, `needs` (ZIPs of parent and system, each with `system: true` for a system file), `disks`.
+- **Library**: the games found, and the files left out with the reason `unknown` or `system file`.
+- **Action**: `up`, `down`, `left`, `right`, `button1` to `button6`, `coin`, `start`, per player 1 and 2.
+- **Layout**: action to a key (`{ code, label }`, player 1 only) and action to a gamepad control. The layout in effect is defaults, then `layout`, then `layout:<system>:<game>`; each level replaces single actions.
+
+## States of a running game
+
+`loading` → `running` ⇄ `paused` → `ended`, and `loading` → `failed` with one of the reasons in research R-7. The game pauses when the window is hidden or loses the focus (FR-017); it continues by itself only if it was that which paused it.
+
+Ending: automatic state (if supported) → unload → `game_data` → `plays` → drop the instance. If one of the writes fails, the person is told and the list still opens.

@@ -1,0 +1,29 @@
+# Quickstart: checking haex-arcade by hand
+
+Preparation: an empty folder `roms/arcade` with Gridlee in it (free for non-commercial use, downloaded by the person who runs this). `HAEX_ARCADE_GRIDLEE` names the file for the engine test.
+
+```bash
+pnpm --filter haex-arcade engine:build
+pnpm --filter haex-arcade test
+HAEX_ARCADE_GRIDLEE=<path to gridlee.zip> pnpm --filter haex-arcade engine:test
+pnpm --filter haex-arcade build:release
+```
+
+Then install the bundle in haex-vault.
+
+| # | Step | Expected | Covers |
+|---|---|---|---|
+| 1 | Open, choose the folder, start Gridlee, 5, 1, wait for the instructions to end (about 16 s), play | Running game with sound in under a minute; no sound before the round starts is normal for Gridlee | US1, SC-001, SC-004 |
+| 2 | Details in the pause menu after one minute | at least 59 frames per second | SC-002 |
+| 3 | Close and open the extension | The list appears; at most haex-vault asks for the folder once | US1.6 |
+| 4 | Folder with 1,000 ZIP files (empty files with names from the table) | Listed within 5 s, search without delay, left-out files are counted | US2, SC-003 |
+| 5 | Prepared copies: one ROM missing, one changed, ZIP cut in half | The three messages of research R-7 | SC-008 |
+| 6 | Gamepad only: choose, play, save, load, change a setting, search, end | No keyboard or mouse needed | US3, SC-005 |
+| 7 | Pull the gamepad while a direction is held | Game goes on, nothing stays pressed | US3.2 |
+| 8 | Save to slot 1, close and unlock the vault, load; ten times | Same point each time | SC-006 |
+| 9 | Second device with the same vault and game | State is offered; same slot saved on both: the later one stays | US4.6, FR-021 |
+| 10 | Button 1 changed for all games, then for Gridlee only | Gridlee uses its own, a second game the general one | SC-007 |
+| 11 | Compare checksums of the ROM folder before and after | Unchanged | SC-009 |
+| 12 | Open on a phone | Says that it needs a computer | FR-030 |
+
+Steps 1, 2, 6 and 8 are repeated on Windows and macOS before a release. A larger game (Neo Geo, above 12 MiB) is needed once for FR-008, the pace and the size of states; the person who runs the test brings it.
