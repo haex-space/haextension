@@ -12,19 +12,23 @@ import { fileURLToPath } from 'url';
 
 const appsDir = fileURLToPath(new URL('../apps', import.meta.url));
 
-/** True if the app's package.json carries `"haextension": { "archived": true }`. */
-function isArchived(appName) {
+/**
+ * True if the app's package.json keeps it out of the releases: `"haextension": { "archived": true }`, or
+ * `"embedded": true` for an extension that ships inside HaexVault instead of the marketplace.
+ */
+function isNotReleased(appName) {
   const packageJson = JSON.parse(readFileSync(join(appsDir, appName, 'package.json'), 'utf8'));
-  return packageJson.haextension?.archived === true;
+  const { archived, embedded } = packageJson.haextension ?? {};
+  return archived === true || embedded === true;
 }
 
-/** Apps with a haextension manifest that are not archived, sorted by name. */
+/** Apps with a haextension manifest that are released, sorted by name. */
 export function listExtensions() {
   return readdirSync(appsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .filter((name) => existsSync(join(appsDir, name, 'haextension', 'manifest.json')))
-    .filter((name) => !isArchived(name))
+    .filter((name) => !isNotReleased(name))
     .sort();
 }
 
