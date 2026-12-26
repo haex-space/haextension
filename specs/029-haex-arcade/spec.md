@@ -22,6 +22,8 @@ A throwaway trial on 2026-12-26 ran an arcade emulator inside an extension windo
 - Q: Is the emulator part of haex-vault? → A: No. It runs as an extension that a person installs; haex-vault ships nothing of it.
 - Q: How do saved states work? → A: Ending a game saves automatically and the next start offers to continue; in addition each game has five fixed slots. If the same slot was saved on two devices, the newer one stays.
 - Q: Can the person change the keys and buttons? → A: Yes, for keyboard and gamepad: one layout for all games, and changes for single games on top of it.
+- Q: What is the model for the extension? → A: RetroPie: everything can be done from the sofa with a gamepad, with its familiar button combinations and a folder per system.
+- Q: Does that include other consoles in the first version? → A: No. The first version plays arcade games only, but its screens and folders are organised by system, so consoles can be added later.
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -74,6 +76,9 @@ A person connects a gamepad and plays with it, including inserting a coin and st
 1. **Given** a gamepad with the standard layout is connected, **When** a game runs, **Then** the direction pad, the left stick, the buttons, coin and start work with the default layout.
 2. **Given** a game is running, **When** a gamepad is connected or disconnected, **Then** the game goes on, a newly connected gamepad works after its first button press, and no button stays pressed after a disconnect.
 3. **Given** two gamepads are connected, **When** a game for two players runs, **Then** each gamepad controls its own player.
+4. **Given** only a gamepad, **When** the person opens the extension, picks a game from the list, plays, saves, changes a setting and ends the game, **Then** none of these steps needs a keyboard or mouse.
+5. **Given** a game is running, **When** the person holds Select and presses Start, **Then** the game ends and the list appears with that game still selected.
+6. **Given** a gamepad the extension does not know, **When** it is used for the first time, **Then** the extension asks for each button in turn, as RetroPie does, and remembers the answers on that device.
 
 ---
 
@@ -131,51 +136,56 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 
 **Games and folder**
 
-- **FR-001**: The extension MUST let the person choose one folder with ROM files and MUST remember it on that device.
-- **FR-002**: The extension MUST only read in that folder. It MUST NOT change, move, delete or upload a ROM file.
-- **FR-003**: The extension MUST NOT contain, download or link to ROM files, and MUST say on the start screen that the person brings their own.
-- **FR-004**: The list MUST show recognised games by title, with year and maker where known, and MUST leave out system files that are not games.
-- **FR-005**: The person MUST be able to search the list by title and refresh it.
-- **FR-006**: The list MUST show the games played last in a section of their own.
-- **FR-007**: The extension MUST be able to start every recognised game whose files are complete, whatever the size of the file.
-- **FR-008**: When a game cannot start, the extension MUST say why in the person's language, naming missing files.
+- **FR-001**: The extension MUST let the person choose one ROM folder and MUST remember it on that device. The folder holds one subfolder per system, as in RetroPie; arcade games lie in `arcade`. A chosen folder without such a subfolder that holds ROM files itself MUST be read as the arcade folder.
+- **FR-002**: Screens, saved data and the ROM folder MUST be organised by system. With arcade as the only system, the list of games MUST open directly, without a choice of systems. Subfolders of systems the extension does not support MUST be ignored without an error.
+- **FR-003**: The extension MUST only read in that folder. It MUST NOT change, move, delete or upload a ROM file.
+- **FR-004**: The extension MUST NOT contain, download or link to ROM files, and MUST say on the start screen that the person brings their own.
+- **FR-005**: The list MUST show recognised games by title, with year and maker where known, and MUST leave out system files that are not games.
+- **FR-006**: The person MUST be able to search the list by title and refresh it.
+- **FR-007**: The list MUST show the games played last in a section of their own.
+- **FR-008**: The extension MUST be able to start every recognised game whose files are complete, whatever the size of the file.
+- **FR-009**: When a game cannot start, the extension MUST say why in the person's language, naming missing files.
 
 **Playing**
 
-- **FR-009**: The extension MUST show picture and play sound of the running game, keep the proportions of the original screen and offer full screen where the device allows it.
-- **FR-010**: The person MUST be able to pause, restart and end a game and to change or mute its volume.
-- **FR-011**: The keyboard MUST control player one, including coin and start. The extension MUST show the keys.
-- **FR-012**: Gamepads with the standard layout MUST work without setup for up to two players; the person can change their buttons (FR-020).
-- **FR-013**: The game MUST pause when its window is hidden or loses the focus.
-- **FR-014**: The extension MUST run one game at a time.
+- **FR-010**: The extension MUST show picture and play sound of the running game, keep the proportions of the original screen and offer full screen where the device allows it.
+- **FR-011**: The person MUST be able to pause, restart and end a game and to change or mute its volume.
+- **FR-012**: The keyboard MUST control player one, including coin and start. The extension MUST show the keys.
+- **FR-013**: Gamepads with the standard layout MUST work without setup for up to two players; the person can change their buttons (FR-024).
+- **FR-014**: Everything the person does in the extension, except choosing the ROM folder in the system's dialog, MUST be possible with a gamepad alone, and it MUST always be visible what is selected and which button does what.
+- **FR-015**: During a game the combinations of RetroPie MUST work by default: Select with Start ends the game, with the right shoulder button saves the state, with the left shoulder button loads it, with left or right changes the slot. Pressing Select alone MUST still insert a coin.
+- **FR-016**: A gamepad without the standard layout MUST be set up by asking for each button once.
+- **FR-017**: The game MUST pause when its window is hidden or loses the focus.
+- **FR-018**: The extension MUST run one game at a time.
 
 **Saving**
 
-- **FR-015**: For a game that supports states, the person MUST be able to save, load and delete them in five slots per game, and each state MUST show its time and picture. Saving into a used slot MUST ask first.
-- **FR-016**: Ending such a game MUST save an automatic state besides the slots. Starting the game again MUST offer to continue from it or to start anew.
-- **FR-017**: When the same slot or automatic state was saved on two devices before they synced, the one saved later MUST remain as a whole, never a mix of both.
-- **FR-018**: The extension MUST keep high scores and settings that a game stores itself.
-- **FR-019**: Saved states, high scores and play records MUST be synced between the person's devices. ROM files and the chosen folder MUST stay on the device. A synced state whose game is missing on a device MUST be kept and MUST NOT be offered for loading there.
+- **FR-019**: For a game that supports states, the person MUST be able to save, load and delete them in five slots per game, and each state MUST show its time and picture. Saving into a used slot MUST ask first, except with the button combination (FR-015), which overwrites the selected slot and says so.
+- **FR-020**: Ending such a game MUST save an automatic state besides the slots. Starting the game again MUST offer to continue from it or to start anew.
+- **FR-021**: When the same slot or automatic state was saved on two devices before they synced, the one saved later MUST remain as a whole, never a mix of both.
+- **FR-022**: The extension MUST keep high scores and settings that a game stores itself.
+- **FR-023**: Saved states, high scores and play records MUST be synced between the person's devices. ROM files and the chosen folder MUST stay on the device. A synced state whose game is missing on a device MUST be kept and MUST NOT be offered for loading there.
 
 **Controls**
 
-- **FR-020**: The person MUST be able to change which key and which gamepad button does what, for each player, in a layout that applies to all games.
-- **FR-021**: The person MUST be able to change single assignments for one game. That game MUST use them, everything not changed MUST follow the general layout, and other games MUST NOT be affected.
-- **FR-022**: The controls page MUST name the game's own controls where the emulator knows them, MUST point out a key or button that is assigned twice, and MUST offer to reset one game and the general layout.
-- **FR-023**: The controls page MUST be reachable from the list and from a paused game, and a change MUST work without restarting the game.
-- **FR-024**: Layouts MUST be kept on the device and MUST NOT be synced, because keyboards and gamepads differ between devices.
+- **FR-024**: The person MUST be able to change which key and which gamepad button does what, for each player, in a layout that applies to all games.
+- **FR-025**: The person MUST be able to change single assignments for one game. That game MUST use them, everything not changed MUST follow the general layout, and other games MUST NOT be affected.
+- **FR-026**: The controls page MUST name the game's own controls where the emulator knows them, MUST point out a key or button that is assigned twice, and MUST offer to reset one game and the general layout.
+- **FR-027**: The controls page MUST be reachable from the list and from a paused game, and a change MUST work without restarting the game.
+- **FR-028**: Layouts MUST be kept on the device and MUST NOT be synced, because keyboards and gamepads differ between devices.
 
 **Scope and licence**
 
-- **FR-025**: The feature MUST be delivered as an extension the person installs and can remove. haex-vault MUST NOT contain the emulator, its game list or any other arcade-specific part. A change this feature needs in haex-vault or its SDK MUST be of use to any extension.
-- **FR-026**: The extension MUST work on Linux, Windows and macOS. On a phone it MUST say that it needs a computer.
-- **FR-027**: The extension MUST be offered free of charge in the marketplace. It MUST NOT be released before the emulator's licence has been checked for this use and the operator has agreed to the result.
-- **FR-028**: The extension MUST show the emulator's name, licence and source, MUST be free of charge, and MUST NOT put the emulator's non-commercial licence on other parts of the repository.
-- **FR-029**: All text MUST be available in German and English.
+- **FR-029**: The feature MUST be delivered as an extension the person installs and can remove. haex-vault MUST NOT contain the emulator, its game list or any other arcade-specific part. A change this feature needs in haex-vault or its SDK MUST be of use to any extension.
+- **FR-030**: The extension MUST work on Linux, Windows and macOS. On a phone it MUST say that it needs a computer.
+- **FR-031**: The extension MUST be offered free of charge in the marketplace. It MUST NOT be released before the emulator's licence has been checked for this use and the operator has agreed to the result.
+- **FR-032**: The extension MUST show the emulator's name, licence and source, MUST be free of charge, and MUST NOT put the emulator's non-commercial licence on other parts of the repository.
+- **FR-033**: All text MUST be available in German and English.
 
 ### Key Entities
 
 - **ROM folder**: The folder the person chose on one device.
+- **System**: A kind of machine with its own subfolder and emulator. Arcade is the only one in this feature.
 - **Game**: A title the emulator knows, with year, maker, the files it needs and whether states can be saved.
 - **Saved state**: A point in a game, either automatic or in one of five slots, with the game, the time, a picture and the emulator version that made it.
 - **High scores**: What a game itself remembers between rounds.
@@ -190,7 +200,7 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 - **SC-002**: Gridlee runs at the speed of the original (at least 59 of 60 frames per second over one minute) on every system the feature supports.
 - **SC-003**: A folder with 1,000 files is listed within 5 seconds, and a search shows its result without a noticeable delay (under 200 ms).
 - **SC-004**: A game of up to 1 MB runs within 3 seconds of being started.
-- **SC-005**: A round can be played from coin to game over with the keyboard only and with a gamepad only.
+- **SC-005**: A round can be played from coin to game over with the keyboard only and with a gamepad only, for the gamepad including choosing the game and ending it.
 - **SC-006**: A saved state continues at the same point after the vault was closed and opened, in 10 of 10 attempts.
 - **SC-007**: A control changed for one game acts in that game and leaves a second game unchanged, for keyboard and gamepad.
 - **SC-008**: For each prepared faulty file (missing further file, wrong version, damaged archive) the message names the cause.
@@ -203,6 +213,7 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 - The ready-made package used in the trial joins the emulator with a player program under another licence (GPL), which may not be compatible with the emulator's non-commercial licence. Planning has to settle this before that package is used for a release; a player part of our own or another emulator are the alternatives.
 - Obtaining ROM files legally is the person's responsibility. Tests use Gridlee, downloaded by the person who runs them; no ROM file is committed to the repository.
 - Games with a light gun, steering wheel, trackball or mouse are not a goal; they may start but are not adapted.
+- RetroPie is the model for how the extension is organised and operated. Its name, logo and artwork are not used, and its settings files are not read.
 - Not part of this feature: phones and touch controls, other consoles, cheats, netplay, screen filters, box art and downloads of game information.
-- Big ROM files need reading in parts, which haex-vault offers but its SDK did not in version 6.6.0. Adding it there is a dependency of FR-007 and a change in another repository.
+- Big ROM files need reading in parts, which haex-vault offers but its SDK did not in version 6.6.0. Adding it there is a dependency of FR-008 and a change in another repository.
 - The extension follows the structure of haex-doom, which already handles a gamepad, full screen, pausing and packaging a game engine.
