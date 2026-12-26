@@ -19,6 +19,9 @@ A throwaway trial on 2026-12-26 ran an arcade emulator inside an extension windo
 - Q: On which devices does the first version run? → A: Desktop only (Linux, Windows, macOS). Phones may follow as a feature of their own.
 - Q: Are saved states and high scores synced between the person's devices? → A: Yes. ROM files stay on the device.
 - Q: Who is the extension for? → A: Everyone, free of charge in the marketplace, once the emulator's licence has been checked for that.
+- Q: Is the emulator part of haex-vault? → A: No. It runs as an extension that a person installs; haex-vault ships nothing of it.
+- Q: How do saved states work? → A: Ending a game saves automatically and the next start offers to continue; in addition each game has five fixed slots. If the same slot was saved on two devices, the newer one stays.
+- Q: Can the person change the keys and buttons? → A: Yes, for keyboard and gamepad: one layout for all games, and changes for single games on top of it.
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -68,7 +71,7 @@ A person connects a gamepad and plays with it, including inserting a coin and st
 
 **Acceptance Scenarios**:
 
-1. **Given** a gamepad with the standard layout is connected, **When** a game runs, **Then** the direction pad, the left stick, the buttons, coin and start work without any setup.
+1. **Given** a gamepad with the standard layout is connected, **When** a game runs, **Then** the direction pad, the left stick, the buttons, coin and start work with the default layout.
 2. **Given** a game is running, **When** a gamepad is connected or disconnected, **Then** the game goes on, a newly connected gamepad works after its first button press, and no button stays pressed after a disconnect.
 3. **Given** two gamepads are connected, **When** a game for two players runs, **Then** each gamepad controls its own player.
 
@@ -84,11 +87,30 @@ A person saves the state of a running game, closes the extension and continues a
 
 **Acceptance Scenarios**:
 
-1. **Given** a running game that supports it, **When** the person saves, **Then** the state is stored with its time and a picture of the screen.
+1. **Given** a running game that supports it, **When** the person saves into one of its five slots, **Then** the state is stored with its time and a picture of the screen.
 2. **Given** a saved state, **When** the person loads it, **Then** the game continues at that point.
 3. **Given** a game that does not support saved states, **When** it runs, **Then** saving is not offered and the reason is shown.
 4. **Given** a game that keeps high scores itself, **When** it is ended and started again, **Then** the high scores are still there.
-5. **Given** a state saved on one device, **When** another synced device has the same game in its folder, **Then** the state can be loaded there.
+5. **Given** a game was ended without saving, **When** the person starts it again, **Then** the extension offers to continue where it ended or to start anew.
+6. **Given** a state saved on one device, **When** another synced device has the same game in its folder, **Then** the state can be loaded there.
+
+---
+
+### User Story 5 - Own controls, also for a single game (Priority: P3)
+
+A person changes the keys and gamepad buttons to their liking, and sets a different layout for one game whose buttons they want elsewhere.
+
+**Why this priority**: The defaults make every supported game playable. Own controls make it comfortable, above all for games with six buttons.
+
+**Independent Test**: Change the first button for all games, change it again for Gridlee only, and check in Gridlee and in a second game which key acts.
+
+**Acceptance Scenarios**:
+
+1. **Given** the controls page, **When** the person selects an action and presses a key or gamepad button, **Then** that key or button does the action in all games.
+2. **Given** a changed general layout, **When** the person changes one action for a single game, **Then** only that game uses the change, and its other actions follow the general layout.
+3. **Given** a key that is already in use, **When** the person assigns it again, **Then** the page says which action it had, and the person decides.
+4. **Given** a paused game, **When** the person changes a control and continues, **Then** the change works at once.
+5. **Given** a layout that no longer works for the person, **When** they reset it, **Then** the defaults are back.
 
 ### Edge Cases
 
@@ -98,9 +120,9 @@ A person saves the state of a running game, closes the extension and continues a
 - The folder was moved, deleted or is on a drive that is not connected: the extension says so and offers to choose a folder; saved states remain.
 - The person withdraws the permission for the folder in haex-vault: the extension explains what is missing and asks again only when the person acts.
 - The extension window loses the focus or is hidden: the game and its sound pause, and they continue when the person returns.
-- The vault is locked during a game: the game ends; high scores and states saved before the lock remain.
+- The vault is locked during a game: the game ends; high scores and states saved before the lock remain; an automatic state is not promised in this case.
 - A saved state was made with another version of the emulator: it is not loaded silently into a broken game; the person is told.
-- A key the game uses is also a shortcut of haex-vault: the default keys do not collide with haex-vault's default shortcuts.
+- A key the game uses is also a shortcut of haex-vault: the default keys do not collide with haex-vault's default shortcuts, and the controls page refuses a key that haex-vault keeps for itself.
 - An upright (rotated) game is shown upright with the right proportions.
 
 ## Requirements _(mandatory)_
@@ -123,29 +145,41 @@ A person saves the state of a running game, closes the extension and continues a
 - **FR-009**: The extension MUST show picture and play sound of the running game, keep the proportions of the original screen and offer full screen where the device allows it.
 - **FR-010**: The person MUST be able to pause, restart and end a game and to change or mute its volume.
 - **FR-011**: The keyboard MUST control player one, including coin and start. The extension MUST show the keys.
-- **FR-012**: Gamepads with the standard layout MUST work without setup for up to two players.
+- **FR-012**: Gamepads with the standard layout MUST work without setup for up to two players; the person can change their buttons (FR-020).
 - **FR-013**: The game MUST pause when its window is hidden or loses the focus.
 - **FR-014**: The extension MUST run one game at a time.
 
 **Saving**
 
-- **FR-015**: The person MUST be able to save, load and delete states of a game that supports them, and each state MUST show its time and picture.
-- **FR-016**: The extension MUST keep high scores and settings that a game stores itself.
-- **FR-017**: Saved states, high scores and play records MUST be synced between the person's devices. ROM files and the chosen folder MUST stay on the device. A synced state whose game is missing on a device MUST be kept and MUST NOT be offered for loading there.
+- **FR-015**: For a game that supports states, the person MUST be able to save, load and delete them in five slots per game, and each state MUST show its time and picture. Saving into a used slot MUST ask first.
+- **FR-016**: Ending such a game MUST save an automatic state besides the slots. Starting the game again MUST offer to continue from it or to start anew.
+- **FR-017**: When the same slot or automatic state was saved on two devices before they synced, the one saved later MUST remain as a whole, never a mix of both.
+- **FR-018**: The extension MUST keep high scores and settings that a game stores itself.
+- **FR-019**: Saved states, high scores and play records MUST be synced between the person's devices. ROM files and the chosen folder MUST stay on the device. A synced state whose game is missing on a device MUST be kept and MUST NOT be offered for loading there.
+
+**Controls**
+
+- **FR-020**: The person MUST be able to change which key and which gamepad button does what, for each player, in a layout that applies to all games.
+- **FR-021**: The person MUST be able to change single assignments for one game. That game MUST use them, everything not changed MUST follow the general layout, and other games MUST NOT be affected.
+- **FR-022**: The controls page MUST name the game's own controls where the emulator knows them, MUST point out a key or button that is assigned twice, and MUST offer to reset one game and the general layout.
+- **FR-023**: The controls page MUST be reachable from the list and from a paused game, and a change MUST work without restarting the game.
+- **FR-024**: Layouts MUST be kept on the device and MUST NOT be synced, because keyboards and gamepads differ between devices.
 
 **Scope and licence**
 
-- **FR-018**: The extension MUST work on Linux, Windows and macOS. On a phone it MUST say that it needs a computer.
-- **FR-019**: The extension MUST be offered free of charge in the marketplace. It MUST NOT be released before the emulator's licence has been checked for this use and the operator has agreed to the result.
-- **FR-020**: The extension MUST show the emulator's name, licence and source, MUST be free of charge, and MUST NOT put the emulator's non-commercial licence on other parts of the repository.
-- **FR-021**: All text MUST be available in German and English.
+- **FR-025**: The feature MUST be delivered as an extension the person installs and can remove. haex-vault MUST NOT contain the emulator, its game list or any other arcade-specific part. A change this feature needs in haex-vault or its SDK MUST be of use to any extension.
+- **FR-026**: The extension MUST work on Linux, Windows and macOS. On a phone it MUST say that it needs a computer.
+- **FR-027**: The extension MUST be offered free of charge in the marketplace. It MUST NOT be released before the emulator's licence has been checked for this use and the operator has agreed to the result.
+- **FR-028**: The extension MUST show the emulator's name, licence and source, MUST be free of charge, and MUST NOT put the emulator's non-commercial licence on other parts of the repository.
+- **FR-029**: All text MUST be available in German and English.
 
 ### Key Entities
 
 - **ROM folder**: The folder the person chose on one device.
 - **Game**: A title the emulator knows, with year, maker, the files it needs and whether states can be saved.
-- **Saved state**: A point in a game, with the game, the time, a picture and the emulator version that made it.
+- **Saved state**: A point in a game, either automatic or in one of five slots, with the game, the time, a picture and the emulator version that made it.
 - **High scores**: What a game itself remembers between rounds.
+- **Control layout**: Which key or gamepad button does what, for all games or as changes for one game, on one device.
 - **Play record**: When a game was last played, for the section of recent games.
 
 ## Success Criteria _(mandatory)_
@@ -158,15 +192,17 @@ A person saves the state of a running game, closes the extension and continues a
 - **SC-004**: A game of up to 1 MB runs within 3 seconds of being started.
 - **SC-005**: A round can be played from coin to game over with the keyboard only and with a gamepad only.
 - **SC-006**: A saved state continues at the same point after the vault was closed and opened, in 10 of 10 attempts.
-- **SC-007**: For each prepared faulty file (missing further file, wrong version, damaged archive) the message names the cause.
-- **SC-008**: After playing, saving and ending games, every file in the ROM folder is unchanged.
+- **SC-007**: A control changed for one game acts in that game and leaves a second game unchanged, for keyboard and gamepad.
+- **SC-008**: For each prepared faulty file (missing further file, wrong version, damaged archive) the message names the cause.
+- **SC-009**: After playing, saving and ending games, every file in the ROM folder is unchanged.
 
 ## Assumptions
 
 - The emulator is MAME 2003 Plus, as in the trial. It expects the ROM collection that belongs to it; files of other collections may not work.
 - Its licence forbids selling it. Whether it allows the planned distribution is checked before a release; nothing here is legal advice.
+- The ready-made package used in the trial joins the emulator with a player program under another licence (GPL), which may not be compatible with the emulator's non-commercial licence. Planning has to settle this before that package is used for a release; a player part of our own or another emulator are the alternatives.
 - Obtaining ROM files legally is the person's responsibility. Tests use Gridlee, downloaded by the person who runs them; no ROM file is committed to the repository.
 - Games with a light gun, steering wheel, trackball or mouse are not a goal; they may start but are not adapted.
-- Not part of this feature: phones and touch controls, other consoles, changing the key layout, cheats, netplay, screen filters, box art and downloads of game information.
+- Not part of this feature: phones and touch controls, other consoles, cheats, netplay, screen filters, box art and downloads of game information.
 - Big ROM files need reading in parts, which haex-vault offers but its SDK did not in version 6.6.0. Adding it there is a dependency of FR-007 and a change in another repository.
 - The extension follows the structure of haex-doom, which already handles a gamepad, full screen, pausing and packaging a game engine.

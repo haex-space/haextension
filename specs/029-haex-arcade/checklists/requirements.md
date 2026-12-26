@@ -31,4 +31,4 @@
 
 ## Notes
 
-- FR-017, FR-018 and FR-019 were answered by the operator on 2026-12-26. The emulator is named in the assumptions because its licence and ROM collection limit what the person can use.
+- Devices, sync, distribution, saved states and controls were answered by the operator on 2026-12-26 (Clarifications). The emulator is named in the assumptions because its licence and ROM collection limit what the person can use.
