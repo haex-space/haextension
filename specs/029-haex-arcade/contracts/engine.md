@@ -22,7 +22,7 @@
 | `player_reset()` | Restarts the game |
 | `player_unload()` | Ends the game; the core writes its own files now |
 
-The player returns the core's own default for each core option. It sets one: `mame2003-plus_autosave_hiscore` to `recursively`, so `hi` is written about every 1,000 frames and not only on unloading. It never sets the ones that skip the start-up screens (research R-2).
+The player returns the core's own default for each core option. It sets one: `mame2003-plus_autosave_hiscore` to `recursively`, so `hi` is written about every 1,000 frames and not only on unloading. It never sets the ones that skip the start-up screens (research R-2). The core keeps `hi` open and buffered, and after its first write the file is empty. `player_frame` therefore ends with `fflush(NULL)`, so the page reads what the core last wrote.
 
 ## Start-up notice
 

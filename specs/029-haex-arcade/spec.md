@@ -127,7 +127,7 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 - The extension window loses the focus or is hidden: the game and its sound pause, and they continue when the person returns.
 - The vault is locked during a game: the game ends; high scores and states saved before the lock remain; an automatic state is not promised in this case.
 - The person closes the tab during a game instead of ending it: haex-vault asks first. Whoever closes anyway, moves the tab to another window, switches the workspace or updates the extension finds the state of the last pause, and high scores that are at most about 20 seconds old.
-- A saved state does not work in a game although the emulator says so: starting anew is always offered, and the state is deleted only by the person.
+- A saved state does not work in a game although the emulator says so: starting anew is always offered, and the state is deleted only by the person. Starting anew replaces the automatic state at the next pause or end; the slots stay.
 - The device does not allow sound or full screen without a key press or click: the game still starts, and the extension asks for one key press.
 - A saved state was made with another version of the emulator: it is not loaded silently into a broken game; the person is told. An automatic state of this kind is not offered for continuing, and the start says why.
 - A key the game uses is also a shortcut of haex-vault: the default keys do not collide with haex-vault's default shortcuts, and the controls page refuses a key that haex-vault keeps for itself.
@@ -164,7 +164,7 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 **Saving**
 
 - **FR-019**: For a game that supports states, the person MUST be able to save, load and delete them in five slots per game, and each state MUST show its time and picture. Saving into a used slot MUST ask first, except with the button combination (FR-015), which overwrites the selected slot and says so.
-- **FR-020**: Ending or pausing such a game MUST save an automatic state besides the slots. Starting the game again MUST offer to continue from it or to start anew. Continuing MUST show the emulator's start-up notice first and hand the game over only after it, so nothing happens unseen behind the notice.
+- **FR-020**: Ending or pausing such a game MUST save an automatic state besides the slots. Before the start-up notice is over nothing is saved, and a failed continue MUST leave the saved state as it was. Starting the game again MUST offer to continue from it or to start anew. Continuing MUST show the emulator's start-up notice first and hand the game over only after it, so nothing happens unseen behind the notice.
 - **FR-021**: When the same slot or automatic state was saved on two devices before they synced, the one saved later MUST remain as a whole, never a mix of both.
 - **FR-022**: The extension MUST keep high scores and settings that a game stores itself. When two devices stored them before they synced, the ones stored later MUST remain as a whole; high scores of the two are not merged. A loaded state brings back the high scores of its time, as the original does; this is accepted.
 - **FR-023**: Saved states, high scores and play records MUST be synced between the person's devices. ROM files and the chosen folder MUST stay on the device. A synced state whose game is missing on a device MUST be kept and MUST NOT be offered for loading there.
@@ -202,7 +202,7 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 - **SC-001**: A person with a ROM folder gets from opening the extension for the first time to a running game in under one minute.
 - **SC-002**: Gridlee runs at the speed of the original (at least 59 of 60 frames per second over one minute) on every system the feature supports.
 - **SC-003**: A folder with 1,000 files is listed within 5 seconds, and a search shows its result without a noticeable delay (under 200 ms).
-- **SC-004**: A game of up to 1 MB runs within 3 seconds of being started.
+- **SC-004**: A game of up to 1 MB shows its first picture within 3 seconds of being started. The emulator's start-up notice and a game's own instructions come after that and are not counted.
 - **SC-005**: A round can be played from coin to game over with the keyboard only and with a gamepad only, for the gamepad including choosing the game and ending it.
 - **SC-006**: A saved state continues at the same point after the vault was closed and opened, in 10 of 10 attempts.
 - **SC-007**: A control changed for one game acts in that game and leaves a second game unchanged, for keyboard and gamepad.

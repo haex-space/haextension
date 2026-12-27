@@ -95,9 +95,9 @@ Each slice is a pull request of its own and leaves `main` working. Nothing is re
 |---|---|---|
 | SDK | `openStream` and the other stream functions (haex-vault spec 109, T039 and T040), in `haex-space/vault-sdk`, then its release | an extension reads a file above 16 MiB |
 | A | Engine: build script, player, game table, engine test | the engine test passes in CI, and with Gridlee on a desktop |
-| B | US1: folder, list, playing with the keyboard, sound, full screen, pausing, messages for faulty files, about dialog, notice on phones. Includes the move into the layer and `UiKeyHint` | quickstart 1, 2, 3, 5, 11, 12 |
-| C | US2 and US3: search, recent games, left-out files; gamepads, combinations, menus by gamepad, set-up of unknown gamepads. Includes `UiLetterPad` | quickstart 4, 7, and 6 without saving and settings |
-| D | US4: slots, automatic state, high scores, sync | quickstart 8, 9, and saving in 6 |
+| B | US1: folder, list, playing with the keyboard, sound, full screen, pausing, messages for faulty files, about dialog, notice on phones. Includes the move into the layer and `UiKeyHint` | quickstart 1, 2, 3, 5, 11, 12, and 13 without the save message |
+| C | US2 and US3: search, recent games, left-out files; gamepads, combinations, menus by gamepad, set-up of unknown gamepads. Includes `UiLetterPad` | quickstart 4, 7, 14, and 6 without saving and settings |
+| D | US4: slots, automatic state, high scores, sync | quickstart 8, 9, 13, 15, and saving in 6 |
 | E | US5: controls page, for all games and for one | quickstart 10, and 6 complete |
 | Release | Windows and macOS by hand, a large game, the operator's agreement to the licence reading | quickstart complete, FR-031 |
 

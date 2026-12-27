@@ -28,7 +28,7 @@ Rules: written with one upsert statement. Loaded only if `core_version` matches;
 | `data` | blob | the file as the core wrote it |
 | `saved_at` | text | ISO time |
 
-Rules: put back before a start; written after unloading, and `hi` also on a pause, only if the content changed, with the same kind of upsert. If two devices wrote the same row before they synced, the later one stays as a whole (FR-022).
+Rules: put back before a start; written after unloading, and `hi` also on a pause and, while the game runs, every 1,000 frames, only if the content changed, with the same kind of upsert. An empty `hi` file is never stored. If two devices wrote the same row before they synced, the later one stays as a whole (FR-022).
 
 ### `plays` (FR-007)
 
@@ -68,4 +68,4 @@ Rules: put back before a start; written after unloading, and `hi` also on a paus
 
 Start: `plays`, then the instance. A pause saves the automatic state and `hi`, if the start-up notice is over and the game has run since the last time.
 
-Ending: automatic state (if supported) → unload → `game_data` → drop the instance. A frame that is closed or moved gets no time to do this; what the last pause saved remains, and a close guard (`beforeunload`) makes haex-vault ask while a game runs. If one of the writes fails, the person is told and the list still opens.
+Ending: automatic state (if supported and the start-up notice is over) → unload → `game_data` → drop the instance. A frame that is closed or moved gets no time to do this; what the last pause saved remains, and a close guard (`beforeunload`) makes haex-vault ask while a game runs. If one of the writes fails, the person is told and the list still opens.

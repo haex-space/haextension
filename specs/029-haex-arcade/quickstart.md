@@ -13,11 +13,11 @@ Then install the bundle in haex-vault.
 
 | # | Step | Expected | Covers |
 |---|---|---|---|
-| 1 | Open, choose the folder, start Gridlee, 5, 1, wait for the instructions to end (about 16 s), play | Running game with sound in under a minute; no sound before the round starts is normal for Gridlee | US1, SC-001, SC-004 |
+| 1 | Open, choose the folder, start Gridlee, 5, 1, wait for the instructions to end (about 16 s), play | Running game with sound in under a minute; no sound before the round starts is normal for Gridlee; the first picture within 3 s of starting the game | US1, SC-001, SC-004 |
 | 2 | Details in the pause menu after one minute | at least 59 frames per second | SC-002 |
 | 3 | Close and open the extension | The list appears; at most haex-vault asks for the folder once | US1.6 |
 | 4 | Folder with 1,000 ZIP files (empty files with names from the table) | Listed within 5 s, search without delay, left-out files are counted | US2, SC-003 |
-| 5 | Prepared copies: one ROM missing, one changed, ZIP cut in half | The three messages of research R-7 | SC-008 |
+| 5 | Prepared copies: one ROM missing, one changed, ZIP cut in half; and a ZIP with any small file in it, named after a Neo Geo game (`mslug.zip`), without `neogeo.zip` in the folder | The three messages of research R-7; for the last one `neogeo.zip` is named as missing | SC-008 |
 | 6 | Gamepad only: choose, play, open the pause menu, save, load, change a setting, search, end | No keyboard or mouse needed | US3, SC-005 |
 | 7 | Pull the gamepad while a direction is held | Game goes on, nothing stays pressed | US3.2 |
 | 8 | Save to slot 1, close and unlock the vault, load; ten times | About 8 s of the emulator's notice, then the same point each time | SC-006 |
