@@ -1,0 +1,22 @@
+{
+  "name": "selftest",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "haextension": {
+    "embedded": true
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test src/suite.test.js",
+    "package": "haex sign dist",
+    "build:release": "pnpm build && pnpm package"
+  },
+  "dependencies": {
+    "@haex-space/vault-sdk": "6.6.0",
+    "drizzle-orm": "^0.45.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
