@@ -24,7 +24,7 @@ EXCLUDED="i86dasm.o necdasm.o"
 stamp() {
   {
     echo "$UPSTREAM_SHA $EMSDK_IMAGE"
-    cat "${BASH_SOURCE[0]}" "$ENGINE_DIR/player.c" "$ENGINE_DIR/games.c"
+    cat "${BASH_SOURCE[0]}" "$ENGINE_DIR/player.c" "$ENGINE_DIR/games.c" "$LICENSE"
   } | sha256sum | cut -d' ' -f1
 }
 
@@ -120,7 +120,8 @@ build_engine() {
 }
 
 current="$(stamp)"
-if [[ -f "$OUT_DIR/.stamp" && "$(cat "$OUT_DIR/.stamp")" == "$current" ]]; then
+if [[ -f "$OUT_DIR/.stamp" && "$(cat "$OUT_DIR/.stamp")" == "$current" &&
+  -s "$OUT_DIR/player.mjs" && -s "$OUT_DIR/player.wasm.gz" && -s "$OUT_DIR/games.json.gz" ]]; then
   echo "engine: up to date"
 else
   build_engine

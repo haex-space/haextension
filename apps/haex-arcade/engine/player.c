@@ -21,7 +21,8 @@ static unsigned width, height, rotation;
 static short pad[PORTS][BUTTONS];
 static short audio[AUDIO_FRAMES * 2];
 static unsigned audio_frames;
-static char message[8192];
+/* Holds a line for every missing or wrong file of a set, and big sets have 70 and more. */
+static char message[65536];
 static char controls[8192];
 static struct {
   char key[64], value[64];
@@ -185,7 +186,10 @@ KEEP short *player_audio(void) { return audio; }
 KEEP unsigned player_audio_frames(void) { return audio_frames; }
 KEEP unsigned player_state_size(void) { return retro_serialize_size(); }
 KEEP int player_save(void *to, unsigned size) { return retro_serialize(to, size); }
-KEEP int player_restore(const void *from, unsigned size) { return retro_unserialize(from, size); }
+/* The core also takes a cut-off state and reports success, so the size is checked here. */
+KEEP int player_restore(const void *from, unsigned size) {
+  return size == retro_serialize_size() && retro_unserialize(from, size);
+}
 KEEP void player_reset(void) { retro_reset(); }
 KEEP void player_unload(void) {
   retro_unload_game();

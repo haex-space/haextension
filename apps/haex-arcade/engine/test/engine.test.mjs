@@ -1,8 +1,9 @@
 // The engine as built by engine/build.sh. The part with a game runs only when
 // HAEX_ARCADE_GRIDLEE names a gridlee.zip; no ROM is part of this repository.
 import assert from 'node:assert/strict'
-import { readFileSync, statSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { gunzipSync } from 'node:zlib'
 import { createEngine, readTable } from './harness.mjs'
 
 const rom = process.env.HAEX_ARCADE_GRIDLEE
@@ -34,8 +35,9 @@ test('the table of games comes from the core', () => {
 })
 
 test('the engine stays below the limit for one file of an extension', () => {
-  const { size } = statSync(new URL('../../public/engine/player.wasm.gz', import.meta.url))
-  assert.ok(size < 25 * 1024 * 1024, `${size} bytes`)
+  const packed = readFileSync(new URL('../../public/engine/player.wasm.gz', import.meta.url))
+  const size = gunzipSync(packed).length
+  assert.ok(size <= 25 * 1024 * 1024, `${size} bytes`)
 })
 
 test('an unknown name does not load and says so', async () => {
@@ -94,6 +96,7 @@ test('a saved state is taken over, also by a new instance', withRom, async () =>
   const expected = sample(first)
   assert.ok(new Set(expected).size > 1, 'the game moves')
 
+  assert.equal(first.restore(state.subarray(0, state.length - 1)), 0, 'refused when cut off')
   assert.equal(first.restore(state), 1)
   assert.ok(first.save().equals(state), 'saving again gives the same bytes')
   assert.equal(first.restore(state), 1)
