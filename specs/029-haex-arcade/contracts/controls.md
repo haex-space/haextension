@@ -27,9 +27,9 @@
 | Select + left shoulder | load the selected slot |
 | Select + left / right | previous / next slot, with a short message |
 | Select + upper face button | open the pause menu |
-| Select alone | coin, on release |
+| Select alone | the action assigned to Select (by default coin), on release |
 
-While Select is held, the game does not see the other half of a combination.
+While Select is held, the game does not see the other half of a combination. The combinations always mean these physical controls, whatever the person has assigned to them.
 
 ## In menus and lists
 
@@ -44,6 +44,8 @@ While Select is held, the game does not see the other half of a combination.
 The bar at the lower edge always shows what applies, with the symbols of the device used last (FR-014). It shows only what works at that moment.
 
 ## Assigning
+
+An action on Select lasts one short press, because Select acts on release; the controls page says so.
 
 Player 1 has keys and gamepad controls, player 2 gamepad controls only.
 

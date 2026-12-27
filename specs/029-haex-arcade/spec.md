@@ -94,7 +94,7 @@ A person saves the state of a running game, closes the extension and continues a
 
 1. **Given** a running game that supports it, **When** the person saves into one of its five slots, **Then** the state is stored with its time and a picture of the screen.
 2. **Given** a saved state, **When** the person loads it, **Then** the game continues at that point.
-3. **Given** a game that does not support saved states, **When** it runs, **Then** saving is not offered and the reason is shown.
+3. **Given** a game for which the emulator says that it has no saved states, **When** it runs, **Then** saving is not offered and the reason is shown.
 4. **Given** a game that keeps high scores itself, **When** it is ended and started again, **Then** the high scores are still there.
 5. **Given** a game was ended without saving, **When** the person starts it again, **Then** the extension offers to continue where it ended or to start anew.
 6. **Given** a state saved on one device, **When** another synced device has the same game in its folder, **Then** the state can be loaded there.
@@ -123,9 +123,12 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 - A file belongs to another version of the ROM collection than the emulator expects: the message says that the file does not fit this emulator instead of showing a black screen.
 - A file is damaged: a file with the name of a known game stays in the list, and starting it says that it is damaged; the rest of the list is not affected.
 - The folder was moved, deleted or is on a drive that is not connected: the extension says so and offers to choose a folder; saved states remain.
-- The person withdraws the permission for the folder in haex-vault: the extension explains what is missing and asks again only when the person acts.
+- The person withdraws the permission for the folder in haex-vault: the extension explains what is missing and asks again only when the person acts. The same holds when the extension is opened and haex-vault would have to ask again.
 - The extension window loses the focus or is hidden: the game and its sound pause, and they continue when the person returns.
 - The vault is locked during a game: the game ends; high scores and states saved before the lock remain; an automatic state is not promised in this case.
+- The person closes the tab during a game instead of ending it: haex-vault asks first. Whoever closes anyway, moves the tab to another window, switches the workspace or updates the extension finds the state of the last pause, and high scores that are at most about 20 seconds old.
+- A saved state does not work in a game although the emulator says so: starting anew is always offered, and the state is deleted only by the person.
+- The device does not allow sound or full screen without a key press or click: the game still starts, and the extension asks for one key press.
 - A saved state was made with another version of the emulator: it is not loaded silently into a broken game; the person is told. An automatic state of this kind is not offered for continuing, and the start says why.
 - A key the game uses is also a shortcut of haex-vault: the default keys do not collide with haex-vault's default shortcuts, and the controls page refuses a key that haex-vault keeps for itself.
 - An upright (rotated) game is shown upright with the right proportions.
@@ -148,7 +151,7 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 
 **Playing**
 
-- **FR-010**: The extension MUST show picture and play sound of the running game, keep the proportions of the original screen and offer full screen where the device allows it.
+- **FR-010**: The extension MUST show picture and play sound of the running game, including the sounds an older game takes from a separate sample file, if that file lies in the folder `samples` below the arcade folder, keep the proportions of the original screen and offer full screen where the device allows it.
 - **FR-011**: The person MUST be able to pause, restart and end a game and to change or mute its volume.
 - **FR-012**: The keyboard MUST control player one, including coin and start. The extension MUST show the keys.
 - **FR-013**: Gamepads with the standard layout MUST work without setup for up to two players; the person can change their buttons (FR-024).
@@ -161,9 +164,9 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 **Saving**
 
 - **FR-019**: For a game that supports states, the person MUST be able to save, load and delete them in five slots per game, and each state MUST show its time and picture. Saving into a used slot MUST ask first, except with the button combination (FR-015), which overwrites the selected slot and says so.
-- **FR-020**: Ending such a game MUST save an automatic state besides the slots. Starting the game again MUST offer to continue from it or to start anew.
+- **FR-020**: Ending or pausing such a game MUST save an automatic state besides the slots. Starting the game again MUST offer to continue from it or to start anew. Continuing MUST show the emulator's start-up notice first and hand the game over only after it, so nothing happens unseen behind the notice.
 - **FR-021**: When the same slot or automatic state was saved on two devices before they synced, the one saved later MUST remain as a whole, never a mix of both.
-- **FR-022**: The extension MUST keep high scores and settings that a game stores itself. When two devices stored them before they synced, the ones stored later MUST remain as a whole; high scores of the two are not merged.
+- **FR-022**: The extension MUST keep high scores and settings that a game stores itself. When two devices stored them before they synced, the ones stored later MUST remain as a whole; high scores of the two are not merged. A loaded state brings back the high scores of its time, as the original does; this is accepted.
 - **FR-023**: Saved states, high scores and play records MUST be synced between the person's devices. ROM files and the chosen folder MUST stay on the device. A synced state whose game is missing on a device MUST be kept and MUST NOT be offered for loading there.
 
 **Controls**

@@ -37,7 +37,7 @@ The Spec Kit constitution of this repository is an unfilled template; the bindin
 | Files up to about 500 lines, one reason to change | yes, see the structure below |
 | Extend before building anew; graphify consulted | yes, see Reuse |
 | No secrets, no local absolute paths, references to other repositories pinned | yes; the core and the haex-vault contract are pinned to full commits |
-| `DESIGN.md` | There is none at the repository root. As in specs 024 to 027, `packages/haex-ui/DESIGN.md` applies. Its changes in slices B and C are reviewed and merged by a person |
+| `DESIGN.md` | There is none at the repository root, but the rule asks for one before UI work. T068 adds a short one that extends `packages/haex-ui/DESIGN.md`. Changes to both in slices B and C are reviewed and merged by a person |
 | No agent self-reference | yes |
 
 No violations. **Re-check after the design**: unchanged.
@@ -96,9 +96,9 @@ Each slice is a pull request of its own and leaves `main` working. Nothing is re
 | SDK | `openStream` and the other stream functions (haex-vault spec 109, T039 and T040), in `haex-space/vault-sdk`, then its release | an extension reads a file above 16 MiB |
 | A | Engine: build script, player, game table, engine test | the engine test passes in CI, and with Gridlee on a desktop |
 | B | US1: folder, list, playing with the keyboard, sound, full screen, pausing, messages for faulty files, about dialog, notice on phones. Includes the move into the layer and `UiKeyHint` | quickstart 1, 2, 3, 5, 11, 12 |
-| C | US2 and US3: search, recent games, left-out files; gamepads, combinations, menus by gamepad, set-up of unknown gamepads. Includes `UiLetterPad` | quickstart 4, 6, 7 |
-| D | US4: slots, automatic state, high scores, sync | quickstart 8, 9 |
-| E | US5: controls page, for all games and for one | quickstart 10 |
+| C | US2 and US3: search, recent games, left-out files; gamepads, combinations, menus by gamepad, set-up of unknown gamepads. Includes `UiLetterPad` | quickstart 4, 7, and 6 without saving and settings |
+| D | US4: slots, automatic state, high scores, sync | quickstart 8, 9, and saving in 6 |
+| E | US5: controls page, for all games and for one | quickstart 10, and 6 complete |
 | Release | Windows and macOS by hand, a large game, the operator's agreement to the licence reading | quickstart complete, FR-031 |
 
 A and the SDK slice do not depend on each other. C needs B; D and E need C.
@@ -107,6 +107,7 @@ A and the SDK slice do not depend on each other. C needs B; D and E need C.
 
 - **Speed of demanding games** is unknown; only Gridlee was measured, which needs about a sixtieth of one processor core's time. If a game is too slow, the emulation moves to a worker (R-4).
 - **Windows and macOS** use other web engines than Linux. The trial has not run there. Slice B is therefore tried on both before C starts, if the devices are at hand.
+- **Sound and full screen by gamepad alone**: browsers allow both only after an action of the person, and whether a gamepad press counts was not tried. Slice B tries it on each system at hand; the fallback is one key press.
 - **Build time**: the core took 170 s with three processes. haex-doom's build already runs the same way in CI; if it exceeds ten minutes there, the engine is cached by its stamp.
 - **Licence**: the reading in R-2 is technical. If the operator does not agree, the extension stays unreleased and can only be used privately.
 

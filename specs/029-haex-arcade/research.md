@@ -38,6 +38,8 @@ All measurements are from 2026-12-26, on one Linux desktop, with Gridlee as the 
 
 **Rationale**: The core keeps its state in global variables, and a crashed game must not affect the next one. A start costs about 0.2 s.
 
+**Consequence for continuing** (measured 2026-12-27 in Node with Gridlee): a state saved in one instance is taken over exactly by a new one, but the core refuses it before the first frame, and its copyright notice covers the restored game until frame 479. The notice stays (R-2), so continuing takes about 8 s.
+
 ## R-4 Picture, sound and pace
 
 **Decision**: The page's `requestAnimationFrame` runs as many frames as the game's own rate requires, draws the last one with `putImageData` on a 2D canvas, and queues the sound as `AudioBufferSourceNode`s. After a gap of more than 250 ms the game does not catch up. CSS scales the canvas to the proportions and rotation the core reports.
@@ -82,7 +84,9 @@ Checked with prepared Gridlee files:
 
 **Rationale**: `readFile` ends at about 12 MiB, and Neo Geo games are larger. haex-vault has the function since spec 109 (`haex-space/haex-vault@aec7dcb2f8b738ff269ad653cd88e3da73851d29:specs/109-extension-file-streaming/contracts/bridge-methods.md`); the SDK lacks it up to 6.6.1. It is tasks T039 and T040 of that spec, useful to every extension (FR-029), and the first step of this plan.
 
-**Permission**: Choosing the folder in the dialog allows reading while the frame is open. On the next opening haex-vault asks the person once for "read" on that folder and can remember the answer. The manifest asks for no file permission in advance.
+**Sample files**: about 35 drivers, among them Donkey Kong and Galaga, take some sounds from separate ZIPs. The person puts them into `samples` below the arcade folder. They are optional: without them the game runs and lacks those sounds, and the game's details say so.
+
+**Permission**: Choosing the folder in the dialog allows reading while the frame is open. On the next opening the extension first checks whether it may read, without a question, and otherwise shows a button. After that haex-vault asks the person once for "read" on that folder and can remember the answer. The manifest asks for no file permission in advance.
 
 ## R-9 What haex-doom already has
 
@@ -94,9 +98,11 @@ Checked with prepared Gridlee files:
 
 **Decision**: Synced tables for states, a game's own files and the last time played; one device-local table (`_no_sync`, as in haex-doom) for folder, volume and layouts. Each record is written with a single statement, so a conflict keeps one whole record, the later one (FR-021). See [data-model.md](data-model.md).
 
-**Measured**: a Gridlee state is 235 KB, 27 KB with gzip. States of large games are unknown; the size is measured with the first such game before the saving slice is finished, and a state above 8 MiB compressed is refused with a message rather than synced.
+**Measured**: a Gridlee state is 235 KB, 27 KB with gzip. States of large games are unknown; the size is measured with the first such game before the saving slice is finished, and a state above 8 MiB compressed is refused with a message rather than synced. The worst case is six such records per game, of which the automatic one is sent again after each pause.
 
-**What a game stores itself**: `nvram/<game>.nv`, `hi/<game>.hi` and `cfg/<game>.cfg` below the save folder. The core writes them when the game is unloaded, so the player unloads at every regular end.
+**What a game stores itself**: `nvram/<game>.nv`, `hi/<game>.hi` and `cfg/<game>.cfg` below the save folder. The core writes them when the game is unloaded, so the player unloads at every regular end. Closing the tab drops the frame at once. The option `autosave_hiscore` = `recursively` therefore lets the core write `hi` during the game too; `nvram` and `cfg` are written on unloading only.
+
+**Which games support states**: the core reports size 0 only for drivers marked `GAME_DOESNT_SERIALIZE`, and no driver is. Of 758 driver files 248 register state of their own; whether a state works in the others is not known. This is a limit of the core: starting anew stays possible, and nothing deletes a state by itself.
 
 **States of another core version**: the core's commit is stored with each state, and a state of another commit is not loaded (edge case of the spec).
 

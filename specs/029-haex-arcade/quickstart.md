@@ -20,10 +20,13 @@ Then install the bundle in haex-vault.
 | 5 | Prepared copies: one ROM missing, one changed, ZIP cut in half | The three messages of research R-7 | SC-008 |
 | 6 | Gamepad only: choose, play, open the pause menu, save, load, change a setting, search, end | No keyboard or mouse needed | US3, SC-005 |
 | 7 | Pull the gamepad while a direction is held | Game goes on, nothing stays pressed | US3.2 |
-| 8 | Save to slot 1, close and unlock the vault, load; ten times | Same point each time | SC-006 |
+| 8 | Save to slot 1, close and unlock the vault, load; ten times | About 8 s of the emulator's notice, then the same point each time | SC-006 |
 | 9 | Second device with the same vault and game | State is offered; same slot saved on both: the later one stays | US4.6, FR-021 |
 | 10 | Button 1 changed for all games, then for Gridlee only | Gridlee uses its own, a second game the general one | SC-007 |
 | 11 | Compare checksums of the ROM folder before and after | Unchanged | SC-009 |
 | 12 | Open on a phone | Says that it needs a computer | FR-030 |
+| 13 | Full screen, then the pause menu, a dialog and a save message | All are visible | FR-010, FR-014 |
+| 14 | Start a game with the gamepad as the first action after opening, then full screen | Sound and full screen, or the request for one key press | FR-014 |
+| 15 | Close the tab during a game; then close it anyway and open the game again | haex-vault asks; the state of the last pause is offered | FR-020 |
 
-Steps 1, 2, 6 and 8 are repeated on Windows and macOS before a release. A larger game (Neo Geo, above 12 MiB) is needed once for FR-008, the pace and the size of states; the person who runs the test brings it.
+Steps 1, 2, 6, 8, 13 and 14 are repeated on Windows and macOS before a release. A larger game (Neo Geo, above 12 MiB) is needed once for FR-008, the pace and the size of states; the person who runs the test brings it.
