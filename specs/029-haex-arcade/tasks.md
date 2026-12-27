@@ -72,7 +72,7 @@ description: "Task list for haex-arcade"
 ### Layer
 
 - [ ] T013 [US1] Move `useFullscreen.ts` and `useInputMode.ts` from `apps/haex-doom/app/composables/` to `packages/haex-ui/composables/`, and `audioUnlock.ts` from `apps/haex-doom/app/lib/` to `packages/haex-ui/lib/`, without a change in behaviour; add `composables` to `files` in `packages/haex-ui/package.json`; adapt the imports in haex-doom (`GameView.vue`, `TouchOverlay.vue`, `useGamepad.ts`, `lib/netAudio.ts`, `pages/index.vue`). The pull request states that the three files change from GPL-2.0-only to ISC and is merged by the copyright holder
-- [ ] T014 [US1] Add `UiKeyHint` in `packages/haex-ui/components/ui/key-hint/index.vue` (symbol of a key or gamepad control, with its meaning; readable by a screen reader), its entry in `packages/haex-ui/DESIGN.md` and `packages/haex-ui/tests/components/key-hint.spec.ts`
+- [ ] T014 [US1] Add `UiKeyHint` in `packages/haex-ui/components/ui/key-hint/index.vue` (symbol of a key or gamepad control, with its meaning; readable by a screen reader), its entry in `packages/haex-ui/DESIGN.md` and `packages/haex-ui/tests/components/key-hint.spec.ts`. The change to `DESIGN.md` is reviewed and merged by a person
 
 ### Logic, each with its test file beside it
 
@@ -128,13 +128,13 @@ description: "Task list for haex-arcade"
 
 **Independent Test**: quickstart steps 6 and 7. Its saving part follows with US4, its control changes with US5.
 
-- [ ] T039 [US3] Add `UiLetterPad` in `packages/haex-ui/components/ui/letter-pad/index.vue` (letters, digits, space, delete; by arrow keys, gamepad and mouse), its entry in `packages/haex-ui/DESIGN.md` and `packages/haex-ui/tests/components/letter-pad.spec.ts`
-- [ ] T040 [P] [US3] `app/lib/combinations.ts` with its test: the table of [contracts/controls.md](contracts/controls.md); Select alone gives a coin on release; while Select is held, the game does not see the other half; events for end, save, load, previous and next slot
+- [ ] T039 [US3] Add `UiLetterPad` in `packages/haex-ui/components/ui/letter-pad/index.vue` (letters, digits, space, delete; by arrow keys, gamepad and mouse), its entry in `packages/haex-ui/DESIGN.md` and `packages/haex-ui/tests/components/letter-pad.spec.ts`. The change to `DESIGN.md` is reviewed and merged by a person
+- [ ] T040 [P] [US3] `app/lib/combinations.ts` with its test: the table of [contracts/controls.md](contracts/controls.md); Select alone gives a coin on release; while Select is held, the game does not see the other half; events for end, pause menu, save, load, previous and next slot
 - [ ] T041 [P] [US3] `app/lib/pad.ts` with its test: reads a gamepad with the standard layout, or by the answers of the set-up, into controls; dead zone and direction of the stick
 - [ ] T042 [US3] `app/composables/useGamepads.ts`: polls connected gamepads, assigns them to players 1 and 2 in the order of their first press, releases everything on a disconnect, reports use to `useInputMode`
-- [ ] T043 [US3] Connect gamepads and combinations in `app/composables/useEngine.ts`: end works now; save, load and slot events are passed on and stay without effect until T053
-- [ ] T044 [US3] `app/composables/useGamepadNavigation.ts` with a test of the choice of the next element in `app/lib/navigation.ts`: moves the focus, chooses, goes back, searches and pages as in the contract, with repeat while held, inside an open dialog only; the same for arrow keys, Enter, Escape, `/`, Page Up and Page Down
-- [ ] T045 [US3] Use the navigation in `GameList.vue`, `PauseMenu.vue`, `StartProblem.vue`, `LeftOutFiles.vue` and `AboutDialog.vue` (`app/components/arcade/`); the search opens the letter pad with a gamepad; the bar `app/components/arcade/HintBar.vue` shows what applies, with the symbols of the device used last; the selection is always visible (FR-014)
+- [ ] T043 [US3] Connect gamepads and combinations in `app/composables/useEngine.ts`: ending and the pause menu work now; save, load and slot events are passed on and stay without effect until T053, and no hint shows them before
+- [ ] T044 [US3] `app/composables/useGamepadNavigation.ts` with a test of the choice of the next element in `app/lib/navigation.ts`: moves the focus, chooses, goes back, searches and pages as in the contract, with repeat while held, inside an open dialog only; the same for arrow keys, Enter, Escape, Page Up and Page Down; typing a letter or digit in the list starts the search
+- [ ] T045 [US3] Use the navigation in `GameList.vue`, `PauseMenu.vue`, `StartProblem.vue`, `LeftOutFiles.vue` and `AboutDialog.vue` (`app/components/arcade/`); the search opens the letter pad with a gamepad; the bar `app/components/arcade/HintBar.vue` shows what applies, with the symbols of the device used last, and only what works at that moment; the selection is always visible (FR-014)
 - [ ] T046 [US3] `app/components/arcade/PadSetup.vue`: asks a gamepad without the standard layout for each control in turn, lets a missing one be skipped by holding any button, and stores the answers as `pad:<gamepad id>` in `app/stores/settings.ts` (FR-016)
 - [ ] T047 [US3] Run quickstart 6 (choose, play, search, end) and 7 with a real gamepad, and two players if two gamepads are at hand; record the results in `specs/029-haex-arcade/quickstart.md`
 
@@ -151,10 +151,10 @@ description: "Task list for haex-arcade"
 - [ ] T048 [US4] Tables `states` and `game_data` in `app/database/schemas/index.ts` with their migration; ids as in the data model, so the same slot of two devices is one row
 - [ ] T049 [P] [US4] `app/lib/states.ts` with its test: id, pack and unpack with gzip, the limit of 8 MiB compressed, whether a state may be loaded (`core_version`), which states are offered
 - [ ] T050 [US4] `app/stores/states.ts`: list, save, load, delete, each save one upsert of the whole row (FR-021); show states that arrive by sync; leave states of missing games untouched (FR-023)
-- [ ] T051 [US4] `app/stores/gameData.ts` and its place in `app/composables/useEngine.ts`: put `nvram`, `hi` and `cfg` back before a start, store them after unloading if their content changed (FR-022)
+- [ ] T051 [US4] `app/stores/gameData.ts` and its place in `app/composables/useEngine.ts`: put `nvram`, `hi` and `cfg` back before a start, store them after unloading if their content changed, each with one upsert, so the later write stays as a whole (FR-022)
 - [ ] T052 [US4] `app/components/arcade/StateSlots.vue` in the pause menu: five slots with picture and time, save, load, delete, a question before overwriting; for a game without states the reason; for a state of another emulator version a message instead of loading
 - [ ] T053 [US4] Combinations from T043 in `app/components/arcade/GameView.vue`: save to the selected slot without asking, load, change the slot, each with a short message (FR-015, FR-019)
-- [ ] T054 [US4] Ending in the order of the data model in `app/composables/useEngine.ts` (automatic state, unload, `game_data`, `plays`, drop the instance); a failed write is reported and the list still opens. When a game is started, `app/components/arcade/ContinueDialog.vue` offers to continue or to start anew (FR-020)
+- [ ] T054 [US4] Ending in the order of the data model in `app/composables/useEngine.ts` (automatic state, unload, `game_data`, `plays`, drop the instance); a failed write is reported and the list still opens. When a game is started, `app/components/arcade/ContinueDialog.vue` offers to continue or to start anew (FR-020); an automatic state of another emulator version is not offered, and the dialog says why
 - [ ] T055 [US4] Measure the state size of a large game before the slice is finished (research R-10) and correct the limit if needed in `app/lib/states.ts` and `specs/029-haex-arcade/research.md`. Without such a game at hand, say so in the pull request
 - [ ] T056 [US4] Run quickstart 8 and 9, the saving part of 6, and locking the vault during a game; record the results in `specs/029-haex-arcade/quickstart.md`
 
@@ -170,7 +170,7 @@ description: "Task list for haex-arcade"
 
 - [ ] T057 [US5] Extend `app/lib/layout.ts` and its test: change, replace and reset an assignment on both levels, find what a key or button is used for, refuse the keys of [contracts/controls.md](contracts/controls.md), and keep only what differs
 - [ ] T058 [US5] Store `layout` and `layout:<system>:<game>` in `app/stores/settings.ts`, on the device only (FR-028); a change reaches a paused game in `app/composables/useEngine.ts` with its next frame (FR-027)
-- [ ] T059 [US5] `app/components/arcade/ControlsPage.vue`: player 1 and 2, keyboard and gamepad, "all games" or "this game", names of the game's own controls while it is loaded, what differs from the general layout, waiting for a press, the question on a used key, reset of one game and of the general layout (FR-024 to FR-026)
+- [ ] T059 [US5] `app/components/arcade/ControlsPage.vue`: keys and gamepad controls for player 1, gamepad controls for player 2, "all games" or "this game", names of the game's own controls while it is loaded, what differs from the general layout, waiting for a press, the question on a used key, reset of one game and of the general layout (FR-024 to FR-026)
 - [ ] T060 [US5] Open it from `GameList.vue` and `PauseMenu.vue` in `app/components/arcade/`, operable by gamepad alone; the hints in `HintBar.vue` and `GameView.vue` show the layout in effect
 - [ ] T061 [US5] Run quickstart 10 for keyboard and gamepad, and the settings part of 6; record the results in `specs/029-haex-arcade/quickstart.md`
 

@@ -126,7 +126,7 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 - The person withdraws the permission for the folder in haex-vault: the extension explains what is missing and asks again only when the person acts.
 - The extension window loses the focus or is hidden: the game and its sound pause, and they continue when the person returns.
 - The vault is locked during a game: the game ends; high scores and states saved before the lock remain; an automatic state is not promised in this case.
-- A saved state was made with another version of the emulator: it is not loaded silently into a broken game; the person is told.
+- A saved state was made with another version of the emulator: it is not loaded silently into a broken game; the person is told. An automatic state of this kind is not offered for continuing, and the start says why.
 - A key the game uses is also a shortcut of haex-vault: the default keys do not collide with haex-vault's default shortcuts, and the controls page refuses a key that haex-vault keeps for itself.
 - An upright (rotated) game is shown upright with the right proportions.
 
@@ -153,7 +153,7 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 - **FR-012**: The keyboard MUST control player one, including coin and start. The extension MUST show the keys.
 - **FR-013**: Gamepads with the standard layout MUST work without setup for up to two players; the person can change their buttons (FR-024).
 - **FR-014**: Everything the person does in the extension, except choosing the ROM folder in the system's dialog, MUST be possible with a gamepad alone, and it MUST always be visible what is selected and which button does what.
-- **FR-015**: During a game the combinations of RetroPie MUST work by default: Select with Start ends the game, with the right shoulder button saves the state, with the left shoulder button loads it, with left or right changes the slot. Pressing Select alone MUST still insert a coin.
+- **FR-015**: During a game the combinations of RetroPie MUST work by default: Select with Start ends the game, with the right shoulder button saves the state, with the left shoulder button loads it, with left or right changes the slot, with the upper face button opens the pause menu. Pressing Select alone MUST still insert a coin.
 - **FR-016**: A gamepad without the standard layout MUST be set up by asking for each button once.
 - **FR-017**: The game MUST pause when its window is hidden or loses the focus.
 - **FR-018**: The extension MUST run one game at a time.
@@ -163,12 +163,12 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 - **FR-019**: For a game that supports states, the person MUST be able to save, load and delete them in five slots per game, and each state MUST show its time and picture. Saving into a used slot MUST ask first, except with the button combination (FR-015), which overwrites the selected slot and says so.
 - **FR-020**: Ending such a game MUST save an automatic state besides the slots. Starting the game again MUST offer to continue from it or to start anew.
 - **FR-021**: When the same slot or automatic state was saved on two devices before they synced, the one saved later MUST remain as a whole, never a mix of both.
-- **FR-022**: The extension MUST keep high scores and settings that a game stores itself.
+- **FR-022**: The extension MUST keep high scores and settings that a game stores itself. When two devices stored them before they synced, the ones stored later MUST remain as a whole; high scores of the two are not merged.
 - **FR-023**: Saved states, high scores and play records MUST be synced between the person's devices. ROM files and the chosen folder MUST stay on the device. A synced state whose game is missing on a device MUST be kept and MUST NOT be offered for loading there.
 
 **Controls**
 
-- **FR-024**: The person MUST be able to change which key and which gamepad button does what, for each player, in a layout that applies to all games.
+- **FR-024**: The person MUST be able to change which gamepad button does what for each player, and which key does what for player one, in a layout that applies to all games.
 - **FR-025**: The person MUST be able to change single assignments for one game. That game MUST use them, everything not changed MUST follow the general layout, and other games MUST NOT be affected.
 - **FR-026**: The controls page MUST name the game's own controls where the emulator knows them, MUST point out a key or button that is assigned twice, and MUST offer to reset one game and the general layout.
 - **FR-027**: The controls page MUST be reachable from the list and from a paused game, and a change MUST work without restarting the game.

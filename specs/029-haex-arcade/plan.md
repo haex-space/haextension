@@ -74,11 +74,12 @@ apps/haex-arcade/
 ├── public/licenses/              # core licence and notices
 └── app/
     ├── pages/index.vue
-    ├── components/arcade/        # GameList, GameView, PauseMenu, StateSlots, ControlsPage, PadSetup, AboutDialog
+    ├── components/arcade/        # GameList, GameView, PauseMenu, StartProblem, LeftOutFiles, HintBar,
+    │                             # StateSlots, ContinueDialog, ControlsPage, PadSetup, AboutDialog
     ├── composables/              # useEngine, useGamepads, useGamepadNavigation, useHostLocale
-    ├── stores/                   # haexvault, library, states, gameData, settings
+    ├── stores/                   # haexvault, library, plays, states, gameData, settings
     ├── lib/engine/               # loading, loop, sound, messages
-    ├── lib/                      # library, layout, input, combinations (each with its test)
+    ├── lib/                      # library, layout, input, combinations, pad, navigation, search, states, settings (each with its test)
     └── database/
 packages/haex-ui/
 ├── composables/                  # useFullscreen, useInputMode (moved)

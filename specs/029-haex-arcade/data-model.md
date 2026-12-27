@@ -16,7 +16,7 @@
 | `core_version` | text | commit of the core that made it |
 | `saved_at` | text | ISO time |
 
-Rules: written with one upsert statement. Loaded only if `core_version` matches. Shown for a game that is in the folder; a row whose game is missing stays untouched (FR-023). Saving is offered only if the core reports a state size above 0.
+Rules: written with one upsert statement. Loaded only if `core_version` matches; an automatic state of another version is not offered, and the start says why. Shown for a game that is in the folder; a row whose game is missing stays untouched (FR-023). Saving is offered only if the core reports a state size above 0.
 
 ### `game_data` (FR-022)
 
@@ -28,7 +28,7 @@ Rules: written with one upsert statement. Loaded only if `core_version` matches.
 | `data` | blob | the file as the core wrote it |
 | `saved_at` | text | ISO time |
 
-Rules: put back before a start; written after unloading, only if the content changed.
+Rules: put back before a start; written after unloading, only if the content changed. If two devices wrote the same row before they synced, the later one stays as a whole (FR-022).
 
 ### `plays` (FR-007)
 
