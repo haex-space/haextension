@@ -6,12 +6,10 @@ import { addElements, mutateLayer, type Command, type PageDoc } from "~/lib/comm
 import { computeBbox } from "~/lib/bbox";
 import { drawingLayerId, migratePageRow, serializePageDoc } from "~/lib/migratePage";
 import { createTableActions } from "~/lib/tableActions";
-import { FULL_PAGES_TABLE } from "~/lib/tableNames";
 import { createUndoStack } from "~/lib/undoStack";
 
 export const useNotebookStore = defineStore("notebook", () => {
   const haexVault = useHaexVaultStore();
-  const spaces = useSpacesStore();
 
   // Current notebook
   const currentNotebook = ref<SelectNotebook | null>(null);
@@ -208,25 +206,6 @@ export const useNotebookStore = defineStore("notebook", () => {
 
     await db.insert(pages).values({ id: pageId, notebookId: currentNotebook.value.id, pageNumber, template: tmpl });
 
-    // Auto-share the new page if the whole notebook is shared (space_id set).
-    // groupId = notebookId is the invariant used when sharing (see spaces store).
-    if (currentNotebook.value.spaceId) {
-      try {
-        await haexVault.client.spaces.assignAsync([
-          {
-            tableName: FULL_PAGES_TABLE,
-            rowPks: JSON.stringify({ id: pageId }),
-            spaceId: currentNotebook.value.spaceId,
-            groupId: currentNotebook.value.id,
-          },
-        ]);
-      } catch (err) {
-        // Roll back rather than leave a page silently unshared in a fully-shared notebook.
-        await db.delete(pages).where(eq(pages.id, pageId));
-        throw err;
-      }
-    }
-
     const allPages = await listActivePagesAsync(db, currentNotebook.value.id);
     currentPages.value = allPages;
 
@@ -373,12 +352,6 @@ export const useNotebookStore = defineStore("notebook", () => {
   const restorePageAsync = async (pageId: string) => {
     const db = haexVault.orm;
     if (!db || !currentNotebook.value) return;
-
-    // Beim Teilen eines ganzen Notizbuchs bleiben Seiten im Papierkorb außen vor;
-    // wiederhergestellt gehört die Seite wieder in den Space. Erst teilen, damit
-    // ein Fehler keine ungeteilte Seite in einem geteilten Notizbuch hinterlässt.
-    const spaceId = currentNotebook.value.spaceId;
-    if (spaceId) await spaces.sharePagesWithSpaceAsync(currentNotebook.value.id, [pageId], spaceId);
 
     // Restore: clear deletedAt, set page number to end
     const nextPageNumber = currentPages.value.length;

@@ -41,7 +41,7 @@ interface LegacyTable {
  * stammen kann.
  */
 export interface LegacyPageRow {
-  /** Ungeprüft: die Zeile kann von einem anderen Gerät oder Space-Mitglied stammen. */
+  /** Ungeprüft: die Zeile kann von einem anderen Gerät stammen. */
   layers?: unknown;
   /** Ungeprüft, siehe `layers`. */
   background?: unknown;

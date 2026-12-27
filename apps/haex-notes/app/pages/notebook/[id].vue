@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useEventListener } from "@vueuse/core";
-import { ChevronLeft, ChevronRight, ChevronDown, Plus, ArrowLeft, Undo2, Redo2, X, Table2, RotateCw, Share2, Camera, FileDown, Crop, Sigma, Trash2 } from "@lucide/vue";
+import { ChevronLeft, ChevronRight, ChevronDown, Plus, ArrowLeft, Undo2, Redo2, X, Table2, RotateCw, Camera, FileDown, Crop, Sigma, Trash2 } from "@lucide/vue";
 import { DEFAULT_MARGINS, PAGE_TEMPLATES, templateLabel } from "~/utils/pageTemplates";
 import { marginsOf } from "~/lib/pageBackground";
 import type { PageTemplate, SelectPage } from "~/database/schemas";
@@ -29,8 +29,6 @@ const isLandscape = computed(() => {
   return !!doc && doc.width > doc.height;
 });
 
-// Per-page sharing (shares the currently open page)
-const sharePageId = ref<string | null>(null);
 const showPhotoImport = ref(false);
 const showPdfExport = ref(false);
 /** Das Rechteck, dessen Stelle ein Nahfoto neu liest; null beim Import einer ganzen Seite. */
@@ -45,14 +43,6 @@ watch(() => notebook.currentPage?.id, () => { pencilCase.pickingArea = false; })
 const togglePickingArea = () => {
   if (pencilCase.pickingArea) pencilCase.pickingArea = false;
   else pencilCase.startPickingArea();
-};
-const showSharePageDialog = computed({
-  get: () => sharePageId.value !== null,
-  set: (v) => { if (!v) sharePageId.value = null; },
-});
-const openSharePage = () => {
-  const id = notebook.currentPage?.id;
-  if (id) sharePageId.value = id;
 };
 
 // Trash preview
@@ -267,14 +257,6 @@ const addPage = async () => {
 
         <NotesPageAttachmentsMenu />
 
-        <!-- Share current page -->
-        <button
-          class="rounded p-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
-          :title="t('sharePage')"
-          @click="openSharePage"
-        >
-          <Share2 class="size-4" />
-        </button>
 
         <!-- Formel einfügen (Spec 046, FR-032) -->
         <button
@@ -332,12 +314,6 @@ const addPage = async () => {
 
     <NotesPaperNoteImportDialog v-model:open="showPhotoImport" :close-up-box="closeUpBox" />
     <NotesPdfExportDialog v-model:open="showPdfExport" />
-    <NotesShareDialog
-      v-if="sharePageId"
-      v-model:open="showSharePageDialog"
-      :notebook-id="(route.params.id as string)"
-      :page-id="sharePageId"
-    />
 
     <!-- Main area: Pencil Case + Page Canvas -->
     <div class="flex flex-1 min-h-0">
@@ -434,7 +410,6 @@ de:
   addFormula: Formel einfügen
   deleteSelected: Auswahl löschen
   toggleOrientation: Hoch-/Querformat
-  sharePage: Seite teilen
   resetZoom: Zoom zurücksetzen
   loadError: Notizbuch konnte nicht geöffnet werden
   retry: Erneut versuchen
@@ -453,7 +428,6 @@ en:
   addFormula: Insert formula
   deleteSelected: Delete selection
   toggleOrientation: Portrait/Landscape
-  sharePage: Share page
   resetZoom: Reset Zoom
   trashPreview: This page is in the trash
   restore: Restore
