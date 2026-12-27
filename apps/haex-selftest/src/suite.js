@@ -12,6 +12,10 @@ const CLOSE = 'extension_filesystem_close_stream'
 const ASK = 1004
 /** This device has no free paths (a phone). */
 const NO_FREE_PATHS = 8001
+/** How long past the deadline a running check may take, so that its own message can still arrive. */
+const GRACE_MS = 500
+/** How long closing a stream may take after the checks. */
+const CLOSE_MS = 1_000
 const DATA_SIZE = 1024 * 1024
 const PART = 4096
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
@@ -32,6 +36,28 @@ const said = (error) =>
   error && typeof error === 'object' && 'code' in error
     ? `${error.code}: ${error.message ?? ''}`.trim()
     : String(error)
+
+/** `work`, or a failed check when it has not ended after `ms`: a bridge call may never answer. */
+async function within(ms, work) {
+  let timer
+  const overdue = new Promise((_, reject) => {
+    timer = setTimeout(
+      () =>
+        reject(
+          new Outcome(
+            'failed',
+            'it did not end before the deadline of the suite',
+          ),
+        ),
+      ms,
+    )
+  })
+  try {
+    return await Promise.race([work, overdue])
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 /** Opens `path` as a stream; a question to the person is waited for until `deadline`. */
 async function openStream(env, path, deadline) {
@@ -190,10 +216,12 @@ function trackStreams(env) {
       },
     },
     release: async () => {
-      for (const streamId of open) {
-        // The suite's results count; a stream that does not close goes with the frame.
-        await env.request(CLOSE, { streamId }).catch(() => {})
-      }
+      // The suite's results count; a stream that does not close in time goes with the frame.
+      await Promise.all(
+        [...open].map((streamId) =>
+          within(CLOSE_MS, env.request(CLOSE, { streamId })).catch(() => {}),
+        ),
+      )
     },
   }
 }
@@ -201,7 +229,7 @@ function trackStreams(env) {
 /**
  * Runs `suite` and hands each result to `write` as it ends; returns how many were written. A
  * check whose `needs` did not pass is skipped, and so is every check once `deadline` (a time of
- * `env.now()`) has passed. Without the test files every check is not applicable. The rows are
+ * `env.now()`) has passed; a check still running then fails. Without the test files every check is not applicable. The rows are
  * numbered from `firstSeq`, since `seq` must be unique across all suites of a run.
  */
 export async function runSuite({
@@ -212,8 +240,8 @@ export async function runSuite({
   write,
   firstSeq = 1,
 }) {
-  const checks = SUITES[suite]?.(files ?? {})
-  if (!checks) return 0
+  if (!Object.hasOwn(SUITES, suite)) return 0
+  const checks = SUITES[suite](files ?? {})
   const passed = new Set()
   let seq = firstSeq - 1
   const tracked = trackStreams(env)
@@ -233,7 +261,10 @@ export async function runSuite({
         detail = `${check.needs} did not pass`
       } else {
         try {
-          await check.run(tracked.env, deadline)
+          await within(
+            deadline - started + GRACE_MS,
+            check.run(tracked.env, deadline),
+          )
           passed.add(check.id)
         } catch (error) {
           outcome = error instanceof Outcome ? error.outcome : 'failed'

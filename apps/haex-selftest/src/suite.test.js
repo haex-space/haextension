@@ -289,3 +289,35 @@ test('a result that cannot be written still closes the data stream', async () =>
   )
   assert.deepEqual(closedStreams(calls), ['tok-data'])
 })
+
+test('a name every object inherits is no suite', async () => {
+  for (const suite of ['__proto__', 'toString', 'constructor']) {
+    const rows = []
+    const count = await runSuite({
+      env: frame().env,
+      suite,
+      files: FILES,
+      deadline: 60_000,
+      write: async (row) => rows.push(row),
+    })
+    assert.equal(count, 0, suite)
+    assert.deepEqual(rows, [], suite)
+  }
+})
+
+test('a check that never ends fails at the deadline and the next ones are still written', async () => {
+  const { env, calls } = frame({
+    request: (method) =>
+      method === 'extension_filesystem_close_stream'
+        ? new Promise(() => {})
+        : undefined,
+  })
+  const { rows } = await run(env, { deadline: 20 })
+  const close = rows.find((r) => r.checkId === 'files.close')
+  assert.equal(close.outcome, 'failed')
+  assert.match(close.detail, /deadline/)
+  assert.equal(rows.length, 6)
+  assert.ok(
+    calls.some(([method]) => method === 'extension_filesystem_close_stream'),
+  )
+})
