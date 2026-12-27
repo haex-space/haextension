@@ -119,6 +119,11 @@ jobs:
           EXT_NAME: ${{ matrix.extension }}
         run: pnpm --filter "$EXT_NAME" build
 
+      - name: Run engine test
+        env:
+          EXT_NAME: ${{ matrix.extension }}
+        run: pnpm --filter "$EXT_NAME" run --if-present engine:test
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
