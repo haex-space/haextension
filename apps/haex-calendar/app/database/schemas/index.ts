@@ -20,17 +20,14 @@ const timestamps = {
     .$onUpdate(() => new Date()),
 };
 
-/**
- * Calendars — each calendar is either personal (spaceId=null) or shared (spaceId=Space UUID).
- * A shared calendar IS a Space (1:1 mapping).
- */
+/** Calendars, local or from a CalDAV account. */
 export const calendars = sqliteTable(
   tableName("calendars"),
   {
     id: text().primaryKey(),
     name: text().notNull(),
     color: text().notNull().default(DEFAULT_COLOR),
-    spaceId: text("space_id"), // null = personal, non-null = shared Space
+    spaceId: text("space_id"), // no longer used, kept because devices with an older version still sync it
     visible: integer({ mode: "boolean" }).notNull().default(true),
     caldavAccountId: text("caldav_account_id"),
     caldavPath: text("caldav_path"),

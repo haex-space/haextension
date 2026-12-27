@@ -14,12 +14,6 @@
         "operation": "read_write"
       }
     ],
-    "spaces": [
-      {
-        "target": "*",
-        "operation": "readWrite"
-      }
-    ],
     "notifications": [
       {
         "target": "*",
@@ -30,15 +24,15 @@
   "icon": "haextension/haex-calendar-logo.png",
   "singleInstance": true,
   "displayMode": "auto",
-  "description": "CalDAV-oriented calendar with sharing via Shared Spaces",
+  "description": "CalDAV-oriented calendar",
   "i18n": {
     "de": {
       "name": "Kalender",
-      "description": "CalDAV-Kalender mit Teilen über Shared Spaces"
+      "description": "CalDAV-Kalender"
     },
     "en": {
       "name": "Calendar",
-      "description": "CalDAV-oriented calendar with sharing via Shared Spaces"
+      "description": "CalDAV-oriented calendar"
     }
   }
 }

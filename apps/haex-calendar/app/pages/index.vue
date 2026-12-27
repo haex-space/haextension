@@ -80,11 +80,6 @@
             {{ t('menu.export') }}
           </ShadcnDropdownMenuItem>
           <ShadcnDropdownMenuSeparator />
-          <ShadcnDropdownMenuItem class="py-2.5 text-base" @click="handleShare">
-            <Share2 class="w-5 h-5 mr-2" />
-            {{ t('menu.share') }}
-          </ShadcnDropdownMenuItem>
-          <ShadcnDropdownMenuSeparator />
           <ShadcnDropdownMenuItem class="py-2.5 text-base" @click="router.push('/settings')">
             <Settings class="w-5 h-5 mr-2" />
             {{ t('menu.settings') }}
@@ -109,7 +104,6 @@
             :class="sidebarOpen ? 'p-3' : 'p-0'"
             @add-local="showCreateCalendar = true"
             @add-caldav="showCaldavDialog = true"
-            @share="openShareDialog"
             @delete="confirmDeleteCalendarId = $event"
           />
         </ShadcnScrollArea>
@@ -145,13 +139,6 @@
       v-model:open="eventDrawer.isOpen"
       :event-id="eventDrawer.eventId"
       :initial-values="eventDrawer.initialValues"
-    />
-
-    <!-- Share Calendar Dialog -->
-    <CalendarShareDialog
-      v-if="shareCalendarId"
-      v-model:open="showShareDialog"
-      :calendar-id="shareCalendarId"
     />
 
     <!-- CalDAV Account Dialog -->
@@ -207,7 +194,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
-  Share2,
   Upload,
 } from "@lucide/vue";
 import { watchDebounced, useMediaQuery } from "@vueuse/core";
@@ -383,24 +369,6 @@ function openIcsDialog(mode: "import" | "export") {
   showIcsDialog.value = true;
 }
 
-// Share dialog
-const shareCalendarId = ref<string | null>(null);
-const showShareDialog = computed({
-  get: () => shareCalendarId.value !== null,
-  set: (v) => { if (!v) shareCalendarId.value = null; },
-});
-
-function handleShare() {
-  // Open share dialog for the first calendar (toolbar menu)
-  const firstCalendar = calendarsStore.calendars[0];
-  if (!firstCalendar) return;
-  shareCalendarId.value = firstCalendar.id;
-}
-
-function openShareDialog(calendarId: string) {
-  shareCalendarId.value = calendarId;
-}
-
 // Delete confirmation
 const confirmDeleteCalendarId = ref<string | null>(null);
 const showDeleteConfirm = computed({
@@ -448,7 +416,6 @@ de:
   menu:
     import: Importieren (.ics)
     export: Exportieren (.ics)
-    share: Kalender teilen
     settings: Einstellungen
 en:
   toolbar:
@@ -471,6 +438,5 @@ en:
   menu:
     import: Import (.ics)
     export: Export (.ics)
-    share: Share calendar
     settings: Settings
 </i18n>
