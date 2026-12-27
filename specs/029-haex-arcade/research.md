@@ -100,7 +100,7 @@ Checked with prepared Gridlee files:
 
 **Measured**: a Gridlee state is 235 KB, 27 KB with gzip. States of large games are unknown; the size is measured with the first such game before the saving slice is finished, and a state above 8 MiB compressed is refused with a message rather than synced. The worst case is six such records per game, of which the automatic one is sent again after each pause.
 
-**What a game stores itself**: `nvram/<game>.nv`, `hi/<game>.hi` and `cfg/<game>.cfg` below the save folder. The core writes them when the game is unloaded, so the player unloads at every regular end. Closing the tab drops the frame at once. The option `autosave_hiscore` = `recursively` therefore lets the core write `hi` during the game too; `nvram` and `cfg` are written on unloading only.
+**What a game stores itself**: `nvram/<game>.nv`, `hi/<game>.hi` and `cfg/<game>.cfg` below the save folder. The core writes them when the game is unloaded, so the player unloads at every regular end. Closing the tab drops the frame at once. The option `autosave_hiscore` = `recursively` therefore lets the core write `hi` during the game too; `nvram` and `cfg` are written on unloading only. The page checks `hi` once a second and stores a change, so after an abrupt close at most about 18 seconds of high scores are missing at 60 frames per second.
 
 **Which games support states**: the core reports size 0 only for drivers marked `GAME_DOESNT_SERIALIZE`, and no driver is. Of 758 driver files 248 register state of their own; whether a state works in the others is not known. This is a limit of the core: starting anew stays possible, and nothing deletes a state by itself.
 

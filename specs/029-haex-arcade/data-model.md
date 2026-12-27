@@ -28,7 +28,7 @@ Rules: written with one upsert statement. Loaded only if `core_version` matches;
 | `data` | blob | the file as the core wrote it |
 | `saved_at` | text | ISO time |
 
-Rules: put back before a start; written after unloading, and `hi` also on a pause and, while the game runs, every 1,000 frames, only if the content changed, with the same kind of upsert. An empty `hi` file is never stored. If two devices wrote the same row before they synced, the later one stays as a whole (FR-022).
+Rules: put back before a start; written after unloading, and `hi` also on a pause and, while the game runs, whenever the content changed, checked once a second (the core writes it every 1,000 frames, so what is stored is at most about 18 seconds old at 60 frames per second), with the same kind of upsert. An empty `hi` file is never stored. If two devices wrote the same row before they synced, the later one stays as a whole (FR-022).
 
 ### `plays` (FR-007)
 

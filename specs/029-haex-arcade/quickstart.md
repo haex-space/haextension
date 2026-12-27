@@ -27,6 +27,6 @@ Then install the bundle in haex-vault.
 | 12 | Open on a phone | Says that it needs a computer | FR-030 |
 | 13 | Full screen, then the pause menu, a dialog and a save message | All are visible | FR-010, FR-014 |
 | 14 | Start a game with the gamepad as the first action after opening, then full screen | Sound and full screen, or the request for one key press | FR-014 |
-| 15 | Close the tab during a game; then close it anyway and open the game again | haex-vault asks; the state of the last pause is offered | FR-020 |
+| 15 | Close the tab during a game; then close it anyway and open the game again; with a game that keeps high scores, set one, play on for 20 s without a pause and close anyway | haex-vault asks; the state of the last pause is offered; the high score is still there | FR-020 |
 
 Steps 1, 2, 6, 8, 13 and 14 are repeated on Windows and macOS before a release. A larger game (Neo Geo, above 12 MiB) is needed once for FR-008, the pace and the size of states; the person who runs the test brings it.
