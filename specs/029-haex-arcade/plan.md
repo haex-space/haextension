@@ -37,7 +37,7 @@ The Spec Kit constitution of this repository is an unfilled template; the bindin
 | Files up to about 500 lines, one reason to change | yes, see the structure below |
 | Extend before building anew; graphify consulted | yes, see Reuse |
 | No secrets, no local absolute paths, references to other repositories pinned | yes; the core and the haex-vault contract are pinned to full commits |
-| `DESIGN.md` | There is none at the repository root. As in specs 024 to 027, `packages/haex-ui/DESIGN.md` applies. Its change in slice C is reviewed and merged by a person |
+| `DESIGN.md` | There is none at the repository root. As in specs 024 to 027, `packages/haex-ui/DESIGN.md` applies. Its changes in slices B and C are reviewed and merged by a person |
 | No agent self-reference | yes |
 
 No violations. **Re-check after the design**: unchanged.
@@ -94,8 +94,8 @@ Each slice is a pull request of its own and leaves `main` working. Nothing is re
 |---|---|---|
 | SDK | `openStream` and the other stream functions (haex-vault spec 109, T039 and T040), in `haex-space/vault-sdk`, then its release | an extension reads a file above 16 MiB |
 | A | Engine: build script, player, game table, engine test | the engine test passes in CI, and with Gridlee on a desktop |
-| B | US1: folder, list, playing with the keyboard, sound, full screen, pausing, messages for faulty files, about dialog, notice on phones. Includes the move into the layer | quickstart 1, 2, 3, 5, 11, 12 |
-| C | US2 and US3: search, recent games, left-out files; gamepads, combinations, menus by gamepad, set-up of unknown gamepads. Includes the two layer components | quickstart 4, 6, 7 |
+| B | US1: folder, list, playing with the keyboard, sound, full screen, pausing, messages for faulty files, about dialog, notice on phones. Includes the move into the layer and `UiKeyHint` | quickstart 1, 2, 3, 5, 11, 12 |
+| C | US2 and US3: search, recent games, left-out files; gamepads, combinations, menus by gamepad, set-up of unknown gamepads. Includes `UiLetterPad` | quickstart 4, 6, 7 |
 | D | US4: slots, automatic state, high scores, sync | quickstart 8, 9 |
 | E | US5: controls page, for all games and for one | quickstart 10 |
 | Release | Windows and macOS by hand, a large game, the operator's agreement to the licence reading | quickstart complete, FR-031 |
