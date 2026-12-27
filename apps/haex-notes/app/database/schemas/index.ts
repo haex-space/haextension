@@ -28,7 +28,7 @@ export const notebooks = sqliteTable(
     coverImage: text("cover_image"),
     /** Default page orientation */
     defaultOrientation: text("default_orientation").notNull().default("portrait"),
-    /** Non-null = "entire notebook shared into this space; future pages inherit" */
+    /** No longer used. Kept because devices with an older version still sync it. */
     spaceId: text("space_id"),
     ...timestamps,
   }

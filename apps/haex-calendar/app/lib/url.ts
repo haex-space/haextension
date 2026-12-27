@@ -2,7 +2,7 @@ const ALLOWED_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
 
 /**
  * The URL if it is safe to render as a link. Event URLs come from CalDAV
- * servers, imported files and shared spaces, so `javascript:`/`data:` and
+ * servers and imported files, so `javascript:`/`data:` and
  * other schemes are dropped.
  */
 export function safeExternalUrl(url: string | null | undefined): string | null {

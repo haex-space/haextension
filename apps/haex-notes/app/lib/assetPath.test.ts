@@ -40,7 +40,7 @@ describe("assetRelPath", () => {
   });
 
   it("rejects a hash that is not 64 lowercase hex characters", () => {
-    // Asset-Zeilen kommen auch aus Shared Spaces; der Hash darf den Pfad nicht verlassen.
+    // Asset-Zeilen kommen auch von anderen Geräten; der Hash darf den Pfad nicht verlassen.
     expect(() => assetRelPath("../../../../home/u/secret", "txt")).toThrow();
     expect(() => assetRelPath(HASH.toUpperCase(), "pdf")).toThrow();
     expect(() => assetRelPath("abcdef1234", "pdf")).toThrow();

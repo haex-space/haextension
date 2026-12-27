@@ -83,13 +83,6 @@
         >
           <TriangleAlert class="w-4 h-4" />
         </span>
-        <span
-          v-if="cal.spaceId"
-          class="text-muted-foreground"
-          :title="t('sidebar.shared')"
-        >
-          <Users class="w-4 h-4" />
-        </span>
 
         <!-- Calendar context menu -->
         <ShadcnDropdownMenu v-model:open="calendarMenuOpen[cal.id]">
@@ -105,10 +98,6 @@
             <ShadcnDropdownMenuItem v-if="cal.caldavAccountId" @click="syncCalendar(cal.id)">
               <RefreshCw class="w-4 h-4 mr-2" />
               {{ t('sidebar.syncNow') }}
-            </ShadcnDropdownMenuItem>
-            <ShadcnDropdownMenuItem @click="emit('share', cal.id)">
-              <Share2 class="w-4 h-4 mr-2" />
-              {{ t('sidebar.share') }}
             </ShadcnDropdownMenuItem>
             <ShadcnDropdownMenuItem @click="startRenameCalendar(cal)">
               <Pencil class="w-4 h-4 mr-2" />
@@ -153,10 +142,8 @@ import {
   Pencil,
   Plus,
   RefreshCw,
-  Share2,
   Trash2,
   TriangleAlert,
-  Users,
 } from "@lucide/vue";
 import { CalendarDate, type DateValue } from "@internationalized/date";
 import { onClickOutside } from "@vueuse/core";
@@ -165,7 +152,6 @@ import { ON_CALENDAR_COLOR, PRESET_COLORS } from "~/lib/colors";
 const emit = defineEmits<{
   "add-local": [];
   "add-caldav": [];
-  share: [calendarId: string];
   delete: [calendarId: string];
 }>();
 
@@ -257,9 +243,7 @@ de:
     addCalendar: Kalender erstellen
     addLocal: Lokaler Kalender
     addCaldav: CalDAV-Account
-    shared: Geteilt
     remote: CalDAV
-    share: Teilen
     rename: Umbenennen
     color: Farbe
     delete: Löschen
@@ -271,9 +255,7 @@ en:
     addCalendar: Create calendar
     addLocal: Local calendar
     addCaldav: CalDAV account
-    shared: Shared
     remote: CalDAV
-    share: Share
     rename: Rename
     color: Color
     delete: Delete

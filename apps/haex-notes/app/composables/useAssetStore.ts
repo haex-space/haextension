@@ -84,8 +84,8 @@ export function useAssetStore() {
    * Liest die Bytes eines Assets — oder null, wenn die Datei nicht (mehr) da ist.
    *
    * Fehlende Dateien sind der Normalfall, nicht der Fehlerfall: der Ordner kann
-   * verschoben worden sein, oder die Seite kam über einen Shared Space von einem
-   * Gerät, auf dem die Datei liegt. Aufrufer zeichnen dann einen Platzhalter.
+   * verschoben worden sein, oder die Seite kam von einem anderen Gerät, auf
+   * dem die Datei liegt. Aufrufer zeichnen dann einen Platzhalter.
    */
   async function readAsync(assetId: string): Promise<Uint8Array | null> {
     const asset = await metaAsync(assetId);

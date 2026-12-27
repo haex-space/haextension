@@ -11,13 +11,7 @@
       }
     ],
     "shell": [],
-    "http": [],
-    "spaces": [
-      {
-        "target": "*",
-        "operation": "readWrite"
-      }
-    ]
+    "http": []
   },
   "icon": "haextension/haex-notes-logo.png",
   "singleInstance": true,

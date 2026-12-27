@@ -34,7 +34,7 @@ export function extensionFor(mimeType: string, fileName?: string): string {
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 
 /**
- * Asset-Zeilen können aus einem Shared Space stammen. Weil der Hash den
+ * Asset-Zeilen können von einem anderen Gerät stammen. Weil der Hash den
  * Dateipfad bildet, muss er geprüft werden, bevor er ihn verlassen könnte.
  */
 export function isSha256Hex(value: string): boolean {

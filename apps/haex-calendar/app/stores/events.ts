@@ -5,7 +5,6 @@ import {
   type InsertEvent,
   type SelectEvent,
 } from "~/database/schemas";
-import { FULL_CALENDARS_TABLE, FULL_EVENTS_TABLE } from "~/stores/calendars";
 import {
   addDays,
   daysBetween,
@@ -248,26 +247,6 @@ export const useEventsStore = defineStore("events", () => {
 
     if (reminderOffsets && reminderOffsets.length > 0) {
       await replaceEventRemindersAsync(id, reminderOffsets);
-    }
-
-    // Auto-assign to shared spaces if the calendar is shared
-    try {
-      const calendarAssignments = await haexVault.client.spaces.getAssignmentsAsync(
-        FULL_CALENDARS_TABLE,
-        JSON.stringify({ id: data.calendarId }),
-      );
-      if (calendarAssignments.length > 0) {
-        await haexVault.client.spaces.assignAsync(
-          calendarAssignments.map((assignment) => ({
-            tableName: FULL_EVENTS_TABLE,
-            rowPks: JSON.stringify({ id }),
-            spaceId: assignment.spaceId,
-            groupId: assignment.groupId,
-          })),
-        );
-      }
-    } catch (err) {
-      console.warn("[haex-calendar] Failed to auto-assign event to space:", err);
     }
 
     // Push to CalDAV server if this is a remote calendar
