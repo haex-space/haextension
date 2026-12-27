@@ -1,0 +1,9 @@
+{
+  "dev": {
+    "port": 4013,
+    "host": "localhost"
+  },
+  "build": {
+    "distDir": "dist"
+  }
+}

@@ -64,3 +64,7 @@ apps/haex-doom/engine/.build/
 
 # Bytecode written by the code-checks hooks
 .code-checks/__pycache__/
+
+# haex-arcade build output (engine) and engine build cache
+apps/haex-arcade/public/engine/
+apps/haex-arcade/engine/.build/
