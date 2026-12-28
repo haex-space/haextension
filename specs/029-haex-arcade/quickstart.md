@@ -30,3 +30,25 @@ Then install the bundle in haex-vault.
 | 15 | Close the tab during a game; then close it anyway and open the game again; with a game that keeps high scores, set one, play on for 20 s without a pause and close anyway | haex-vault asks; the state of the last pause is offered; the high score is still there | FR-020 |
 
 Steps 1, 2, 6, 8, 13 and 14 are repeated on Windows and macOS before a release. A larger game (Neo Geo, above 12 MiB) is needed once for FR-008, the pace and the size of states; the person who runs the test brings it.
+
+## Results
+
+### Linux, 2026-12-28 (T033)
+
+haex-vault debug build, extension loaded as a development extension from the static build, Gridlee, keyboard and mouse.
+
+| # | Result |
+|---|---|
+| 1 | Passed. Choose folder, start, 5, 1, play. The audio context runs and the app has its own output stream; nobody listened to it |
+| 2 | Passed, 60.1 frames per second |
+| 3 | Passed. haex-vault asked for the folder once, then the list appeared without a question |
+| 5 | Passed. The three messages and the missing `neogeo.zip`, which was named for `mslug.zip` |
+| 11 | Passed, checksum unchanged |
+| 12 | Not tried on a phone; only the platform check has a unit test |
+| 13 | Failed. haex-vault's extension frame refuses full screen (`document.fullscreenEnabled` is false): `allow="fullscreen"` does not apply to a sandboxed frame, `allow="fullscreen *"` does. The full screen button is hidden |
+
+Also checked: the game pauses when the window loses focus and continues when it returns; haex-vault asks before closing during a game.
+
+Not tried: Windows and macOS, a gamepad (including the `window.focus()` probe), a game with a rotated picture.
+
+A haex-vault binary started outside its packaging needs the GStreamer plugins in `GST_PLUGIN_SYSTEM_PATH_1_0`; without them no audio context starts anywhere in the app.

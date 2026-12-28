@@ -1,0 +1,97 @@
+<script setup lang="ts">
+import { Maximize, Minimize, Volume2, VolumeX } from "@lucide/vue";
+import type { Layout } from "~/lib/layout";
+import type { SoundSettings } from "~/lib/settings";
+
+/** The menu of a game the person paused (FR-011). Closing it goes on with the game. */
+const props = defineProps<{
+  open: boolean;
+  title: string;
+  sound: SoundSettings;
+  layout: Layout;
+  fps: number;
+  canFullscreen: boolean;
+  fullscreen: boolean;
+  /** Sample ZIPs the game can use that are not in `samples`. */
+  missingSamples: string[];
+}>();
+
+const emit = defineEmits<{
+  resume: [];
+  restart: [];
+  end: [];
+  sound: [value: SoundSettings];
+  fullscreen: [];
+}>();
+
+const { t } = useI18n();
+
+const volume = computed({
+  get: () => [Math.round(props.sound.volume * 100)],
+  set: ([percent]) => emit("sound", { ...props.sound, volume: (percent ?? 0) / 100 }),
+});
+</script>
+
+<template>
+  <ShadcnDialog :open="open" @update:open="(value: boolean) => !value && emit('resume')">
+    <ShadcnDialogContent :close-label="t('resume')">
+      <ShadcnDialogHeader>
+        <ShadcnDialogTitle>{{ title }}</ShadcnDialogTitle>
+        <ShadcnDialogDescription>{{ t("paused") }}</ShadcnDialogDescription>
+      </ShadcnDialogHeader>
+
+      <div class="flex flex-col gap-2">
+        <ShadcnButton autofocus @click="emit('resume')">{{ t("resume") }}</ShadcnButton>
+        <ShadcnButton variant="secondary" @click="emit('restart')">{{ t("restart") }}</ShadcnButton>
+        <ShadcnButton v-if="canFullscreen" variant="secondary" @click="emit('fullscreen')">
+          <Minimize v-if="fullscreen" />
+          <Maximize v-else />
+          {{ fullscreen ? t("leaveFullscreen") : t("fullscreen") }}
+        </ShadcnButton>
+        <ShadcnButton variant="secondary" @click="emit('end')">{{ t("end") }}</ShadcnButton>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <ShadcnButton variant="ghost" :aria-label="sound.muted ? t('unmute') : t('mute')" :title="sound.muted ? t('unmute') : t('mute')" @click="emit('sound', { ...sound, muted: !sound.muted })">
+          <VolumeX v-if="sound.muted" />
+          <Volume2 v-else />
+        </ShadcnButton>
+        <ShadcnSlider v-model="volume" :max="100" :step="5" :aria-label="t('volume')" class="flex-1" />
+      </div>
+
+      <ArcadeKeyHints :layout="layout" />
+
+      <div class="text-xs text-muted-foreground">
+        <p>{{ t("fps", { fps: fps ? fps.toFixed(1) : "–" }) }}</p>
+        <p v-if="missingSamples.length">{{ t("samples", { files: missingSamples.join(", ") }) }}</p>
+      </div>
+    </ShadcnDialogContent>
+  </ShadcnDialog>
+</template>
+
+<i18n lang="yaml">
+de:
+  paused: Pause
+  resume: Weiter
+  restart: Neu starten
+  fullscreen: Vollbild
+  leaveFullscreen: Vollbild beenden
+  end: Spiel beenden
+  mute: Ton aus
+  unmute: Ton an
+  volume: Lautstärke
+  fps: "Bilder pro Sekunde: {fps}"
+  samples: "Für manche Töne fehlen Dateien im Ordner samples: {files}"
+en:
+  paused: Paused
+  resume: Resume
+  restart: Restart
+  fullscreen: Full screen
+  leaveFullscreen: Leave full screen
+  end: End game
+  mute: Mute
+  unmute: Unmute
+  volume: Volume
+  fps: "Frames per second: {fps}"
+  samples: "Files for some sounds are missing in the folder samples: {files}"
+</i18n>

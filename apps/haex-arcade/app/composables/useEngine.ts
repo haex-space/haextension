@@ -5,6 +5,7 @@ import { createRun, type Run, type RunState } from "~/lib/engine/loop";
 import { startProblem, type StartProblem } from "~/lib/engine/messages";
 import { createSound, type Sound } from "~/lib/engine/sound";
 import type { GameFiles } from "~/lib/library";
+import type { Shape } from "~/lib/screen";
 import type { SoundSettings } from "~/lib/settings";
 
 export type EngineState = "idle" | "loading" | RunState;
@@ -19,6 +20,7 @@ const instance = createEngineLoader(
 const state = ref<EngineState>("idle");
 const problem = shallowRef<StartProblem | null>(null);
 const fps = ref(0);
+const shape = shallowRef<Shape | null>(null);
 const input = createInput();
 
 let run: Run | null = null;
@@ -76,6 +78,7 @@ export function useEngine() {
         state.value = "failed";
         return;
       }
+      shape.value = { aspect: player.aspect(), rotation: player.rotation() };
       sound = createSound(context, settings);
       run = createRun(player, sound, input, {
         draw: (picture) => {
@@ -115,6 +118,7 @@ export function useEngine() {
     state: readonly(state),
     problem: shallowReadonly(problem),
     fps: readonly(fps),
+    shape: shallowReadonly(shape),
     input,
     loadAsync,
     resume: () => run?.start(),
