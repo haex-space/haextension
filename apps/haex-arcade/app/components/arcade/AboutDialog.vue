@@ -10,18 +10,20 @@ const REPOSITORY = "https://github.com/haex-space/haextension";
 const version = computed(() => $haexVault?.client.extensionInfo?.version);
 const file = ref<string | null>(null);
 const text = ref("");
+let request = 0;
 
 async function showAsync(name: string) {
+  const current = ++request;
   file.value = name;
   text.value = "";
   try {
     const answer = await fetch(new URL(`licenses/${name}`, document.baseURI).href);
     if (!answer.ok) throw new Error(String(answer.status));
     const content = await answer.text();
-    if (file.value === name) text.value = content;
+    if (current === request) text.value = content;
   } catch (error) {
     console.error(`[haex-arcade] ${name} cannot be read:`, error);
-    if (file.value === name) text.value = t("unreadable");
+    if (current === request) text.value = t("unreadable");
   }
 }
 

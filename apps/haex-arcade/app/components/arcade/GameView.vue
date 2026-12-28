@@ -95,18 +95,23 @@ function restart() {
 
 function changeSound(value: typeof settings.sound) {
   engine.setSound(value);
-  settings.setSoundAsync(value).catch((error: unknown) => console.error("[haex-arcade] The volume cannot be saved:", error));
+  settings.setSoundAsync(value).catch((error: unknown) => {
+    engine.setSound(settings.sound);
+    console.error("[haex-arcade] The volume cannot be saved:", error);
+  });
 }
 
 // In the capture phase, so an open menu is seen before its dialog handles Escape.
 function onKeydown(event: KeyboardEvent) {
-  if (!started.value || menu.value || showProblem.value) return;
-  if (audioBlocked.value) unlockSound();
+  if (menu.value) return;
   if (event.code === "Escape") {
     event.preventDefault();
-    openMenu();
+    if (!started.value || showProblem.value) emit("leave");
+    else openMenu();
     return;
   }
+  if (!started.value || showProblem.value) return;
+  if (audioBlocked.value) unlockSound();
   if (engine.state.value !== "running" || hasModifier(event)) return;
   const action = actionOfKey(layout, event.code);
   if (!action) return;
