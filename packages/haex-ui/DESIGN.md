@@ -78,9 +78,6 @@ Use the layer's components before drawing your own: the `Shadcn*` primitives, an
 - `UiEntityTile`: a tile for a single thing with an optional switch. The switch is offered only when the thing can be
   operated; otherwise its state is a badge. `primary` marks what is on, `muted` what is unavailable, and a dimmed tile
   may be out of date. It never changes its own state: the owner passes the confirmed state back.
-- `UiKeyHint`: a key or gamepad control with what it does, as one item of a hint bar or a settings row. The control is
-  drawn as a key; a symbol a screen reader would not say as meant (an arrow, a face button) gets its spoken name. It is
-  information, not a control, and shows only what works at that moment.
 - `UiRoomCard`: a collapsible group of tiles under a title with their number; the header is the control, and it is
   expanded by default.
 - **A missing building block is added to the layer first and then used everywhere**, not rebuilt locally in an app.
