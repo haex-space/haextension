@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core'
-import { resumeIfSuspended } from '~/lib/audioUnlock'
+import { resumeIfSuspended } from '#haex-ui/lib/audioUnlock'
 
 const { t } = useI18n()
 const engine = useEngine()

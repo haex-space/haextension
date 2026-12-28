@@ -1,7 +1,9 @@
+import { onBeforeUnmount, onMounted, readonly, ref, type Ref } from "vue";
+
 /**
- * Fullscreen for the game (FR-010). `document.fullscreenEnabled` is false in a frame that is not
- * allowed to, and a refused request switches the option off, so the button simply disappears
- * where it cannot work (an Android WebView may refuse). Esc leaves fullscreen by itself.
+ * Fullscreen for one element of the page. `document.fullscreenEnabled` is false in a frame that
+ * is not allowed to, so the button is not offered there. A refused request leaves the button, as
+ * the next one may be granted. Esc leaves fullscreen by itself.
  */
 export function useFullscreen(target: Ref<HTMLElement | null>) {
   const available = ref(
@@ -20,8 +22,8 @@ export function useFullscreen(target: Ref<HTMLElement | null>) {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await target.value?.requestFullscreen();
-    } catch {
-      available.value = false;
+    } catch (error) {
+      console.warn("[haex-ui] Full screen was refused:", error);
     }
   }
 

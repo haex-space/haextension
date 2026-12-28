@@ -28,6 +28,8 @@ export default defineNuxtConfig({
   ],
 
   alias: {
+    // For app code: there `@` is the app itself.
+    '#haex-ui': __dirname,
     '@/lib/utils': resolve(__dirname, './lib/utils'),
     '@/components/shadcn': resolve(__dirname, './components/shadcn'),
   },

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { unlockAudio } from '~/lib/audioUnlock'
+import { unlockAudio } from '#haex-ui/lib/audioUnlock'
 import { setConfigValue, widescreenFor } from '~/lib/engineConfig'
 import { parseSavePath, saveDescription } from '~/lib/saveStore'
 import { takeNetAudio } from '~/lib/netAudio'

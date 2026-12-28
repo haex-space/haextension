@@ -1,4 +1,4 @@
-import { unlockAudio } from "~/lib/audioUnlock";
+import { unlockAudio } from "#haex-ui/lib/audioUnlock";
 
 /**
  * The audio context of the next netgame. Guests learn that the game starts from a message, not
