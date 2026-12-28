@@ -85,12 +85,12 @@ description: "Task list for haex-arcade"
 
 ### Storage and engine
 
-- [ ] T020 [US1] `app/database/schemas/index.ts` with `local_settings_no_sync`, its migration, and `app/stores/haexvault.ts` (registers the migrations, reports when ready)
-- [ ] T021 [US1] `app/stores/settings.ts`: reads and writes the keys of the data model tolerantly (an invalid field falls back to its default); in this story `folder` and `sound`. Parsing in `app/lib/settings.ts` with its test
-- [ ] T022 [US1] `app/lib/engine/load.ts`: unpack and compile the module once, create one instance per game, make `/roms`, `/save`, `/system`, read the ROM and sample files with `openStream` and `fetch` and always close the stream (FR-003: nothing is written to the folder)
-- [ ] T023 [US1] `app/lib/engine/sound.ts`: queue the frames' sound as buffers on the unlocked `AudioContext`, with volume and mute, and silence on pause
-- [ ] T024 [US1] `app/composables/useEngine.ts`: the states `loading`, `running`, `paused`, `ended`, `failed` of the data model; frame loop with `requestAnimationFrame`, drawing, input before each frame, measured frame rate, pause, restart, end with `player_unload`; one game at a time (FR-018); counts the frames of the start-up notice ([contracts/engine.md](contracts/engine.md)); registers a `beforeunload` guard while a game runs; an engine crash ends in `failed` with a message, and the list still works
-- [ ] T025 [US1] `app/stores/library.ts`: choose the folder with `selectFolder`, read it with `readDir`, refresh; check the permission without a question first (`checkFilesystemAsync`) and show a button if haex-vault would ask; separate states for no folder, folder not found and permission refused; after a refusal ask again only when the person acts
+- [x] T020 [US1] `app/database/schemas/index.ts` with `local_settings_no_sync`, its migration, and `app/stores/haexvault.ts` (registers the migrations, reports when ready)
+- [x] T021 [US1] `app/stores/settings.ts`: reads and writes the keys of the data model tolerantly (an invalid field falls back to its default); in this story `folder` and `sound`. Parsing in `app/lib/settings.ts` with its test
+- [x] T022 [US1] `app/lib/engine/load.ts`: unpack and compile the module once, create one instance per game, make `/roms`, `/save`, `/system`, read the ROM and sample files with `openStream` and `fetch` and always close the stream (FR-003: nothing is written to the folder)
+- [x] T023 [US1] `app/lib/engine/sound.ts`: queue the frames' sound as buffers on the unlocked `AudioContext`, with volume and mute, and silence on pause
+- [x] T024 [US1] `app/composables/useEngine.ts`: the states `loading`, `running`, `paused`, `ended`, `failed` of the data model; frame loop with `requestAnimationFrame`, drawing, input before each frame, measured frame rate, pause, restart, end with `player_unload`; one game at a time (FR-018); counts the frames of the start-up notice ([contracts/engine.md](contracts/engine.md)); registers a `beforeunload` guard while a game runs; an engine crash ends in `failed` with a message, and the list still works
+- [x] T025 [US1] `app/stores/library.ts`: choose the folder with `selectFolder`, read it with `readDir`, refresh; check the permission without a question first (`checkFilesystemAsync`) and show a button if haex-vault would ask; separate states for no folder, folder not found and permission refused; after a refusal ask again only when the person acts
 
 ### Screens
 
