@@ -41,12 +41,17 @@ export const useSettingsStore = defineStore("settings", () => {
     return loading;
   }
 
+  /** A read that is still on its way must not undo a change. A failed one does not stop it. */
+  const afterReadAsync = () => loading?.catch(() => {});
+
   async function setFolderAsync(path: string) {
+    await afterReadAsync();
     folder.value = path;
     await writeAsync("folder", path);
   }
 
   async function setSoundAsync(value: SoundSettings) {
+    await afterReadAsync();
     sound.value = value;
     await writeAsync("sound", value);
   }

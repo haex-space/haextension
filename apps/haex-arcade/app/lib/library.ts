@@ -94,16 +94,21 @@ export async function filesOfGame(game: Game, entries: Entry[], readDir: ReadDir
   for (const disk of game.disks) {
     for (const folder of diskFolders) {
       const entry = byName(folder.entries, `${disk}.chd`);
-      if (!entry) continue;
+      if (!entry?.isFile) continue;
       files.disks.push({ game: folder.name, entry });
       break;
     }
   }
 
-  const samples = game.samples.length ? await contentOf("samples") : [];
+  // Samples are optional: a folder that cannot be read does not stop the game.
+  const unreadable = (error: unknown): Entry[] => {
+    console.warn("[haex-arcade] The samples cannot be read:", error);
+    return [];
+  };
+  const samples = game.samples.length ? await contentOf("samples").catch(unreadable) : [];
   for (const name of game.samples) {
     const entry = byName(samples, `${name}.zip`);
-    if (entry) files.samples.push(entry);
+    if (entry?.isFile) files.samples.push(entry);
     else files.missingSamples.push(`${name}.zip`);
   }
   return files;

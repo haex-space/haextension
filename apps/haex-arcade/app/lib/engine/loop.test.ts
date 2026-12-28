@@ -24,7 +24,8 @@ function setup() {
       callback?.((now += 1000 / 60));
     }
   };
-  return { run, player, sound, states, draw, waiting: () => pending !== null };
+  const at = (time: number) => (now = time);
+  return { run, player, sound, states, draw, at, waiting: () => pending !== null };
 }
 
 describe("createRun", () => {
@@ -37,8 +38,10 @@ describe("createRun", () => {
     expect(run.noticeOver()).toBe(true);
     expect(player.frame).toHaveBeenCalledTimes(481);
     expect(run.fps()).toBeGreaterThan(59);
+    // A restart resets the machine only; the core does not show the notice again.
     run.restart();
-    expect(run.noticeOver()).toBe(false);
+    expect(player.reset).toHaveBeenCalledTimes(1);
+    expect(run.noticeOver()).toBe(true);
   });
 
   it("goes on by itself only after a pause the page caused", () => {
@@ -54,6 +57,15 @@ describe("createRun", () => {
     run.pause("page");
     run.pageReturned();
     expect(run.state()).toBe("running");
+  });
+
+  it("stays paused if the person pauses while the page has paused it", () => {
+    const { run } = setup();
+    run.start();
+    run.pause("page");
+    run.pause("person");
+    run.pageReturned();
+    expect(run.state()).toBe("paused");
   });
 
   it("unloads once at the end and draws nothing afterwards", () => {
@@ -77,5 +89,33 @@ describe("createRun", () => {
     draw(1);
     expect(run.state()).toBe("failed");
     expect(waiting()).toBe(false);
+  });
+
+  it("measures the frame rate from the first drawing, also after a pause", () => {
+    const { run, draw, at } = setup();
+    at(60_000);
+    run.start();
+    draw(30);
+    expect(run.fps()).toBe(0);
+    draw(40);
+    expect(run.fps()).toBeGreaterThan(59);
+    run.pause("person");
+    at(120_000);
+    run.start();
+    expect(run.fps()).toBe(0);
+    draw(30);
+    expect(run.fps()).toBe(0);
+  });
+
+  it("does not run the time of a short pause", () => {
+    const { run, player, draw, at } = setup();
+    run.start();
+    draw(1);
+    run.pause("person");
+    at(200);
+    run.start();
+    player.frame.mockClear();
+    draw(1);
+    expect(player.frame).toHaveBeenCalledTimes(1);
   });
 });

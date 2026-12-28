@@ -12,7 +12,8 @@ export interface Host {
   draw(picture: ReturnType<Player["picture"]>): void;
   requestFrame(callback: (now: number) => void): number;
   cancelFrame(handle: number): void;
-  changed(state: RunState): void;
+  /** `error` is why the engine failed. */
+  changed(state: RunState, error?: unknown): void;
 }
 
 /** The core's copyright notice covers the picture for this long after a start. */
@@ -20,16 +21,17 @@ const NOTICE_S = 8;
 
 export function createRun(player: Player, sound: Sound, input: ReturnType<typeof createInput>, host: Host) {
   const fps = player.fps();
-  const pacer = createPacer(fps);
+  let pacer = createPacer(fps);
   let state: RunState = "paused";
   let cause: PauseCause | null = null;
   let handle: number | null = null;
   let frames = 0;
-  let measured = { since: 0, frames: 0, fps: 0 };
+  const unmeasured = () => ({ since: null as number | null, frames: 0, fps: 0 });
+  let measured = unmeasured();
 
-  function become(next: RunState) {
+  function become(next: RunState, error?: unknown) {
     state = next;
-    host.changed(next);
+    host.changed(next, error);
   }
 
   function stopLoop() {
@@ -43,7 +45,7 @@ export function createRun(player: Player, sound: Sound, input: ReturnType<typeof
   function fail(error: unknown) {
     console.error("[haex-arcade] The engine stopped:", error);
     stopLoop();
-    become("failed");
+    become("failed", error);
   }
 
   function step(now: number) {
@@ -58,7 +60,9 @@ export function createRun(player: Player, sound: Sound, input: ReturnType<typeof
       }
       if (due) host.draw(player.picture());
       frames += due;
-      measured.frames += due;
+      // The first drawing only marks where the measurement starts.
+      if (measured.since === null) measured.since = now;
+      else measured.frames += due;
       if (now - measured.since >= 1000) {
         measured = { since: now, frames: 0, fps: (measured.frames * 1000) / (now - measured.since) };
       }
@@ -77,11 +81,15 @@ export function createRun(player: Player, sound: Sound, input: ReturnType<typeof
     start() {
       if (state !== "paused") return;
       cause = null;
-      measured = { since: 0, frames: 0, fps: measured.fps };
+      // The time of the pause is neither played nor measured.
+      pacer = createPacer(fps);
+      measured = unmeasured();
       become("running");
       handle = host.requestFrame(step);
     },
     pause(why: PauseCause) {
+      // A pause of the person also holds a game the page had paused.
+      if (state === "paused" && why === "person") cause = why;
       if (state !== "running") return;
       cause = why;
       stopLoop();
@@ -95,7 +103,6 @@ export function createRun(player: Player, sound: Sound, input: ReturnType<typeof
       if (state === "ended" || state === "failed") return;
       try {
         player.reset();
-        frames = 0;
       } catch (error) {
         fail(error);
       }

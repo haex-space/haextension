@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildLibrary, filesOfGame, findArcadeFolder, type Entry, type Game, type ReadDir } from "./library";
 
 const file = (path: string): Entry => ({ name: path.split("/").pop()!, path, isFile: true, isDirectory: false });
@@ -57,5 +57,29 @@ describe("filesOfGame", () => {
     const readDir: ReadDir = () => Promise.reject(new Error("not expected"));
     const files = await filesOfGame(game("zoo"), [file("/r/zoo.zip"), dir("/r/samples")], readDir);
     expect(files.roms).toHaveLength(1);
+  });
+
+  it("takes no folder for a disk image or a sample ZIP", async () => {
+    const entries = [file("/r/jdreddb.zip"), dir("/r/jdreddb"), dir("/r/jdredd"), dir("/r/samples")];
+    const readDir = folders({
+      "/r/jdreddb": [dir("/r/jdreddb/jdreddb.chd")],
+      "/r/jdredd": [file("/r/jdredd/jdreddb.chd")],
+      "/r/samples": [dir("/r/samples/shared.zip")],
+    });
+    const files = await filesOfGame(clone, entries, readDir);
+    expect(files.disks).toEqual([{ game: "jdredd", entry: file("/r/jdredd/jdreddb.chd") }]);
+    expect(files.samples).toEqual([]);
+    expect(files.missingSamples).toEqual(["jdreddb.zip", "shared.zip"]);
+  });
+
+  it("goes on without samples if their folder cannot be read", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const readDir: ReadDir = async (path) => {
+      if (path === "/r/samples") throw new Error("denied");
+      return [];
+    };
+    const files = await filesOfGame(clone, [file("/r/jdreddb.zip"), dir("/r/samples")], readDir);
+    expect(files.roms).toHaveLength(1);
+    expect(files.missingSamples).toEqual(["jdreddb.zip", "shared.zip"]);
   });
 });

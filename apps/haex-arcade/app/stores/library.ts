@@ -10,6 +10,8 @@ export const useLibraryStore = defineStore("library", () => {
   const state = shallowRef<FolderState>({ kind: "none" });
   const isLoading = ref(false);
   let table: Promise<Game[]> | null = null;
+  let latest = 0;
+  let pending = 0;
 
   /** The core's table of games, built with the engine. */
   function tableAsync(): Promise<Game[]> {
@@ -25,11 +27,13 @@ export const useLibraryStore = defineStore("library", () => {
 
   /** `asked`: the person acted, so haex-vault may show its question. */
   async function refreshAsync(asked = true) {
+    const refresh = ++latest;
+    pending++;
     isLoading.value = true;
     try {
       await settings.loadAsync();
       const { client } = vault;
-      state.value = await readLibrary(
+      const read = await readLibrary(
         settings.folder,
         await tableAsync(),
         {
@@ -40,8 +44,10 @@ export const useLibraryStore = defineStore("library", () => {
         },
         asked,
       );
+      // An earlier refresh that ends late would show the folder of before.
+      if (refresh === latest) state.value = read;
     } finally {
-      isLoading.value = false;
+      isLoading.value = --pending > 0;
     }
   }
 

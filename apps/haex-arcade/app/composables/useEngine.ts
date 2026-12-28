@@ -23,6 +23,10 @@ const input = createInput();
 
 let run: Run | null = null;
 let sound: Sound | null = null;
+/** Counts the loads, so a load that was ended finds out. */
+let latest = 0;
+
+const unknownProblem = (error: unknown): StartProblem => ({ kind: "unknown", text: error instanceof Error ? error.message : String(error) });
 
 function draw(canvas: HTMLCanvasElement, picture: { width: number; height: number; pixels: Uint8Array }) {
   if (canvas.width !== picture.width || canvas.height !== picture.height) {
@@ -35,9 +39,10 @@ function draw(canvas: HTMLCanvasElement, picture: { width: number; height: numbe
 
 /** The frame gets no time to save when it is closed, so haex-vault is asked to ask first. */
 const guard = (event: BeforeUnloadEvent) => event.preventDefault();
-const onHidden = () => (document.hidden ? run?.pause("page") : run?.pageReturned());
 const onBlur = () => run?.pause("page");
 const onFocus = () => run?.pageReturned();
+/** A page that is visible again may still be without the focus. */
+const onHidden = () => (document.hidden ? onBlur() : document.hasFocus() && onFocus());
 
 function listen(on: boolean) {
   const change = on ? "addEventListener" : "removeEventListener";
@@ -57,11 +62,14 @@ export function useEngine() {
   async function loadAsync(name: string, files: GameFiles, canvas: HTMLCanvasElement, context: AudioContext, settings: SoundSettings) {
     if (state.value === "loading") return;
     end();
+    const load = ++latest;
     state.value = "loading";
     problem.value = null;
     try {
       const player = await instance();
+      if (load !== latest) return;
       const path = await putGameFiles(player, name, files, (source) => readFile(source, haexVault.client.filesystem));
+      if (load !== latest) return;
       const loaded = player.load(path);
       problem.value = startProblem(player.message(), loaded);
       if (!loaded) {
@@ -76,21 +84,27 @@ export function useEngine() {
         },
         requestFrame: (callback) => requestAnimationFrame(callback),
         cancelFrame: (handle) => cancelAnimationFrame(handle),
-        changed: (next) => {
+        changed: (next, error) => {
           state.value = next;
+          if (next === "failed") problem.value = unknownProblem(error);
           if (next === "ended" || next === "failed") listen(false);
         },
       });
       state.value = "paused";
       listen(true);
     } catch (error) {
+      if (load !== latest) return;
       console.error("[haex-arcade] The game did not start:", error);
-      problem.value = { kind: "unknown", text: error instanceof Error ? error.message : String(error) };
+      problem.value = unknownProblem(error);
       state.value = "failed";
     }
   }
 
   function end() {
+    if (state.value === "loading") {
+      latest++;
+      state.value = "idle";
+    }
     run?.end();
     sound?.close();
     run = null;

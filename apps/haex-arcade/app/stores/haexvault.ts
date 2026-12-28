@@ -13,6 +13,7 @@ export const useHaexVaultStore = defineStore("haexvault", () => {
   const orm = shallowRef<SqliteRemoteDatabase<typeof schema> | null>(null);
   const isReady = ref(false);
   let initializing: Promise<void> | null = null;
+  let isHooked = false;
 
   const getHaexVault = () => {
     const haexVault = nuxtApp.$haexVault;
@@ -32,11 +33,20 @@ export const useHaexVaultStore = defineStore("haexvault", () => {
   function initializeAsync(): Promise<void> {
     initializing ??= (async () => {
       const { client } = getHaexVault();
-      client.onSetup(registerMigrationsAsync);
-      orm.value = client.initializeDatabase(schema);
-      await client.setupComplete();
+      if (!isHooked) {
+        client.onSetup(registerMigrationsAsync);
+        isHooked = true;
+        orm.value = client.initializeDatabase(schema);
+        await client.setupComplete();
+      } else {
+        // The SDK keeps a failed setup for good, so another try goes past it.
+        await registerMigrationsAsync();
+      }
       isReady.value = true;
-    })();
+    })().catch((error) => {
+      initializing = null;
+      throw error;
+    });
     return initializing;
   }
 
