@@ -49,7 +49,7 @@ description: "Task list for haex-arcade"
 ### SDK (`haex-space/vault-sdk`, a pull request and release of its own)
 
 - [ ] T006 [P] Do T039 of haex-vault's spec 109 in `vault-sdk:`: `openStream`, `closeStream`, `openWrite`, `writeChunk`, `finishWrite`, `abortWrite` next to the existing filesystem functions, with types and tests, following `haex-space/haex-vault@aec7dcb2f8b738ff269ad653cd88e3da73851d29:specs/109-extension-file-streaming/contracts/bridge-methods.md`
-- [ ] T007 Do T040 of the same spec: document the functions in `vault-sdk:README.md`, then release the SDK by its own release process (a person merges the release pull request). Check with a small extension in haex-vault that a file above 16 MiB is read completely (compare checksums)
+- [x] T007 Do T040 of the same spec: document the functions in `vault-sdk:README.md`, then release the SDK by its own release process (a person merges the release pull request). Check with a small extension in haex-vault that a file above 16 MiB is read completely (compare checksums)
 
 ### Engine (slice A)
 
@@ -77,11 +77,11 @@ description: "Task list for haex-arcade"
 
 ### Logic, each with its test file beside it
 
-- [ ] T015 [P] [US1] `app/lib/library.ts`: find the arcade folder (`arcade` below the chosen folder, otherwise the folder itself if it holds ZIP files, FR-001), match ZIP names against the table without regard to case, return games sorted by title and the files left out with their reason; ignore other systems' folders; list the files a game needs, including disk images, and the sample ZIPs it can use from `samples` below the arcade folder, which are optional
-- [ ] T016 [P] [US1] `app/lib/layout.ts`: actions, default keys and default gamepad controls of [contracts/controls.md](contracts/controls.md), and the layout in effect from defaults, general and per-game changes
-- [ ] T017 [P] [US1] `app/lib/input.ts`: pressed state per player and action; a press lasts at least one frame; several sources of one action (direction pad and stick) do not release each other; presses with Ctrl, Alt or Meta are ignored; `releaseAll`
-- [ ] T018 [P] [US1] `app/lib/engine/messages.ts`: turns `player_message` into the cases of research R-7 (missing files by name, another version, damaged) and an "unknown" case that shows the core's text
-- [ ] T019 [P] [US1] `app/lib/engine/pace.ts`: how many frames are due at a given time for a frame rate; no catching up after a gap above 250 ms (research R-4)
+- [x] T015 [P] [US1] `app/lib/library.ts`: find the arcade folder (`arcade` below the chosen folder, otherwise the folder itself if it holds ZIP files, FR-001), match ZIP names against the table without regard to case, return games sorted by title and the files left out with their reason; ignore other systems' folders; list the files a game needs, including disk images, and the sample ZIPs it can use from `samples` below the arcade folder, which are optional
+- [x] T016 [P] [US1] `app/lib/layout.ts`: actions, default keys and default gamepad controls of [contracts/controls.md](contracts/controls.md), and the layout in effect from defaults, general and per-game changes
+- [x] T017 [P] [US1] `app/lib/input.ts`: pressed state per player and action; a press lasts at least one frame; several sources of one action (direction pad and stick) do not release each other; presses with Ctrl, Alt or Meta are ignored; `releaseAll`
+- [x] T018 [P] [US1] `app/lib/engine/messages.ts`: turns `player_message` into the cases of research R-7 (missing files by name, another version, damaged) and an "unknown" case that shows the core's text
+- [x] T019 [P] [US1] `app/lib/engine/pace.ts`: how many frames are due at a given time for a frame rate; no catching up after a gap above 250 ms (research R-4)
 
 ### Storage and engine
 

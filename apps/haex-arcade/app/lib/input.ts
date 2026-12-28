@@ -1,0 +1,52 @@
+/** What is pressed, per player and action; handed to the core before each frame (research R-5). */
+import { ACTIONS, LIBRETRO_ID, type Action, type Player } from "./layout";
+
+export interface Press {
+  player: Player;
+  id: number;
+  down: boolean;
+}
+
+export interface KeyPress {
+  ctrlKey: boolean;
+  altKey: boolean;
+  metaKey: boolean;
+}
+
+/** Keys with these modifiers belong to haex-vault, not to the game. */
+export const hasModifier = (event: KeyPress) => event.ctrlKey || event.altKey || event.metaKey;
+
+export function createInput() {
+  /** Which sources hold each action, so the stick does not release what the direction pad holds. */
+  const sources = new Map<string, Set<string>>();
+  /** Pressed since the last frame, so a short press is not lost between two frames. */
+  const pressed = new Set<string>();
+  const slot = (player: Player, action: Action) => `${player}:${action}`;
+
+  return {
+    press(player: Player, action: Action, source: string) {
+      const held = sources.get(slot(player, action)) ?? new Set();
+      sources.set(slot(player, action), held.add(source));
+      pressed.add(slot(player, action));
+    },
+    release(player: Player, action: Action, source: string) {
+      sources.get(slot(player, action))?.delete(source);
+    },
+    releaseAll() {
+      sources.clear();
+      pressed.clear();
+    },
+    /** The state of every button for the next frame. */
+    nextFrame(): Press[] {
+      const presses = ([0, 1] as const).flatMap((player) =>
+        ACTIONS.map((action) => ({
+          player,
+          id: LIBRETRO_ID[action],
+          down: pressed.has(slot(player, action)) || Boolean(sources.get(slot(player, action))?.size),
+        })),
+      );
+      pressed.clear();
+      return presses;
+    },
+  };
+}
