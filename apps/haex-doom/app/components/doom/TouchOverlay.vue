@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
-import { resumeIfSuspended } from '~/lib/audioUnlock'
+import { resumeIfSuspended } from '#haex-ui/lib/audioUnlock'
 import { buttonMask, joystickEvent, stickToAxes, swipeToTurn, type JoystickState, type StickAxes, type VirtualButton } from '~/lib/touchMapping'
 
 const EV_MOUSE = 2

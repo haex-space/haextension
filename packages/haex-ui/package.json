@@ -13,6 +13,7 @@
   "files": [
     "nuxt.config.ts",
     "components",
+    "composables",
     "lib",
     "plugins",
     "assets",

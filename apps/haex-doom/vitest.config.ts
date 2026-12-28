@@ -6,7 +6,7 @@ const app = fileURLToPath(new URL("./app", import.meta.url));
 export default defineConfig({
   // Tests import through the same aliases as the app.
   resolve: {
-    alias: { "~": app, "@": app },
+    alias: { "~": app, "@": app, "#haex-ui": fileURLToPath(new URL("../../packages/haex-ui", import.meta.url)) },
   },
   test: {
     globals: true,

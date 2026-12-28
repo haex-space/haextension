@@ -40,6 +40,9 @@ export default defineNuxtConfig({
 The layer's defaults are the haex look. A haextension keeps them; an app outside haex-vault may have its own, see
 below and [DESIGN.md](./DESIGN.md).
 
+`useFullscreen`, `useInputMode` and the `Ui*` and `Shadcn*` components are auto-imported. Other modules of the
+layer are imported through `#haex-ui`, such as `#haex-ui/lib/audioUnlock`.
+
 The `@source` line is required: Tailwind v4 does not scan `node_modules` on
 its own. Adjust the relative path to where your CSS file lives.
 

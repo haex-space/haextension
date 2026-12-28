@@ -1,3 +1,5 @@
+import { readonly, ref } from "vue";
+
 export type InputMode = "touch" | "pointer" | "keyboard" | "gamepad";
 
 const mode = ref<InputMode>("keyboard");
@@ -8,7 +10,7 @@ function startListening() {
   listening = true;
   if (window.matchMedia("(pointer: coarse)").matches) mode.value = "touch";
 
-  // Capture phase, so the engine's own listeners cannot hide the event from us.
+  // Capture phase, so the app's own listeners cannot hide the event from us.
   window.addEventListener("pointerdown", (event) => {
     mode.value = event.pointerType === "touch" ? "touch" : "pointer";
   }, true);
@@ -34,8 +36,8 @@ function gamepadGone() {
 }
 
 /**
- * The input the player used last (FR-016); the touch overlay shows only in touch mode. One
- * shared state per page, because there is only one player in front of it.
+ * The input the person used last: an app can show what fits it, such as touch controls or key
+ * hints. One shared state per page, because there is only one person in front of it.
  */
 export function useInputMode() {
   startListening();

@@ -3,9 +3,9 @@ interface AudioSessionNavigator {
 }
 
 /**
- * Creates the AudioContext the engine plays through, inside the user's start gesture
- * (research R-14). WKWebView only lets a context start from a gesture, and SDL2's Emscripten
- * audio reuses `Module.SDL2.audioContext` when it is already set.
+ * Creates the AudioContext a game plays through, inside the person's start gesture: WKWebView
+ * only lets a context start from a gesture. (SDL2's Emscripten audio reuses
+ * `Module.SDL2.audioContext` when it is already set.)
  */
 export function unlockAudio(): AudioContext {
   const session = (navigator as Navigator & AudioSessionNavigator).audioSession;
