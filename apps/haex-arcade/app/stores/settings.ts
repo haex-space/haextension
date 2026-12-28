@@ -45,14 +45,14 @@ export const useSettingsStore = defineStore("settings", () => {
 
   async function setFolderAsync(path: string) {
     await afterReadAsync();
-    folder.value = path;
     await writeAsync("folder", path);
+    folder.value = path;
   }
 
   async function setSoundAsync(value: SoundSettings) {
     await afterReadAsync();
-    sound.value = value;
     await writeAsync("sound", value);
+    sound.value = value;
   }
 
   return { folder, sound, loadAsync, setFolderAsync, setSoundAsync };
