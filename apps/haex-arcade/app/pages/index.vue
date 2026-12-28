@@ -1,3 +1,74 @@
+<script setup lang="ts">
+import { Monitor } from "@lucide/vue";
+import { unlockAudio } from "#haex-ui/lib/audioUnlock";
+import type { Game } from "~/lib/library";
+import { isPhone } from "~/lib/screen";
+
+/** The list, one running game and the dialogs; on a phone only a notice (FR-030). */
+const { t } = useI18n();
+const vault = useHaexVaultStore();
+const library = useLibraryStore();
+
+const platform = computed(() => vault.state.context?.platform);
+const phone = computed(() => isPhone(platform.value));
+const playing = shallowRef<{ game: Game; audio: AudioContext } | null>(null);
+const selected = ref<string | null>(null);
+const error = ref<string | null>(null);
+const about = ref(false);
+
+async function runAsync(action: () => Promise<void>) {
+  error.value = null;
+  try {
+    await action();
+  } catch (cause) {
+    console.error("[haex-arcade] The folder cannot be read:", cause);
+    error.value = cause instanceof Error ? cause.message : String(cause);
+  }
+}
+
+function play(game: Game) {
+  selected.value = game.name;
+  // Inside the person's action, or the context may not start.
+  playing.value = { game, audio: unlockAudio() };
+}
+
+// Nothing is read before the host said where the extension runs.
+watch(
+  () => vault.state.context,
+  (context, previous) => {
+    if (context && !previous && !phone.value) runAsync(() => library.refreshAsync(false));
+  },
+  { immediate: true },
+);
+</script>
+
 <template>
-  <main class="bg-background h-dvh" />
+  <main class="h-dvh bg-background text-foreground">
+    <div v-if="phone" class="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
+      <Monitor class="size-10 text-muted-foreground" />
+      <p class="max-w-sm">{{ t("needsComputer") }}</p>
+    </div>
+    <ArcadeGameView v-else-if="playing" :game="playing.game" :audio="playing.audio" @leave="playing = null" />
+    <template v-else>
+      <ArcadeGameList
+        :state="library.state"
+        :loading="library.isLoading"
+        :error="error"
+        :selected="selected"
+        @choose="runAsync(library.chooseFolderAsync)"
+        @refresh="runAsync(() => library.refreshAsync())"
+        @select="selected = $event"
+        @play="play"
+        @about="about = true"
+      />
+      <ArcadeAboutDialog v-model:open="about" />
+    </template>
+  </main>
 </template>
+
+<i18n lang="yaml">
+de:
+  needsComputer: Arcade braucht einen Computer mit Tastatur oder Gamepad. Auf dem Telefon läuft es nicht.
+en:
+  needsComputer: Arcade needs a computer with a keyboard or gamepad. It does not run on a phone.
+</i18n>

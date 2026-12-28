@@ -23,10 +23,9 @@ export const useSettingsStore = defineStore("settings", () => {
   async function writeAsync(key: string, value: unknown) {
     const orm = await database();
     const text = JSON.stringify(value);
-    await orm
-      .insert(localSettings)
-      .values({ key, value: text })
-      .onConflictDoUpdate({ target: localSettings.key, set: { value: text } });
+    // Not one upsert: haex-vault's SQL parser refuses the conflict column drizzle names.
+    await orm.insert(localSettings).values({ key, value: text }).onConflictDoNothing();
+    await orm.update(localSettings).set({ value: text }).where(eq(localSettings.key, key));
   }
 
   function loadAsync(): Promise<void> {

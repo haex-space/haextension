@@ -4,7 +4,7 @@ import { readonly, ref, shallowReadonly, shallowRef } from "vue";
 const player = {
   fps: () => 60, rate: () => 48000, frame: vi.fn(), press: vi.fn(), reset: vi.fn(), unload: vi.fn(),
   sound: () => new Int16Array(0), picture: () => ({ width: 1, height: 1, pixels: new Uint8Array(4) }),
-  load: vi.fn(() => true), message: () => "",
+  load: vi.fn(() => true), message: () => "", aspect: () => 0.75, rotation: () => 1,
 };
 let reading: (() => void)[] = [];
 let frame: ((now: number) => void) | null = null;
@@ -79,6 +79,14 @@ describe("useEngine", () => {
     focused = true;
     onVisibility();
     expect(engine.state.value).toBe("running");
+  });
+
+  it("tells how the picture of the loaded game lies", async () => {
+    const engine = useEngine();
+    const loading = load(engine);
+    await read();
+    await loading;
+    expect(engine.shape.value).toEqual({ aspect: 0.75, rotation: 1 });
   });
 
   it("says why a running game failed", async () => {

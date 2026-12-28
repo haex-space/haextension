@@ -1,3 +1,4 @@
+import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { describe, expect, it, vi } from "vitest";
 import { ref, shallowRef, type Ref, type ShallowRef } from "vue";
 import type { FolderState } from "~/lib/folder";
@@ -59,7 +60,8 @@ describe("settings store", () => {
     const rows = held<{ value: string }[]>();
     const orm = {
       select: () => ({ from: () => ({ where: () => rows.promise }) }),
-      insert: () => ({ values: () => ({ onConflictDoUpdate: async () => {} }) }),
+      insert: () => ({ values: () => ({ onConflictDoNothing: async () => {} }) }),
+      update: () => ({ set: () => ({ where: async () => {} }) }),
     };
     vi.stubGlobal("useHaexVaultStore", () => ({ initializeAsync: async () => {}, orm }));
     const store = useSettingsStore();
@@ -68,6 +70,19 @@ describe("settings store", () => {
     rows.resolve([{ value: JSON.stringify("/old") }]);
     await Promise.all([loading, writing]);
     expect(store.folder.value).toBe("/new");
+  });
+});
+
+describe("settings store, the statements", () => {
+  it("writes without naming a conflict column, which haex-vault cannot parse", async () => {
+    const statements: string[] = [];
+    const orm = drizzle(async (statement) => (statements.push(statement), { rows: [] }));
+    vi.stubGlobal("useHaexVaultStore", () => ({ initializeAsync: async () => {}, orm }));
+    await useSettingsStore().setFolderAsync("/roms");
+    expect(statements.join("; ")).not.toMatch(/on conflict\s*\(/i);
+    expect(statements).toHaveLength(2);
+    expect(statements[0]).toMatch(/^insert into .* on conflict do nothing$/i);
+    expect(statements[1]).toMatch(/^update .* set "value" = \? where /i);
   });
 });
 
