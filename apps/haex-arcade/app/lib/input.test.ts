@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { createInput, hasModifier } from "./input";
+import { LIBRETRO_ID } from "./layout";
+
+const down = (input: ReturnType<typeof createInput>, player = 0) =>
+  input.nextFrame().filter((press) => press.down && press.player === player).map((press) => press.id);
+
+describe("createInput", () => {
+  it("lets a press that ends before the frame count for one frame", () => {
+    const input = createInput();
+    input.press(0, "coin", "key");
+    input.release(0, "coin", "key");
+    expect(down(input)).toEqual([LIBRETRO_ID.coin]);
+    expect(down(input)).toEqual([]);
+  });
+
+  it("holds an action until every source has released it", () => {
+    const input = createInput();
+    input.press(0, "left", "pad");
+    input.press(0, "left", "stick");
+    down(input);
+    input.release(0, "left", "stick");
+    expect(down(input)).toEqual([LIBRETRO_ID.left]);
+    input.release(0, "left", "pad");
+    expect(down(input)).toEqual([]);
+  });
+
+  it("keeps the players apart and releases everything at once", () => {
+    const input = createInput();
+    input.press(1, "button1", "pad");
+    expect(down(input, 0)).toEqual([]);
+    expect(down(input, 1)).toEqual([LIBRETRO_ID.button1]);
+    input.releaseAll();
+    expect(down(input, 1)).toEqual([]);
+  });
+
+  it("knows the presses that belong to haex-vault", () => {
+    expect(hasModifier({ ctrlKey: false, altKey: true, metaKey: false })).toBe(true);
+    expect(hasModifier({ ctrlKey: false, altKey: false, metaKey: false })).toBe(false);
+  });
+});
