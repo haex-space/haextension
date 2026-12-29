@@ -67,6 +67,13 @@ describe('UiLetterPad', () => {
     expect(wrapper.props('modelValue')).toBe('P')
   })
 
+  it('leaves keys with a modifier alone', async () => {
+    const { wrapper, key } = setup()
+    await key('A').trigger('keydown', { key: 'Backspace', ctrlKey: true })
+    await key('A').trigger('keydown', { key: 'ArrowLeft', altKey: true })
+    expect(wrapper.props('modelValue')).toBe('PA')
+  })
+
   it('goes on from a key that got the focus by other means', async () => {
     const { key, move, focused } = setup()
     await key('M').trigger('focus')
