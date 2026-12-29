@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Monitor } from "@lucide/vue";
+import { useWindowFocus } from "@vueuse/core";
 import { unlockAudio } from "#haex-ui/lib/audioUnlock";
 import type { Game } from "~/lib/library";
 import { isPhone } from "~/lib/screen";
@@ -15,6 +16,9 @@ const playing = shallowRef<{ game: Game; audio: AudioContext } | null>(null);
 const selected = ref<string | null>(null);
 const error = ref<string | null>(null);
 const about = ref(false);
+// haex-vault does not give the frame the focus, and without it no gamepad is read.
+const focused = useWindowFocus();
+onMounted(() => window.focus());
 
 async function runAsync(action: () => Promise<void>) {
   error.value = null;
@@ -49,8 +53,10 @@ watch(
       <p class="max-w-sm">{{ t("needsComputer") }}</p>
     </div>
     <ArcadeGameView v-else-if="playing" :game="playing.game" :audio="playing.audio" @leave="playing = null" />
-    <template v-else>
+    <div v-else class="flex h-full flex-col">
+      <p v-if="!focused" class="border-b p-2 text-center text-sm text-muted-foreground">{{ t("clickForGamepad") }}</p>
       <ArcadeGameList
+        class="min-h-0 flex-1"
         :state="library.state"
         :loading="library.isLoading"
         :error="error"
@@ -62,13 +68,15 @@ watch(
         @about="about = true"
       />
       <ArcadeAboutDialog v-model:open="about" />
-    </template>
+    </div>
   </main>
 </template>
 
 <i18n lang="yaml">
 de:
   needsComputer: Arcade braucht einen Computer mit Tastatur oder Gamepad. Auf dem Telefon läuft es nicht.
+  clickForGamepad: Klicke einmal in das Fenster, damit das Gamepad erkannt wird.
 en:
   needsComputer: Arcade needs a computer with a keyboard or gamepad. It does not run on a phone.
+  clickForGamepad: Click into the window once, so the gamepad is read.
 </i18n>
