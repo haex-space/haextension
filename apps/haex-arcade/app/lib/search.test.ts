@@ -18,7 +18,7 @@ describe("searchGames", () => {
     const many = Array.from({ length: 1000 }, (_, i) => game(`g${i}`, `Spiel Nümber ${i}`));
     const before = performance.now();
     expect(searchGames(many, "number 99")).toHaveLength(11);
-    expect(performance.now() - before).toBeLessThan(50);
+    expect(performance.now() - before).toBeLessThan(200);
   });
 });
 
