@@ -59,6 +59,8 @@ const erase = () => (model.value = model.value.slice(0, -1))
 const ARROWS: Record<string, Direction> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }
 
 function onKeydown(event: KeyboardEvent) {
+  // Shortcuts belong to the browser and the host.
+  if (event.ctrlKey || event.altKey || event.metaKey) return
   const direction = ARROWS[event.key]
   if (direction) move(direction)
   else if (event.key === "Backspace") erase()
