@@ -1,9 +1,13 @@
 /** The one game that runs (FR-018): loading, the loop in the page, ending. */
+import { createCombinations, type PadCommand } from "~/lib/combinations";
+import type { PadRead } from "~/lib/gamepads";
 import { createInput } from "~/lib/input";
+import { ACTIONS, type Action, type Layout } from "~/lib/layout";
 import { createEngineLoader, fetchBytes, putGameFiles, readFile, unpack, type Factory } from "~/lib/engine/load";
 import { createRun, type Run, type RunState } from "~/lib/engine/loop";
 import { startProblem, type StartProblem } from "~/lib/engine/messages";
 import { createSound, type Sound } from "~/lib/engine/sound";
+import { controlId } from "~/lib/pad";
 import type { GameFiles } from "~/lib/library";
 import type { Shape } from "~/lib/screen";
 import type { SoundSettings } from "~/lib/settings";
@@ -22,6 +26,19 @@ const problem = shallowRef<StartProblem | null>(null);
 const fps = ref(0);
 const shape = shallowRef<Shape | null>(null);
 const input = createInput();
+/** By gamepad index, what each one did in the game. */
+const combinations = new Map<number, { id: string; reader: ReturnType<typeof createCombinations> }>();
+/** The left stick moves whatever the layout says. */
+const STICK: Partial<Record<Action, string>> = { left: "a0-", right: "a0+", up: "a1-", down: "a1+" };
+
+/** Releases what a gamepad holds and forgets its half of a combination. */
+function forgetPad(index: number) {
+  combinations.delete(index);
+  ACTIONS.forEach((action) => ([0, 1] as const).forEach((player) => input.release(player, action, `pad:${index}`)));
+}
+
+/** After a pause or in another game, a held Select must not count as released. */
+const forgetPads = () => [...combinations.keys()].forEach(forgetPad);
 
 let run: Run | null = null;
 let sound: Sound | null = null;
@@ -41,7 +58,10 @@ function draw(canvas: HTMLCanvasElement, picture: { width: number; height: numbe
 
 /** The frame gets no time to save when it is closed, so haex-vault is asked to ask first. */
 const guard = (event: BeforeUnloadEvent) => event.preventDefault();
-const onBlur = () => run?.pause("page");
+const onBlur = () => {
+  forgetPads();
+  run?.pause("page");
+};
 const onFocus = () => run?.pageReturned();
 /** A page that is visible again may still be without the focus. */
 const onHidden = () => (document.hidden ? onBlur() : document.hasFocus() && onFocus());
@@ -103,11 +123,32 @@ export function useEngine() {
     }
   }
 
+  /** Hands the gamepads to the running game and says which combinations were pressed. */
+  function readPads(pads: PadRead[], layout: Layout): PadCommand[] {
+    for (const [index, { id }] of combinations) {
+      if (!pads.some((pad) => pad.index === index && pad.id === id)) forgetPad(index);
+    }
+    return pads.flatMap(({ index, id, player, controls }) => {
+      let known = combinations.get(index);
+      if (!known) combinations.set(index, (known = { id, reader: createCombinations() }));
+      const { seen, commands } = known.reader.read(controls);
+      if (player !== null && state.value === "running") {
+        for (const action of ACTIONS) {
+          const stick = STICK[action];
+          const down = seen.has(controlId(layout.pad[action])) || (stick !== undefined && seen.has(stick));
+          input[down ? "press" : "release"](player, action, `pad:${index}`);
+        }
+      }
+      return commands;
+    });
+  }
+
   function end() {
     if (state.value === "loading") {
       latest++;
       state.value = "idle";
     }
+    forgetPads();
     run?.end();
     sound?.close();
     run = null;
@@ -121,7 +162,11 @@ export function useEngine() {
     shape: shallowReadonly(shape),
     input,
     loadAsync,
-    resume: () => run?.start(),
+    readPads,
+    resume: () => {
+      forgetPads();
+      run?.start();
+    },
     pause: () => run?.pause("person"),
     restart: () => run?.restart(),
     noticeOver: () => run?.noticeOver() ?? false,

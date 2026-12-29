@@ -33,6 +33,7 @@ vi.stubGlobal("requestAnimationFrame", (callback: (now: number) => void) => ((fr
 vi.stubGlobal("cancelAnimationFrame", () => (frame = null));
 
 const { useEngine } = await import("./useEngine");
+const { DEFAULT_LAYOUT, LIBRETRO_ID } = await import("~/lib/layout");
 const load = (engine: ReturnType<typeof useEngine>) =>
   engine.loadAsync("a", {} as never, {} as never, {} as never, { volume: 1, muted: false });
 const read = async () => {
@@ -87,6 +88,44 @@ describe("useEngine", () => {
     await read();
     await loading;
     expect(engine.shape.value).toEqual({ aspect: 0.75, rotation: 1 });
+  });
+
+  it("hands gamepads to the running game and releases those that went away", async () => {
+    const engine = useEngine();
+    const loading = load(engine);
+    await read();
+    await loading;
+    engine.resume();
+    const down = () => engine.input.nextFrame().filter((press) => press.down);
+    const controls = new Set(["b0", "a0-"]);
+    engine.readPads([{ index: 0, id: "pad", player: 1, controls }], DEFAULT_LAYOUT);
+    expect(down()).toEqual([
+      { player: 1, id: LIBRETRO_ID.left, down: true },
+      { player: 1, id: LIBRETRO_ID.button1, down: true },
+    ]);
+    expect(down()).toHaveLength(2);
+    engine.readPads([], DEFAULT_LAYOUT);
+    expect(down()).toEqual([]);
+  });
+
+  it("forgets a held Select across a pause, and a gamepad that was replaced", async () => {
+    const engine = useEngine();
+    const loading = load(engine);
+    await read();
+    await loading;
+    engine.resume();
+    const down = () => engine.input.nextFrame().filter((press) => press.down);
+    const hold = (id: string, player: 0 | null, ...controls: string[]) =>
+      engine.readPads([{ index: 0, id, player, controls: new Set(controls) }], DEFAULT_LAYOUT);
+    hold("pad", 0, "b8");
+    engine.pause();
+    engine.resume();
+    hold("pad", 0);
+    expect(down()).toEqual([]);
+    hold("pad", 0, "b0");
+    down();
+    hold("other", null);
+    expect(down()).toEqual([]);
   });
 
   it("says why a running game failed", async () => {

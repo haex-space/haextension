@@ -68,8 +68,16 @@ function unlockSound() {
   audioBlocked.value = false;
 }
 
+const gamepads = useGamepads((pads) => {
+  if (!started.value || showProblem.value || menu.value) return;
+  const commands = engine.readPads(pads, layout);
+  if (commands.includes("end")) emit("leave");
+  else if (commands.includes("menu")) openMenu();
+});
+
 function play() {
   unlockSound();
+  gamepads.suspend();
   started.value = true;
   emit("started");
   engine.resume();
@@ -86,6 +94,7 @@ function openMenu() {
 function resume() {
   menu.value = false;
   unlockSound();
+  gamepads.suspend();
   engine.resume();
 }
 
