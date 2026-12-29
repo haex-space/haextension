@@ -81,6 +81,8 @@ Use the layer's components before drawing your own: the `Shadcn*` primitives, an
 - `UiKeyHint`: a key or gamepad control with what it does, as one item of a hint bar or a settings row. The control is
   drawn as a key; a symbol a screen reader would not say as meant (an arrow, a face button) gets its spoken name. It is
   information, not a control, and shows only what works at that moment.
+- `UiLetterPad`: letters, digits, space and delete to choose from, where a short text is entered without a keyboard,
+  such as a search by gamepad. It is not a second way into a field that a keyboard fills; the owner shows the text.
 - `UiRoomCard`: a collapsible group of tiles under a title with their number; the header is the control, and it is
   expanded by default.
 - **A missing building block is added to the layer first and then used everywhere**, not rebuilt locally in an app.
