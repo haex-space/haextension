@@ -3,6 +3,7 @@ import { useVirtualList } from "@vueuse/core";
 import { FolderOpen, Info, RefreshCw } from "@lucide/vue";
 import type { FolderState } from "~/lib/folder";
 import type { Game } from "~/lib/library";
+import { listRows } from "~/lib/search";
 
 /** The games of the folder, and every state on the way there (FR-004, FR-005). */
 const props = defineProps<{
@@ -10,14 +11,17 @@ const props = defineProps<{
   loading: boolean;
   /** Why reading failed, if it did. */
   error: string | null;
-  /** The game selected last, by name. */
+  /** The row selected last, by its key. */
   selected: string | null;
+  /** Names of the games played last, newest first. */
+  recent: string[];
 }>();
+const query = defineModel<string>("query", { required: true });
 
 const emit = defineEmits<{
   choose: [];
   refresh: [];
-  select: [name: string];
+  select: [key: string];
   play: [game: Game];
   about: [];
 }>();
@@ -25,37 +29,73 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const games = computed(() => (props.state.kind === "ready" ? props.state.library.games : []));
-const index = computed(() => Math.max(0, games.value.findIndex((game) => game.name === props.selected)));
+const leftOut = computed(() => (props.state.kind === "ready" ? props.state.library.leftOut : []));
+const rows = computed(() => listRows(games.value, props.recent, query.value));
+const gameRows = computed(() => rows.value.flatMap((row) => (row.game ? [row] : [])));
+const current = computed(() => gameRows.value.find((row) => row.key === props.selected) ?? gameRows.value[0]);
 
+// Set on the rows in pixels: the host's spacing tokens would make a utility class taller than the virtual list assumes.
 const ROW = 56;
+const rowStyle = { height: `${ROW}px` };
 const PAGE = 8;
-const { list, containerProps, wrapperProps, scrollTo } = useVirtualList(games, { itemHeight: ROW, overscan: 8 });
+const { list, containerProps, wrapperProps, scrollTo } = useVirtualList(rows, { itemHeight: ROW, overscan: 8 });
 const container = containerProps.ref;
+const search = ref<{ $el: HTMLInputElement } | null>(null);
+
+/** The row to scroll to, with the heading above it if it has one. */
+function topOf(key: string | undefined) {
+  const at = Math.max(0, rows.value.findIndex((row) => row.key === key));
+  return rows.value[at - 1]?.heading ? at - 1 : at;
+}
 
 /** Moves the selection and keeps it in view; the rows outside the view are not in the page. */
 function move(by: number) {
-  if (!games.value.length) return;
-  const next = Math.min(games.value.length - 1, Math.max(0, index.value + by));
-  emit("select", games.value[next]!.name);
+  if (!gameRows.value.length) return;
+  const from = Math.max(0, gameRows.value.findIndex((row) => row.key === current.value?.key));
+  const next = gameRows.value[Math.min(gameRows.value.length - 1, Math.max(0, from + by))]!;
+  emit("select", next.key);
   const view = container.value;
   if (!view) return;
-  if (next * ROW < view.scrollTop) scrollTo(next);
-  else if ((next + 1) * ROW > view.scrollTop + view.clientHeight) view.scrollTop = (next + 1) * ROW - view.clientHeight;
+  const at = rows.value.findIndex((row) => row.key === next.key);
+  if (topOf(next.key) * ROW < view.scrollTop) scrollTo(topOf(next.key));
+  else if ((at + 1) * ROW > view.scrollTop + view.clientHeight) view.scrollTop = (at + 1) * ROW - view.clientHeight;
+}
+
+function play(row = current.value) {
+  if (!row) return;
+  emit("select", row.key);
+  emit("play", row.game);
 }
 
 const KEYS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, PageUp: -PAGE, PageDown: PAGE };
 
+/** Shared by the list and the search field. */
 function onKeydown(event: KeyboardEvent) {
   const by = KEYS[event.code];
   if (by !== undefined) {
     event.preventDefault();
     move(by);
-  } else if (event.code === "Enter") {
+  } else if (event.key === "Enter" && !event.isComposing) {
     event.preventDefault();
-    const game = games.value[index.value];
-    if (game) emit("play", game);
+    play();
   }
 }
+
+/** Typing in the list searches. */
+function onListKeydown(event: KeyboardEvent) {
+  if (/^[\p{L}\p{N}]$/u.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    event.preventDefault();
+    query.value += event.key;
+    search.value?.$el.focus();
+  } else onKeydown(event);
+}
+
+function clearSearch() {
+  query.value = "";
+  container.value?.focus();
+}
+
+watch(query, () => scrollTo(topOf(current.value?.key)), { flush: "post" });
 
 // Coming back from a game, the list shows it again and takes the keys.
 watch(
@@ -63,7 +103,7 @@ watch(
   (view) => {
     if (!view) return;
     view.focus();
-    scrollTo(index.value);
+    scrollTo(topOf(current.value?.key));
   },
   { flush: "post" },
 );
@@ -96,27 +136,35 @@ watch(
       </ShadcnAlertDescription>
     </ShadcnAlert>
 
-    <div v-if="state.kind === 'ready' && games.length" v-bind="containerProps" tabindex="0" role="listbox" :aria-label="t('games')" :aria-activedescendant="`game-${games[index]?.name}`" class="min-h-0 flex-1 rounded-lg border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" @keydown="onKeydown">
-      <div v-bind="wrapperProps">
-        <button
-          v-for="{ data: game } in list"
-          :id="`game-${game.name}`"
-          :key="game.name"
-          type="button"
-          tabindex="-1"
-          role="option"
-          :aria-selected="game.name === games[index]?.name"
-          class="flex h-14 w-full items-center gap-3 px-3 text-left hover:bg-hover aria-selected:bg-primary/10"
-          @click="emit('select', game.name), emit('play', game)"
-        >
-          <span class="min-w-0 flex-1">
-            <span class="block truncate text-sm font-medium">{{ game.title }}</span>
-            <span class="block truncate text-xs text-muted-foreground">{{ [game.year, game.maker].filter(Boolean).join(" · ") }}</span>
-          </span>
-          <ShadcnBadge v-if="!game.working" variant="secondary">{{ t("notWorking") }}</ShadcnBadge>
-        </button>
+    <template v-if="state.kind === 'ready' && games.length">
+      <ShadcnInput ref="search" v-model="query" type="search" :placeholder="t('search')" :aria-label="t('search')" @keydown="onKeydown" @keydown.escape.prevent="clearSearch" />
+
+      <div v-bind="containerProps" tabindex="0" role="listbox" :aria-label="t('games')" :aria-activedescendant="current ? `game-${current.key}` : undefined" class="min-h-0 flex-1 rounded-lg border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" @keydown="onListKeydown">
+        <p v-if="!rows.length" class="p-4 text-center text-sm text-muted-foreground">{{ t("noMatch") }}</p>
+        <div v-bind="wrapperProps">
+          <template v-for="{ data: row } in list" :key="row.key">
+            <p v-if="row.heading" role="presentation" :style="rowStyle" class="flex items-end px-3 pb-2 text-xs font-semibold text-muted-foreground uppercase">{{ t(row.heading) }}</p>
+            <button
+              v-else
+              :id="`game-${row.key}`"
+              type="button"
+              tabindex="-1"
+              :style="rowStyle"
+              role="option"
+              :aria-selected="row.key === current?.key"
+              class="flex w-full items-center gap-3 px-3 text-left hover:bg-hover aria-selected:bg-primary/10"
+              @click="play(row)"
+            >
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm font-medium">{{ row.game.title }}</span>
+                <span class="block truncate text-xs text-muted-foreground">{{ [row.game.year, row.game.maker].filter(Boolean).join(" · ") }}</span>
+              </span>
+              <ShadcnBadge v-if="!row.game.working" variant="secondary">{{ t("notWorking") }}</ShadcnBadge>
+            </button>
+          </template>
+        </div>
       </div>
-    </div>
+    </template>
 
     <ShadcnSkeleton v-else-if="loading" class="h-14 w-full" />
 
@@ -144,6 +192,8 @@ watch(
         <ShadcnButton @click="emit('choose')">{{ t("chooseFolder") }}</ShadcnButton>
       </template>
     </div>
+
+    <ArcadeLeftOutFiles v-if="leftOut.length" :files="leftOut" />
   </div>
 </template>
 
@@ -154,6 +204,10 @@ de:
   folder: Ordner
   about: Über diese Erweiterung
   games: Spiele
+  search: Spiel suchen
+  noMatch: Kein Spiel passt zur Suche.
+  recent: Zuletzt gespielt
+  all: Alle Spiele
   notWorking: läuft nicht richtig
   failed: Der Ordner konnte nicht gelesen werden
   again: Noch einmal
@@ -172,6 +226,10 @@ en:
   folder: Folder
   about: About this extension
   games: Games
+  search: Search games
+  noMatch: No game matches the search.
+  recent: Played last
+  all: All games
   notWorking: does not work properly
   failed: The folder could not be read
   again: Try again

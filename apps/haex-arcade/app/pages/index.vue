@@ -8,11 +8,14 @@ import { isPhone } from "~/lib/screen";
 const { t } = useI18n();
 const vault = useHaexVaultStore();
 const library = useLibraryStore();
+const plays = usePlaysStore();
 
 const platform = computed(() => vault.state.context?.platform);
 const phone = computed(() => isPhone(platform.value));
 const playing = shallowRef<{ game: Game; audio: AudioContext } | null>(null);
+/** The row of the list selected last, and what was searched; both stay across a game. */
 const selected = ref<string | null>(null);
+const query = ref("");
 const error = ref<string | null>(null);
 const about = ref(false);
 
@@ -27,16 +30,22 @@ async function runAsync(action: () => Promise<void>) {
 }
 
 function play(game: Game) {
-  selected.value = game.name;
   // Inside the person's action, or the context may not start.
   playing.value = { game, audio: unlockAudio() };
+}
+
+/** Neither keeps the list from opening or a game from running. */
+function markPlayed(game: Game) {
+  plays.markAsync(game.name).catch((error: unknown) => console.error("[haex-arcade] The game cannot be noted as played:", error));
 }
 
 // Nothing is read before the host said where the extension runs.
 watch(
   () => vault.state.context,
   (context, previous) => {
-    if (context && !previous && !phone.value) runAsync(() => library.refreshAsync(false));
+    if (!context || previous || phone.value) return;
+    runAsync(() => library.refreshAsync(false));
+    plays.loadAsync().catch((error: unknown) => console.error("[haex-arcade] The games played last cannot be read:", error));
   },
   { immediate: true },
 );
@@ -48,9 +57,11 @@ watch(
       <Monitor class="size-10 text-muted-foreground" />
       <p class="max-w-sm">{{ t("needsComputer") }}</p>
     </div>
-    <ArcadeGameView v-else-if="playing" :game="playing.game" :audio="playing.audio" @leave="playing = null" />
+    <ArcadeGameView v-else-if="playing" :game="playing.game" :audio="playing.audio" @started="markPlayed(playing.game)" @leave="playing = null" />
     <template v-else>
       <ArcadeGameList
+        v-model:query="query"
+        :recent="plays.recent"
         :state="library.state"
         :loading="library.isLoading"
         :error="error"

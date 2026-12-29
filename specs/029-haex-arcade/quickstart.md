@@ -52,3 +52,14 @@ Also checked: the game pauses when the window loses focus and continues when it 
 Not tried: Windows and macOS, a gamepad (including the `window.focus()` probe), a game with a rotated picture.
 
 A haex-vault binary started outside its packaging needs the GStreamer plugins in `GST_PLUGIN_SYSTEM_PATH_1_0`; without them no audio context starts anywhere in the app.
+
+### Linux, 2026-12-29 (T038 and full screen)
+
+Same setup, with a haex-vault that lets the extension frame use full screen.
+
+| # | Result |
+|---|---|
+| 4 | Passed. 990 games and 10 unknown files: reading the folder again took 41 ms, a search 17 ms, 10 files counted as left out |
+| 13 | Passed without the save message (saving is not built yet): full screen and the pause menu are visible |
+
+Also checked: the games played last stand first after opening the extension again; typing in the list searches; the keyboard selection stays in view down to the last of 990 games.
