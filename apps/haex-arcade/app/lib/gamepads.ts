@@ -1,6 +1,6 @@
 /** The connected gamepads from reading to reading: players, and what may count (FR-013). */
 import type { Player } from "./layout";
-import { readPad, type PadState } from "./pad";
+import { readPad, type PadAnswers, type PadState } from "./pad";
 
 export interface PadRead {
   index: number;
@@ -21,13 +21,13 @@ export function createGamepads() {
     suspend() {
       fresh = true;
     },
-    read(pads: readonly (Pad | null)[]): PadRead[] {
+    read(pads: readonly (Pad | null)[], answersOf?: (id: string) => PadAnswers | null | undefined): PadRead[] {
       const present = pads.filter((pad) => pad !== null);
       for (const [index, { id }] of known) {
         if (!present.some((pad) => pad.index === index && pad.id === id)) known.delete(index);
       }
       const reads = present.flatMap((pad) => {
-        const controls = readPad(pad);
+        const controls = readPad(pad, (pad.mapping !== "standard" && answersOf?.(pad.id)) || undefined);
         if (!controls) return [];
         let state = known.get(pad.index);
         if (!state) known.set(pad.index, (state = { id: pad.id, player: null, ignored: new Set() }));

@@ -1,4 +1,5 @@
 /** The values of `local_settings_no_sync` (data model), read tolerantly. */
+import type { PadAnswers } from "./pad";
 
 export interface SoundSettings {
   volume: number;
@@ -29,4 +30,14 @@ export function parseSound(text: string | null | undefined): SoundSettings {
     volume: typeof volume === "number" && volume >= 0 && volume <= 1 ? volume : DEFAULT_SOUND.volume,
     muted: typeof muted === "boolean" ? muted : DEFAULT_SOUND.muted,
   };
+}
+
+/** The answers of a gamepad set-up, or null if there are none that can be used. */
+export function parsePadAnswers(text: string | null | undefined): PadAnswers | null {
+  const value = parse(text);
+  if (typeof value !== "object" || value === null) return null;
+  const valid = Object.entries(value).filter(
+    ([, control]) => Number.isInteger(control?.button) || (Number.isInteger(control?.axis) && (control.sign === 1 || control.sign === -1)),
+  );
+  return valid.length ? Object.fromEntries(valid) : null;
 }

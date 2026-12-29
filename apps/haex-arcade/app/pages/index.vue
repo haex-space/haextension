@@ -79,6 +79,7 @@ watch(
         @about="about = true"
       />
       <ArcadeAboutDialog v-model:open="about" />
+      <ArcadePadSetup />
     </div>
   </main>
 </template>
