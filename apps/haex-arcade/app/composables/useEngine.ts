@@ -1,9 +1,13 @@
 /** The one game that runs (FR-018): loading, the loop in the page, ending. */
+import { createCombinations, type PadCommand } from "~/lib/combinations";
+import type { PadRead } from "~/lib/gamepads";
 import { createInput } from "~/lib/input";
+import { ACTIONS, type Action, type Layout } from "~/lib/layout";
 import { createEngineLoader, fetchBytes, putGameFiles, readFile, unpack, type Factory } from "~/lib/engine/load";
 import { createRun, type Run, type RunState } from "~/lib/engine/loop";
 import { startProblem, type StartProblem } from "~/lib/engine/messages";
 import { createSound, type Sound } from "~/lib/engine/sound";
+import { controlId } from "~/lib/pad";
 import type { GameFiles } from "~/lib/library";
 import type { Shape } from "~/lib/screen";
 import type { SoundSettings } from "~/lib/settings";
@@ -22,6 +26,9 @@ const problem = shallowRef<StartProblem | null>(null);
 const fps = ref(0);
 const shape = shallowRef<Shape | null>(null);
 const input = createInput();
+const combinations = new Map<number, ReturnType<typeof createCombinations>>();
+/** The left stick moves whatever the layout says. */
+const STICK: Partial<Record<Action, string>> = { left: "a0-", right: "a0+", up: "a1-", down: "a1+" };
 
 let run: Run | null = null;
 let sound: Sound | null = null;
@@ -103,6 +110,28 @@ export function useEngine() {
     }
   }
 
+  /** Hands the gamepads to the running game and says which combinations were pressed. */
+  function readPads(pads: PadRead[], layout: Layout): PadCommand[] {
+    for (const index of combinations.keys()) {
+      if (pads.some((pad) => pad.index === index)) continue;
+      combinations.delete(index);
+      ACTIONS.forEach((action) => ([0, 1] as const).forEach((player) => input.release(player, action, `pad:${index}`)));
+    }
+    return pads.flatMap(({ index, player, controls }) => {
+      let combination = combinations.get(index);
+      if (!combination) combinations.set(index, (combination = createCombinations()));
+      const { seen, commands } = combination.read(controls);
+      if (player !== null && state.value === "running") {
+        for (const action of ACTIONS) {
+          const stick = STICK[action];
+          const down = seen.has(controlId(layout.pad[action])) || (stick !== undefined && seen.has(stick));
+          input[down ? "press" : "release"](player, action, `pad:${index}`);
+        }
+      }
+      return commands;
+    });
+  }
+
   function end() {
     if (state.value === "loading") {
       latest++;
@@ -121,6 +150,7 @@ export function useEngine() {
     shape: shallowReadonly(shape),
     input,
     loadAsync,
+    readPads,
     resume: () => run?.start(),
     pause: () => run?.pause("person"),
     restart: () => run?.restart(),
