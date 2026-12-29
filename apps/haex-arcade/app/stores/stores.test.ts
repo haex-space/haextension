@@ -24,6 +24,7 @@ const useSettingsStore = (await import("./settings")).useSettingsStore as unknow
 const usePlaysStore = (await import("./plays")).usePlaysStore as unknown as () => {
   recent: ShallowRef<string[]>;
   markAsync(game: string): Promise<void>;
+  loadAsync(): Promise<void>;
 };
 const useLibraryStore = (await import("./library")).useLibraryStore as unknown as () => {
   state: ShallowRef<FolderState>;
@@ -117,6 +118,24 @@ describe("plays store", () => {
     expect(store.recent.value).toEqual(["pang", "galaga"]);
     expect(statements.join("; ")).not.toMatch(/on conflict\s*\(/i);
     expect(statements).toHaveLength(6);
+  });
+});
+
+describe("plays store, a game started while the history is read", () => {
+  it("stays first", async () => {
+    const rows = held<{ game: string }[]>();
+    const orm = {
+      select: () => ({ from: () => ({ where: () => ({ orderBy: () => rows.promise }) }) }),
+      insert: () => ({ values: () => ({ onConflictDoNothing: async () => {} }) }),
+      update: () => ({ set: () => ({ where: async () => {} }) }),
+    };
+    vi.stubGlobal("useHaexVaultStore", () => ({ initializeAsync: async () => {}, orm }));
+    const store = usePlaysStore();
+    const loading = store.loadAsync();
+    await store.markAsync("pang");
+    rows.resolve([{ game: "galaga" }, { game: "pang" }]);
+    await loading;
+    expect(store.recent.value).toEqual(["pang", "galaga"]);
   });
 });
 

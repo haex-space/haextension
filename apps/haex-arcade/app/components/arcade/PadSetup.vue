@@ -11,6 +11,8 @@ const step = ref(0);
 const dismissed = new Set<string>();
 let setup = createPadSetup();
 let handle = 0;
+/** Two gamepads of the same kind share their id. */
+let index = 0;
 
 const open = computed({
   get: () => asked.value !== null,
@@ -22,10 +24,11 @@ function cancel() {
   asked.value = null;
 }
 
-function start(id: string) {
+function start(pad: Gamepad) {
+  index = pad.index;
   setup = createPadSetup();
   step.value = 0;
-  asked.value = id;
+  asked.value = pad.id;
 }
 
 function poll() {
@@ -35,10 +38,10 @@ function poll() {
   if (!asked.value) {
     // Null: read and not set up yet. The press that opens the questions answers none.
     const unknown = pads.find((pad) => settings.pads[pad!.id] === null && !dismissed.has(pad!.id) && pad!.buttons.some((button) => button.pressed));
-    if (unknown) start(unknown.id);
+    if (unknown) start(unknown);
     return;
   }
-  const pad = pads.find((pad) => pad!.id === asked.value);
+  const pad = pads.find((pad) => pad!.index === index && pad!.id === asked.value);
   // Pulled out: the next press starts over.
   if (!pad) return void (asked.value = null);
   const read = setup.read(pad, performance.now());

@@ -15,6 +15,8 @@ export type Pad = PadState & { index: number; id: string };
 
 export function createGamepads() {
   const known = new Map<number, { id: string; player: Player | null; ignored: Set<string> }>();
+  /** Gamepads that are connected but cannot be read yet. */
+  const unreadable = new Set<string>();
   /** Set by a suspension: what is held at the next reading does not count. */
   let fresh = false;
 
@@ -30,10 +32,15 @@ export function createGamepads() {
       }
       const reads = present.flatMap((pad) => {
         const controls = readPad(pad, (pad.mapping !== "standard" && answersOf?.(pad.id)) || undefined);
-        if (!controls) return [];
+        const key = `${pad.index}:${pad.id}`;
+        if (!controls) {
+          unreadable.add(key);
+          return [];
+        }
         let state = known.get(pad.index);
         if (!state) known.set(pad.index, (state = { id: pad.id, player: null, ignored: new Set() }));
-        if (fresh) state.ignored = new Set(controls);
+        // What is held when its set-up arrives was not pressed for this screen.
+        if (unreadable.delete(key) || fresh) state.ignored = new Set(controls);
         for (const control of state.ignored) {
           if (controls.has(control)) controls.delete(control);
           else state.ignored.delete(control);

@@ -59,7 +59,6 @@ function scroll(element: HTMLElement, key: string): boolean {
 }
 
 export function useGamepadNavigation(options: NavigationOptions = {}) {
-  const inputMode = useInputMode();
   const keys = createPadKeys();
   const active = () => options.active?.() ?? true;
 
@@ -102,11 +101,10 @@ export function useGamepadNavigation(options: NavigationOptions = {}) {
     if (!active()) return;
     pressing = true;
     try {
-      due.forEach(press);
+      // A key can start the game; what was pressed with it is not for the menu any more.
+      for (const key of due) if (active()) press(key);
     } finally {
       pressing = false;
     }
-    // The made-up keys must not count as use of the keyboard.
-    if (due.length) inputMode.gamepadUsed();
   };
 }
