@@ -113,11 +113,11 @@ description: "Task list for haex-arcade"
 
 **Independent Test**: quickstart step 4.
 
-- [ ] T034 [P] [US2] `app/lib/search.ts` with its test: matches parts of a title without regard to case and accents; 1,000 games in far less than 200 ms
-- [ ] T035 [US2] Table `plays` in `app/database/schemas/index.ts` with its migration, and `app/stores/plays.ts`: one upsert when a game starts; a failed write is reported and does not keep the list from opening
-- [ ] T036 [US2] Extend `app/components/arcade/GameList.vue`: search field, section of the games played last (only those in the folder), refresh; keep the selection after a refresh
-- [ ] T037 [P] [US2] `app/components/arcade/LeftOutFiles.vue`: number of files left out, and on request which and why (`unknown`, `system file`)
-- [ ] T038 [US2] Reread the folder when the extension opens, if that needs no question (T025), in `app/stores/library.ts`; run quickstart 4 and record the times for SC-003 in `specs/029-haex-arcade/quickstart.md`
+- [x] T034 [P] [US2] `app/lib/search.ts` with its test: matches parts of a title without regard to case and accents; 1,000 games in far less than 200 ms
+- [x] T035 [US2] Table `plays` in `app/database/schemas/index.ts` with its migration, and `app/stores/plays.ts`: one upsert when a game starts; a failed write is reported and does not keep the list from opening
+- [x] T036 [US2] Extend `app/components/arcade/GameList.vue`: search field, section of the games played last (only those in the folder), refresh; keep the selection after a refresh
+- [x] T037 [P] [US2] `app/components/arcade/LeftOutFiles.vue`: number of files left out, and on request which and why (`unknown`, `system file`)
+- [x] T038 [US2] Reread the folder when the extension opens, if that needs no question (T025), in `app/stores/library.ts`; run quickstart 4 and record the times for SC-003 in `specs/029-haex-arcade/quickstart.md`
 
 **Checkpoint**: US2 works with keyboard and mouse, without US3.
 

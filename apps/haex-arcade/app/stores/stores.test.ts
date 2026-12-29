@@ -19,6 +19,10 @@ const useSettingsStore = (await import("./settings")).useSettingsStore as unknow
   loadAsync(): Promise<void>;
   setFolderAsync(path: string): Promise<void>;
 };
+const usePlaysStore = (await import("./plays")).usePlaysStore as unknown as () => {
+  recent: ShallowRef<string[]>;
+  markAsync(game: string): Promise<void>;
+};
 const useLibraryStore = (await import("./library")).useLibraryStore as unknown as () => {
   state: ShallowRef<FolderState>;
   isLoading: Ref<boolean>;
@@ -83,6 +87,21 @@ describe("settings store, the statements", () => {
     expect(statements).toHaveLength(2);
     expect(statements[0]).toMatch(/^insert into .* on conflict do nothing$/i);
     expect(statements[1]).toMatch(/^update .* set "value" = \? where /i);
+  });
+});
+
+describe("plays store", () => {
+  it("puts the game first and writes without naming a conflict column", async () => {
+    const statements: string[] = [];
+    const orm = drizzle(async (statement) => (statements.push(statement), { rows: [] }));
+    vi.stubGlobal("useHaexVaultStore", () => ({ initializeAsync: async () => {}, orm }));
+    const store = usePlaysStore();
+    await store.markAsync("pang");
+    await store.markAsync("galaga");
+    await store.markAsync("pang");
+    expect(store.recent.value).toEqual(["pang", "galaga"]);
+    expect(statements.join("; ")).not.toMatch(/on conflict\s*\(/i);
+    expect(statements).toHaveLength(6);
   });
 });
 
