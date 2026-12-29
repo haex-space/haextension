@@ -17,7 +17,8 @@ export const usePlaysStore = defineStore("plays", () => {
   async function loadAsync() {
     const orm = await database();
     const rows = await orm.select().from(plays).where(eq(plays.system, SYSTEM)).orderBy(desc(plays.lastPlayedAt));
-    recent.value = rows.map((row) => row.game);
+    // A game started while this read ran is newer than what it found.
+    recent.value = [...new Set([...recent.value, ...rows.map((row) => row.game)])];
   }
 
   async function markAsync(game: string) {

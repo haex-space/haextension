@@ -6,6 +6,7 @@ const gamepads = createGamepads();
 
 export function useGamepads(read: (pads: PadRead[]) => void) {
   const inputMode = useInputMode();
+  const settings = useSettingsStore();
   let handle = 0;
   let held = new Set<string>();
 
@@ -13,7 +14,13 @@ export function useGamepads(read: (pads: PadRead[]) => void) {
     handle = requestAnimationFrame(poll);
     // Nothing counts for a page that is hidden or not in front.
     if (document.hidden || !document.hasFocus()) return gamepads.suspend();
-    const pads = gamepads.read(navigator.getGamepads?.() ?? []);
+    const connected = navigator.getGamepads?.() ?? [];
+    for (const pad of connected) {
+      if (pad && pad.mapping !== "standard") {
+        settings.loadPadAsync(pad.id).catch((error: unknown) => console.error("[haex-arcade] The gamepad set-up cannot be read:", error));
+      }
+    }
+    const pads = gamepads.read(connected, (id) => settings.pads[id]);
     const now = new Set(pads.flatMap((pad) => [...pad.controls].map((control) => `${pad.index}:${control}`)));
     if ([...now].some((control) => !held.has(control))) inputMode.gamepadUsed();
     if (!pads.length) inputMode.gamepadGone();

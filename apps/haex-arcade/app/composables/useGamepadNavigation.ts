@@ -1,0 +1,110 @@
+/**
+ * Operates the page by gamepad and arrow keys. A gamepad control arrives as the key it stands for,
+ * so whatever handles that key works for both; what nothing handles moves the focus, chooses or
+ * scrolls. Inside an open dialog only.
+ */
+import type { PadRead } from "~/lib/gamepads";
+import { createPadKeys, nextElement, type Direction, type NavigationKey } from "~/lib/navigation";
+
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [role="slider"], [tabindex="0"]';
+const DIRECTION: Partial<Record<string, Direction>> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+const SCROLL_PX = 48;
+
+let pressing = false;
+
+/** Whether what happens right now was caused by a gamepad press. */
+export const pressedByGamepad = () => pressing;
+
+export interface NavigationOptions {
+  /** Whether the screen is operated now; not while a game is played. */
+  active?: () => boolean;
+  /** The upper face button, outside of dialogs. */
+  search?: () => void;
+}
+
+const dialog = () => [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"]')].at(-1);
+
+const focusables = () =>
+  [...(dialog() ?? document.body).querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (element) => element.tabIndex >= 0 && element.getClientRects().length,
+  );
+
+/** The focused element, if it is one that can be operated here. */
+function focused(): HTMLElement | null {
+  const element = document.activeElement as HTMLElement | null;
+  return element && element !== document.body && (dialog() ?? document.body).contains(element) ? element : null;
+}
+
+function focus(element: HTMLElement | undefined) {
+  element?.focus({ focusVisible: true } as FocusOptions);
+  element?.scrollIntoView({ block: "nearest" });
+}
+
+function move(direction: Direction) {
+  const from = focused();
+  const all = focusables();
+  if (!from) return focus(all.find((element) => element.hasAttribute("autofocus")) ?? all[0]);
+  const others = all.filter((element) => element !== from);
+  const next = nextElement(others.map((element) => element.getBoundingClientRect()), from.getBoundingClientRect(), direction);
+  if (next !== null) focus(others[next]);
+}
+
+/** A long text is read by scrolling it, which a made-up key press does not do by itself. */
+function scroll(element: HTMLElement, key: string): boolean {
+  const by = { ArrowUp: -SCROLL_PX, ArrowDown: SCROLL_PX, PageUp: -element.clientHeight, PageDown: element.clientHeight }[key];
+  if (!by || element.matches('[role="listbox"]')) return false;
+  const before = element.scrollTop;
+  element.scrollTop += by;
+  return element.scrollTop !== before;
+}
+
+export function useGamepadNavigation(options: NavigationOptions = {}) {
+  const keys = createPadKeys();
+  const active = () => options.active?.() ?? true;
+
+  function press(key: NavigationKey) {
+    if (key === "Search") {
+      if (!dialog()) options.search?.();
+      return;
+    }
+    const target = focused();
+    const direction = DIRECTION[key];
+    // A slider takes all four arrows; up and down must lead away from it.
+    const leaves = (direction === "up" || direction === "down") && target?.getAttribute("role") === "slider";
+    if (!leaves) {
+      const event = new KeyboardEvent("keydown", { key, code: key, bubbles: true, cancelable: true });
+      (target ?? dialog() ?? document.body).dispatchEvent(event);
+      if (event.defaultPrevented) return;
+    }
+    if (target && scroll(target, key)) return;
+    if (direction) move(direction);
+    else if (key === "Enter") target?.click();
+  }
+
+  /** The arrow keys of the keyboard, where nothing else took them. */
+  function onKeydown(event: KeyboardEvent) {
+    const direction = DIRECTION[event.key];
+    if (!event.isTrusted || event.defaultPrevented || !direction || !active()) return;
+    const element = focused();
+    // In a text field and a scrollable text the arrows keep their own meaning.
+    if (element?.matches("input") && (direction === "left" || direction === "right")) return;
+    if (element && element.scrollHeight > element.clientHeight && (direction === "up" || direction === "down")) return;
+    event.preventDefault();
+    move(direction);
+  }
+
+  onMounted(() => window.addEventListener("keydown", onKeydown));
+  onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
+
+  return (pads: PadRead[]) => {
+    const due = keys.read(new Set(pads.flatMap((pad) => [...pad.controls])), performance.now());
+    if (!active()) return;
+    pressing = true;
+    try {
+      // A key can start the game; what was pressed with it is not for the menu any more.
+      for (const key of due) if (active()) press(key);
+    } finally {
+      pressing = false;
+    }
+  };
+}

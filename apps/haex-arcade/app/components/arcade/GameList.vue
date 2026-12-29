@@ -48,17 +48,22 @@ function topOf(key: string | undefined) {
   return rows.value[at - 1]?.heading ? at - 1 : at;
 }
 
-/** Moves the selection and keeps it in view; the rows outside the view are not in the page. */
+/**
+ * Moves the selection and keeps it in view; the rows outside the view are not in the page. False at
+ * the end of the list, where the arrows lead out of it.
+ */
 function move(by: number) {
-  if (!gameRows.value.length) return;
+  if (!gameRows.value.length) return false;
   const from = Math.max(0, gameRows.value.findIndex((row) => row.key === current.value?.key));
   const next = gameRows.value[Math.min(gameRows.value.length - 1, Math.max(0, from + by))]!;
+  if (next.key === current.value?.key) return false;
   emit("select", next.key);
   const view = container.value;
-  if (!view) return;
+  if (!view) return true;
   const at = rows.value.findIndex((row) => row.key === next.key);
   if (topOf(next.key) * ROW < view.scrollTop) scrollTo(topOf(next.key));
   else if ((at + 1) * ROW > view.scrollTop + view.clientHeight) view.scrollTop = (at + 1) * ROW - view.clientHeight;
+  return true;
 }
 
 function play(row = current.value) {
@@ -73,8 +78,7 @@ const KEYS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, PageUp: -PAGE,
 function onKeydown(event: KeyboardEvent) {
   const by = KEYS[event.code];
   if (by !== undefined) {
-    event.preventDefault();
-    move(by);
+    if (move(by)) event.preventDefault();
   } else if (event.key === "Enter" && !event.isComposing) {
     event.preventDefault();
     play();
@@ -94,6 +98,17 @@ function clearSearch() {
   query.value = "";
   container.value?.focus();
 }
+
+/** Takes the key only if there is a search to clear. */
+function onEscape(event: KeyboardEvent) {
+  if (!query.value) return;
+  event.preventDefault();
+  clearSearch();
+}
+
+const letters = ref(false);
+const navigate = useGamepadNavigation({ search: () => games.value.length && (letters.value = true) });
+useGamepads(navigate);
 
 watch(query, () => scrollTo(topOf(current.value?.key)), { flush: "post" });
 
@@ -137,9 +152,9 @@ watch(
     </ShadcnAlert>
 
     <template v-if="state.kind === 'ready' && games.length">
-      <ShadcnInput ref="search" v-model="query" type="search" :placeholder="t('search')" :aria-label="t('search')" @keydown="onKeydown" @keydown.escape.prevent="clearSearch" />
+      <ShadcnInput ref="search" v-model="query" type="search" :placeholder="t('search')" :aria-label="t('search')" @keydown="onKeydown" @keydown.escape="onEscape" />
 
-      <div v-bind="containerProps" tabindex="0" role="listbox" :aria-label="t('games')" :aria-activedescendant="current ? `game-${current.key}` : undefined" class="min-h-0 flex-1 rounded-lg border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" @keydown="onListKeydown">
+      <div v-bind="containerProps" tabindex="0" autofocus role="listbox" :aria-label="t('games')" :aria-activedescendant="current ? `game-${current.key}` : undefined" class="min-h-0 flex-1 rounded-lg border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" @keydown="onListKeydown" @keydown.escape="onEscape">
         <p v-if="!rows.length" class="p-4 text-center text-sm text-muted-foreground">{{ t("noMatch") }}</p>
         <div v-bind="wrapperProps">
           <template v-for="{ data: row } in list" :key="row.key">
@@ -194,6 +209,20 @@ watch(
     </div>
 
     <ArcadeLeftOutFiles v-if="leftOut.length" :files="leftOut" />
+
+    <ArcadeHintBar context="menu" :search="games.length > 0" :back="query !== ''" :page="games.length > 0" />
+
+    <ShadcnDialog v-model:open="letters">
+      <ShadcnDialogContent :close-label="t('close')">
+        <ShadcnDialogHeader>
+          <ShadcnDialogTitle>{{ t("search") }}</ShadcnDialogTitle>
+          <ShadcnDialogDescription>{{ t("found", { n: gameRows.length }, gameRows.length) }}</ShadcnDialogDescription>
+        </ShadcnDialogHeader>
+        <p class="min-h-6 text-center text-lg font-medium">{{ query }}</p>
+        <UiLetterPad v-model="query" :space-label="t('space')" :delete-label="t('delete')" />
+        <ArcadeHintBar context="menu" back />
+      </ShadcnDialogContent>
+    </ShadcnDialog>
   </div>
 </template>
 
@@ -205,6 +234,10 @@ de:
   about: Über diese Erweiterung
   games: Spiele
   search: Spiel suchen
+  found: "{n} Spiel | {n} Spiele"
+  space: Leerzeichen
+  delete: Löschen
+  close: Schließen
   noMatch: Kein Spiel passt zur Suche.
   recent: Zuletzt gespielt
   all: Alle Spiele
@@ -227,6 +260,10 @@ en:
   about: About this extension
   games: Games
   search: Search games
+  found: "{n} game | {n} games"
+  space: Space
+  delete: Delete
+  close: Close
   noMatch: No game matches the search.
   recent: Played last
   all: All games

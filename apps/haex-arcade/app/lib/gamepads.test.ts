@@ -42,4 +42,14 @@ describe("createGamepads", () => {
   it("leaves out a gamepad it cannot read", () => {
     expect(createGamepads().read([{ ...pad(0, 0), mapping: "" }])).toEqual([]);
   });
+
+  it("counts a button held while the set-up arrived only after it was released", () => {
+    const gamepads = createGamepads();
+    const unknown = (...pressed: number[]) => ({ ...pad(0, ...pressed), mapping: "" });
+    const answers = () => ({ 0: { button: 0 } });
+    expect(gamepads.read([unknown(0)])).toEqual([]);
+    expect(gamepads.read([unknown(0)], answers)[0]!.controls).toEqual(new Set());
+    gamepads.read([unknown()], answers);
+    expect(gamepads.read([unknown(0)], answers)[0]!.controls).toEqual(new Set(["b0"]));
+  });
 });

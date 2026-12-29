@@ -18,10 +18,13 @@ const useSettingsStore = (await import("./settings")).useSettingsStore as unknow
   folder: Ref<string | null>;
   loadAsync(): Promise<void>;
   setFolderAsync(path: string): Promise<void>;
+  pads: ShallowRef<Record<string, unknown>>;
+  loadPadAsync(id: string): Promise<void>;
 };
 const usePlaysStore = (await import("./plays")).usePlaysStore as unknown as () => {
   recent: ShallowRef<string[]>;
   markAsync(game: string): Promise<void>;
+  loadAsync(): Promise<void>;
 };
 const useLibraryStore = (await import("./library")).useLibraryStore as unknown as () => {
   state: ShallowRef<FolderState>;
@@ -90,6 +93,19 @@ describe("settings store, the statements", () => {
   });
 });
 
+describe("settings store, a gamepad set-up that cannot be read", () => {
+  it("is not read again and counts as none", async () => {
+    const where = vi.fn().mockRejectedValue(new Error("busy"));
+    const orm = { select: () => ({ from: () => ({ where }) }) };
+    vi.stubGlobal("useHaexVaultStore", () => ({ initializeAsync: async () => {}, orm }));
+    const store = useSettingsStore();
+    await expect(store.loadPadAsync("pad")).rejects.toThrow("busy");
+    await store.loadPadAsync("pad");
+    expect(where).toHaveBeenCalledTimes(1);
+    expect(store.pads.value.pad).toBeNull();
+  });
+});
+
 describe("plays store", () => {
   it("puts the game first and writes without naming a conflict column", async () => {
     const statements: string[] = [];
@@ -102,6 +118,24 @@ describe("plays store", () => {
     expect(store.recent.value).toEqual(["pang", "galaga"]);
     expect(statements.join("; ")).not.toMatch(/on conflict\s*\(/i);
     expect(statements).toHaveLength(6);
+  });
+});
+
+describe("plays store, a game started while the history is read", () => {
+  it("stays first", async () => {
+    const rows = held<{ game: string }[]>();
+    const orm = {
+      select: () => ({ from: () => ({ where: () => ({ orderBy: () => rows.promise }) }) }),
+      insert: () => ({ values: () => ({ onConflictDoNothing: async () => {} }) }),
+      update: () => ({ set: () => ({ where: async () => {} }) }),
+    };
+    vi.stubGlobal("useHaexVaultStore", () => ({ initializeAsync: async () => {}, orm }));
+    const store = usePlaysStore();
+    const loading = store.loadAsync();
+    await store.markAsync("pang");
+    rows.resolve([{ game: "galaga" }, { game: "pang" }]);
+    await loading;
+    expect(store.recent.value).toEqual(["pang", "galaga"]);
   });
 });
 

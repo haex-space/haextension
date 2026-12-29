@@ -25,6 +25,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const { mode } = useInputMode();
 
 const volume = computed({
   get: () => [Math.round(props.sound.volume * 100)],
@@ -59,7 +60,8 @@ const volume = computed({
         <ShadcnSlider v-model="volume" :max="100" :step="5" :aria-label="t('volume')" class="flex-1" />
       </div>
 
-      <ArcadeKeyHints :layout="layout" />
+      <ArcadeHintBar v-if="mode === 'gamepad'" context="menu" back />
+      <ArcadeKeyHints v-else :layout="layout" />
 
       <div class="text-xs text-muted-foreground">
         <p>{{ t("fps", { fps: fps ? fps.toFixed(1) : "–" }) }}</p>

@@ -14,8 +14,9 @@ function startListening() {
   window.addEventListener("pointerdown", (event) => {
     mode.value = event.pointerType === "touch" ? "touch" : "pointer";
   }, true);
-  window.addEventListener("keydown", () => {
-    mode.value = "keyboard";
+  window.addEventListener("keydown", (event) => {
+    // A key an app made up, for a gamepad say, is not the keyboard being used.
+    if (event.isTrusted) mode.value = "keyboard";
   }, true);
   // Only a real mouse leaves touch mode; touch input never reports pointerType "mouse".
   window.addEventListener("pointermove", (event) => {
