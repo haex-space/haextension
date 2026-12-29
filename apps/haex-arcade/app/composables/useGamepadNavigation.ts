@@ -10,6 +10,11 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [role=
 const DIRECTION: Partial<Record<string, Direction>> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 const SCROLL_PX = 48;
 
+let pressing = false;
+
+/** Whether what happens right now was caused by a gamepad press. */
+export const pressedByGamepad = () => pressing;
+
 export interface NavigationOptions {
   /** Whether the screen is operated now; not while a game is played. */
   active?: () => boolean;
@@ -95,7 +100,12 @@ export function useGamepadNavigation(options: NavigationOptions = {}) {
   return (pads: PadRead[]) => {
     const due = keys.read(new Set(pads.flatMap((pad) => [...pad.controls])), performance.now());
     if (!active()) return;
-    due.forEach(press);
+    pressing = true;
+    try {
+      due.forEach(press);
+    } finally {
+      pressing = false;
+    }
     // The made-up keys must not count as use of the keyboard.
     if (due.length) inputMode.gamepadUsed();
   };
