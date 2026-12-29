@@ -75,8 +75,10 @@ const { mode } = useInputMode();
 
 const gamepads = useGamepads((pads) => {
   // Read in every case, so a button held while the game is left is not pressed anew in the menu.
+  const wasPlaying = playingNow();
   navigate(pads);
-  if (!playingNow()) return;
+  // The reading that chose Play or Resume belongs to the menu, not to the game.
+  if (!wasPlaying || !playingNow()) return;
   const commands = engine.readPads(pads, layout);
   if (commands.includes("end")) emit("leave");
   else if (commands.includes("menu")) openMenu();

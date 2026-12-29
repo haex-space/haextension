@@ -65,6 +65,10 @@ export const useSettingsStore = defineStore("settings", () => {
     try {
       const answers = parsePadAnswers(await readAsync(`pad:${id}`));
       pads.value = { ...pads.value, [id]: answers };
+    } catch (error) {
+      // Not read again, as the frame loop asks all the time; the set-up is asked anew instead.
+      pads.value = { ...pads.value, [id]: null };
+      throw error;
     } finally {
       reading.delete(id);
     }

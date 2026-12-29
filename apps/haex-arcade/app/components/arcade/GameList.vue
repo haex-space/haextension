@@ -107,7 +107,6 @@ function onEscape(event: KeyboardEvent) {
 }
 
 const letters = ref(false);
-const pad = ref<{ focus: () => void } | null>(null);
 const navigate = useGamepadNavigation({ search: () => games.value.length && (letters.value = true) });
 useGamepads(navigate);
 
@@ -220,7 +219,7 @@ watch(
           <ShadcnDialogDescription>{{ t("found", { n: gameRows.length }, gameRows.length) }}</ShadcnDialogDescription>
         </ShadcnDialogHeader>
         <p class="min-h-6 text-center text-lg font-medium">{{ query }}</p>
-        <UiLetterPad ref="pad" v-model="query" :space-label="t('space')" :delete-label="t('delete')" />
+        <UiLetterPad v-model="query" :space-label="t('space')" :delete-label="t('delete')" />
         <ArcadeHintBar context="menu" back />
       </ShadcnDialogContent>
     </ShadcnDialog>

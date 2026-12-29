@@ -18,6 +18,8 @@ const useSettingsStore = (await import("./settings")).useSettingsStore as unknow
   folder: Ref<string | null>;
   loadAsync(): Promise<void>;
   setFolderAsync(path: string): Promise<void>;
+  pads: ShallowRef<Record<string, unknown>>;
+  loadPadAsync(id: string): Promise<void>;
 };
 const usePlaysStore = (await import("./plays")).usePlaysStore as unknown as () => {
   recent: ShallowRef<string[]>;
@@ -87,6 +89,19 @@ describe("settings store, the statements", () => {
     expect(statements).toHaveLength(2);
     expect(statements[0]).toMatch(/^insert into .* on conflict do nothing$/i);
     expect(statements[1]).toMatch(/^update .* set "value" = \? where /i);
+  });
+});
+
+describe("settings store, a gamepad set-up that cannot be read", () => {
+  it("is not read again and counts as none", async () => {
+    const where = vi.fn().mockRejectedValue(new Error("busy"));
+    const orm = { select: () => ({ from: () => ({ where }) }) };
+    vi.stubGlobal("useHaexVaultStore", () => ({ initializeAsync: async () => {}, orm }));
+    const store = useSettingsStore();
+    await expect(store.loadPadAsync("pad")).rejects.toThrow("busy");
+    await store.loadPadAsync("pad");
+    expect(where).toHaveBeenCalledTimes(1);
+    expect(store.pads.value.pad).toBeNull();
   });
 });
 
