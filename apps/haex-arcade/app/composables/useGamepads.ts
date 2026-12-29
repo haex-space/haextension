@@ -8,7 +8,7 @@ export function useGamepads(read: (pads: PadRead[]) => void) {
   const inputMode = useInputMode();
   const settings = useSettingsStore();
   let handle = 0;
-  let held = 0;
+  let held = new Set<string>();
 
   function poll() {
     handle = requestAnimationFrame(poll);
@@ -21,19 +21,28 @@ export function useGamepads(read: (pads: PadRead[]) => void) {
       }
     }
     const pads = gamepads.read(connected, (id) => settings.pads[id]);
-    const now = pads.reduce((count, pad) => count + pad.controls.size, 0);
-    if (now > held) inputMode.gamepadUsed();
+    const now = new Set(pads.flatMap((pad) => [...pad.controls].map((control) => `${pad.index}:${control}`)));
+    if ([...now].some((control) => !held.has(control))) inputMode.gamepadUsed();
     if (!pads.length) inputMode.gamepadGone();
     held = now;
     read(pads);
   }
 
+  // At once, as no frame may run between leaving the page and coming back.
+  const lost = () => (document.hidden || !document.hasFocus()) && gamepads.suspend();
+
   onMounted(() => {
+    window.addEventListener("blur", gamepads.suspend);
+    document.addEventListener("visibilitychange", lost);
     // What chose this screen does not act on it.
     gamepads.suspend();
     handle = requestAnimationFrame(poll);
   });
-  onBeforeUnmount(() => cancelAnimationFrame(handle));
+  onBeforeUnmount(() => {
+    cancelAnimationFrame(handle);
+    window.removeEventListener("blur", gamepads.suspend);
+    document.removeEventListener("visibilitychange", lost);
+  });
 
   return { suspend: gamepads.suspend };
 }

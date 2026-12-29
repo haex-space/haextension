@@ -26,9 +26,19 @@ const problem = shallowRef<StartProblem | null>(null);
 const fps = ref(0);
 const shape = shallowRef<Shape | null>(null);
 const input = createInput();
-const combinations = new Map<number, ReturnType<typeof createCombinations>>();
+/** By gamepad index, what each one did in the game. */
+const combinations = new Map<number, { id: string; reader: ReturnType<typeof createCombinations> }>();
 /** The left stick moves whatever the layout says. */
 const STICK: Partial<Record<Action, string>> = { left: "a0-", right: "a0+", up: "a1-", down: "a1+" };
+
+/** Releases what a gamepad holds and forgets its half of a combination. */
+function forgetPad(index: number) {
+  combinations.delete(index);
+  ACTIONS.forEach((action) => ([0, 1] as const).forEach((player) => input.release(player, action, `pad:${index}`)));
+}
+
+/** After a pause or in another game, a held Select must not count as released. */
+const forgetPads = () => [...combinations.keys()].forEach(forgetPad);
 
 let run: Run | null = null;
 let sound: Sound | null = null;
@@ -48,7 +58,10 @@ function draw(canvas: HTMLCanvasElement, picture: { width: number; height: numbe
 
 /** The frame gets no time to save when it is closed, so haex-vault is asked to ask first. */
 const guard = (event: BeforeUnloadEvent) => event.preventDefault();
-const onBlur = () => run?.pause("page");
+const onBlur = () => {
+  forgetPads();
+  run?.pause("page");
+};
 const onFocus = () => run?.pageReturned();
 /** A page that is visible again may still be without the focus. */
 const onHidden = () => (document.hidden ? onBlur() : document.hasFocus() && onFocus());
@@ -112,15 +125,13 @@ export function useEngine() {
 
   /** Hands the gamepads to the running game and says which combinations were pressed. */
   function readPads(pads: PadRead[], layout: Layout): PadCommand[] {
-    for (const index of combinations.keys()) {
-      if (pads.some((pad) => pad.index === index)) continue;
-      combinations.delete(index);
-      ACTIONS.forEach((action) => ([0, 1] as const).forEach((player) => input.release(player, action, `pad:${index}`)));
+    for (const [index, { id }] of combinations) {
+      if (!pads.some((pad) => pad.index === index && pad.id === id)) forgetPad(index);
     }
-    return pads.flatMap(({ index, player, controls }) => {
-      let combination = combinations.get(index);
-      if (!combination) combinations.set(index, (combination = createCombinations()));
-      const { seen, commands } = combination.read(controls);
+    return pads.flatMap(({ index, id, player, controls }) => {
+      let known = combinations.get(index);
+      if (!known) combinations.set(index, (known = { id, reader: createCombinations() }));
+      const { seen, commands } = known.reader.read(controls);
       if (player !== null && state.value === "running") {
         for (const action of ACTIONS) {
           const stick = STICK[action];
@@ -137,6 +148,7 @@ export function useEngine() {
       latest++;
       state.value = "idle";
     }
+    forgetPads();
     run?.end();
     sound?.close();
     run = null;
@@ -151,7 +163,10 @@ export function useEngine() {
     input,
     loadAsync,
     readPads,
-    resume: () => run?.start(),
+    resume: () => {
+      forgetPads();
+      run?.start();
+    },
     pause: () => run?.pause("person"),
     restart: () => run?.restart(),
     noticeOver: () => run?.noticeOver() ?? false,

@@ -4,6 +4,8 @@ import { readPad, type PadAnswers, type PadState } from "./pad";
 
 export interface PadRead {
   index: number;
+  /** Tells a gamepad from another one that took its index. */
+  id: string;
   /** Null until this gamepad was pressed, and for a third one. */
   player: Player | null;
   controls: Set<string>;
@@ -40,7 +42,7 @@ export function createGamepads() {
           const taken = [...known.values()].map((other) => other.player);
           state.player = ([0, 1] as const).find((player) => !taken.includes(player)) ?? null;
         }
-        return [{ index: pad.index, player: state.player, controls }];
+        return [{ index: pad.index, id: pad.id, player: state.player, controls }];
       });
       fresh = false;
       return reads;
