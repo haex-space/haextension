@@ -13,7 +13,7 @@ const props = defineProps<{
   /** Unlocked by the action that started the game. */
   audio: AudioContext;
 }>();
-const emit = defineEmits<{ leave: [] }>();
+const emit = defineEmits<{ leave: []; started: [] }>();
 
 const { t } = useI18n();
 const engine = useEngine();
@@ -79,6 +79,7 @@ function play() {
   unlockSound();
   gamepads.suspend();
   started.value = true;
+  emit("started");
   engine.resume();
   // A context that does not start now waits for a key press.
   setTimeout(() => (audioBlocked.value = !gone && props.audio.state === "suspended"), 500);

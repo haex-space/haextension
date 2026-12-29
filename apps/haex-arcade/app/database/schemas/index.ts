@@ -10,3 +10,11 @@ export const localSettings = sqliteTable(tableName("local_settings_no_sync"), {
   key: text().primaryKey(),
   value: text().notNull(),
 });
+
+/** When a game was last played; synced, so it is the same on every device. */
+export const plays = sqliteTable(tableName("plays"), {
+  id: text().primaryKey(),
+  system: text().notNull(),
+  game: text().notNull(),
+  lastPlayedAt: text("last_played_at").notNull(),
+});
