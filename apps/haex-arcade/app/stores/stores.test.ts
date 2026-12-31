@@ -30,6 +30,7 @@ type States = {
   saved: ShallowRef<{ slot: number }[]>;
   loadAsync(game: string): Promise<void>;
   readAsync(game: string, slot: number): Promise<Uint8Array>;
+  removeAsync(game: string, slot: number): Promise<void>;
   saveAsync(game: string, slot: number, packed: Uint8Array, picture: Uint8Array): Promise<void>;
 };
 const useStatesStore = (await import("./states")).useStatesStore as unknown as () => States;
@@ -178,12 +179,15 @@ describe("states store", () => {
     expect(client.on).toHaveBeenCalledTimes(1);
   });
 
-  it("counts a state as saved even if the list cannot be read afterwards", async () => {
+  it("shows a saved and a deleted state even if the list cannot be read afterwards", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const { store, database } = setup();
     await store.loadAsync("pang");
-    database.query.mockRejectedValueOnce(new Error("locked"));
-    await expect(store.saveAsync("pang", 1, new Uint8Array(1), new Uint8Array(1))).resolves.toBeUndefined();
+    database.query.mockRejectedValue(new Error("locked"));
+    await store.saveAsync("pang", 1, new Uint8Array(1), new Uint8Array(1));
+    expect(store.saved.value.map(({ slot }) => slot)).toEqual([1]);
+    await store.removeAsync("pang", 1);
+    expect(store.saved.value).toEqual([]);
   });
 
   it("says when a state to read is gone", async () => {

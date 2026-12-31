@@ -39,7 +39,12 @@ export const useStatesStore = defineStore("states", () => {
     if (load === latest) saved.value = rows.map(([slot, picture, coreVersion, savedAt]) => ({ slot, picture, coreVersion, savedAt }));
   }
 
-  /** After a change that has succeeded, whatever becomes of the reading. */
+  /** After a change that has succeeded: shown at once, whatever becomes of the reading. */
+  async function changedAsync(name: string, slot: Slot, state?: SavedState) {
+    if (game.value === name) saved.value = [...saved.value.filter((other) => other.slot !== slot), ...(state ? [state] : [])];
+    await refreshAsync(name);
+  }
+
   async function refreshAsync(name: string) {
     if (game.value !== name) return;
     await loadAsync(name).catch((error: unknown) => console.error("[haex-arcade] The saved states cannot be read:", error));
@@ -55,6 +60,7 @@ export const useStatesStore = defineStore("states", () => {
 
   async function saveAsync(name: string, slot: Slot, packed: Uint8Array, picture: Uint8Array) {
     await vault.initializeAsync();
+    const state: SavedState = { slot, picture: arrayBufferToBase64(picture), coreVersion: CORE_COMMIT, savedAt: new Date().toISOString() };
     await vault.client.database.execute(
       ...upsert(TABLE, {
         id: stateId(SYSTEM, name, slot),
@@ -62,18 +68,18 @@ export const useStatesStore = defineStore("states", () => {
         game: name,
         slot,
         data: { $bytes: arrayBufferToBase64(packed) },
-        picture: { $bytes: arrayBufferToBase64(picture) },
-        core_version: CORE_COMMIT,
-        saved_at: new Date().toISOString(),
+        picture: { $bytes: state.picture },
+        core_version: state.coreVersion,
+        saved_at: state.savedAt,
       }),
     );
-    await refreshAsync(name);
+    await changedAsync(name, slot, state);
   }
 
   async function removeAsync(name: string, slot: Slot) {
     await vault.initializeAsync();
     await vault.client.database.execute(`DELETE FROM "${TABLE}" WHERE id = ?`, [stateId(SYSTEM, name, slot)]);
-    await refreshAsync(name);
+    await changedAsync(name, slot);
   }
 
   return { saved, loadAsync, readAsync, saveAsync, removeAsync };

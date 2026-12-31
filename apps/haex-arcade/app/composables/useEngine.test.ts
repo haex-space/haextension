@@ -143,6 +143,18 @@ describe("useEngine", () => {
     player.read.mockImplementation(() => null);
   });
 
+  it("keeps the warning about one file when another one is saved", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    player.read.mockImplementation((path) => (path.endsWith(".hi") ? null : new Uint8Array([2])));
+    gameData.saveAsync.mockRejectedValueOnce(new Error("locked"));
+    const engine = await running(10);
+    engine.end();
+    await engine.writeAsync(async () => {});
+    expect(gameData.saveAsync).toHaveBeenCalledTimes(2);
+    expect(engine.saveProblem.value).toBe("failed");
+    player.read.mockImplementation(() => null);
+  });
+
   it("reports an automatic state that cannot be written, and ends all the same", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     states.saveAsync.mockRejectedValueOnce(new Error("locked"));

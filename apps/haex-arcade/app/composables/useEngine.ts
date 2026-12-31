@@ -37,10 +37,19 @@ const waiting = ref(false);
 const canSave = ref(false);
 /** The automatic state did not fit; the game was dropped and nothing saved. */
 const continueFailed = ref(false);
-/** Why the automatic state or the game's own files are not saved; gone once a later write succeeds. */
-const stateProblem = ref<"tooLarge" | "failed" | null>(null);
-const dataProblem = ref<"failed" | null>(null);
-const saveProblem = computed(() => stateProblem.value ?? dataProblem.value);
+/** What of which game is not saved by itself, and why; an entry goes once the same thing is saved. */
+const unsaved = shallowRef<ReadonlyMap<string, "tooLarge" | "failed">>(new Map());
+const saveProblem = computed(() => [...unsaved.value.values()][0] ?? null);
+
+function noteSaved(what: string, error?: unknown) {
+  const next = new Map(unsaved.value);
+  next.delete(what);
+  if (error) {
+    console.error(`[haex-arcade] Not saved, ${what}:`, error);
+    next.set(what, error instanceof StateTooLargeError ? "tooLarge" : "failed");
+  }
+  unsaved.value = next;
+}
 /** By gamepad index, what each one did in the game. */
 const combinations = new Map<number, { id: string; reader: ReturnType<typeof createCombinations> }>();
 /** The left stick moves whatever the layout says. */
@@ -135,12 +144,11 @@ export function useEngine() {
     if (!saving) return;
     game.autoFrames = run.frames();
     saving.then(
-      () => (stateProblem.value = null),
+      () => noteSaved(`${game.name}: state`),
       (error: unknown) => {
-        console.error("[haex-arcade] The automatic state cannot be saved:", error);
+        noteSaved(`${game.name}: state`, error);
         // The next pause or the end tries again.
         game.autoFrames = -1;
-        stateProblem.value = error instanceof StateTooLargeError ? "tooLarge" : "failed";
       },
     );
   }
@@ -150,11 +158,10 @@ export function useEngine() {
     const { name, data } = loaded;
     for (const [kind, bytes] of data.changed(kinds)) {
       writeAsync(() => gameData.saveAsync(name, kind, bytes)).then(
-        () => (dataProblem.value = null),
+        () => noteSaved(`${name}: ${kind}`),
         (error: unknown) => {
-          console.error("[haex-arcade] The game's own data cannot be saved:", error);
+          noteSaved(`${name}: ${kind}`, error);
           data.forget(kind);
-          dataProblem.value = "failed";
         },
       );
     }
@@ -173,7 +180,7 @@ export function useEngine() {
     hasStates.value = null;
     waiting.value = canSave.value = false;
     continueFailed.value = false;
-    stateProblem.value = dataProblem.value = null;
+    unsaved.value = new Map();
     try {
       const player = await instance();
       // What the last game saved belongs to what is read now.
