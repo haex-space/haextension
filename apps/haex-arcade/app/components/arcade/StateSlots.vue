@@ -60,7 +60,7 @@ function confirm() {
           <p v-if="state && !mayLoad(state)" class="text-xs text-muted-foreground">{{ t("otherVersion") }}</p>
         </div>
         <ShadcnButton size="sm" variant="secondary" :disabled="!canSave" :aria-label="t('saveTo', { n: slot })" @click="save(slot, state !== null)">{{ t("save") }}</ShadcnButton>
-        <ShadcnButton v-if="state && mayLoad(state)" size="sm" :aria-label="t('loadFrom', { n: slot })" @click="emit('load', slot)">{{ t("load") }}</ShadcnButton>
+        <ShadcnButton v-if="state && mayLoad(state)" size="sm" variant="outline" :aria-label="t('loadFrom', { n: slot })" @click="emit('load', slot)">{{ t("load") }}</ShadcnButton>
         <ShadcnButton v-if="state" size="sm" variant="ghost" :aria-label="t('removeFrom', { n: slot })" :title="t('remove')" @click="ask('remove', slot)">
           <Trash2 />
         </ShadcnButton>

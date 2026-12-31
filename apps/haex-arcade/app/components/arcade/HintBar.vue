@@ -25,7 +25,7 @@ const hints = computed(() => {
         ? [
             { symbol: "Select + RB", name: t("selectRight"), label: t("save", { n: props.slotNumber }) },
             { symbol: "Select + LB", name: t("selectLeft"), label: t("load", { n: props.slotNumber }) },
-            { symbol: "Select + ◀\uFE0E ▶\uFE0E", name: t("selectSides"), label: t("slot") },
+            { symbol: "Select + ← →", name: t("selectSides"), label: t("slot") },
           ]
         : []),
     ];
@@ -34,7 +34,7 @@ const hints = computed(() => {
   return [
     hint(gamepad ? "✚" : "↑↓←→", t(gamepad ? "pad" : "arrows"), t("move")),
     hint(gamepad ? "▼" : "↵", t(gamepad ? "lower" : "enter"), t("choose")),
-    ...(props.back ? [hint(gamepad ? "▶\uFE0E" : "Esc", t(gamepad ? "right" : "escape"), t("back"))] : []),
+    ...(props.back ? [hint(gamepad ? "►" : "Esc", t(gamepad ? "right" : "escape"), t("back"))] : []),
     ...(props.search ? [hint(gamepad ? "▲" : "A–Z", gamepad ? t("top") : undefined, t("search"))] : []),
     ...(props.page ? [hint(gamepad ? "LB RB" : t("pageKeys"), gamepad ? t("shoulders") : undefined, t("page"))] : []),
   ];
