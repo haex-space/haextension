@@ -107,9 +107,14 @@ function onEscape(event: KeyboardEvent) {
   clearSearch();
 }
 
-const letters = ref(false);
+/** Choosing the field opens the layer's on-screen keyboard. */
+function searchByGamepad() {
+  search.value?.$el.focus();
+  search.value?.$el.click();
+}
+
 const navigate = useGamepadNavigation({
-  search: () => games.value.length && (letters.value = true),
+  search: searchByGamepad,
   // The way to the button above the list would change the selected game.
   controls: () => games.value.length && emit("controls", current.value?.game),
 });
@@ -217,18 +222,6 @@ watch(
     <ArcadeLeftOutFiles v-if="leftOut.length" :files="leftOut" />
 
     <ArcadeHintBar context="menu" :search="games.length > 0" :controls="games.length > 0" :back="query !== ''" :page="games.length > 0" />
-
-    <ShadcnDialog v-model:open="letters">
-      <ShadcnDialogContent :close-label="t('close')">
-        <ShadcnDialogHeader>
-          <ShadcnDialogTitle>{{ t("search") }}</ShadcnDialogTitle>
-          <ShadcnDialogDescription>{{ t("found", { n: gameRows.length }, gameRows.length) }}</ShadcnDialogDescription>
-        </ShadcnDialogHeader>
-        <p class="min-h-6 text-center text-lg font-medium">{{ query }}</p>
-        <UiLetterPad v-model="query" :space-label="t('space')" :delete-label="t('delete')" />
-        <ArcadeHintBar context="menu" back />
-      </ShadcnDialogContent>
-    </ShadcnDialog>
   </div>
 </template>
 
@@ -241,10 +234,6 @@ de:
   about: Über diese Erweiterung
   games: Spiele
   search: Spiel suchen
-  found: "{n} Spiel | {n} Spiele"
-  space: Leerzeichen
-  delete: Löschen
-  close: Schließen
   noMatch: Kein Spiel passt zur Suche.
   recent: Zuletzt gespielt
   all: Alle Spiele
@@ -268,10 +257,6 @@ en:
   about: About this extension
   games: Games
   search: Search games
-  found: "{n} game | {n} games"
-  space: Space
-  delete: Delete
-  close: Close
   noMatch: No game matches the search.
   recent: Played last
   all: All games

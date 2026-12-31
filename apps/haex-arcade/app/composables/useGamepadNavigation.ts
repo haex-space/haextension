@@ -3,6 +3,7 @@
  * so whatever handles that key works for both; what nothing handles moves the focus, chooses or
  * scrolls. Inside an open dialog only.
  */
+import { isTextField } from "#haex-ui/lib/screenKeyboard";
 import { isCapturing } from "~/composables/useControlCapture";
 import type { PadRead } from "~/lib/gamepads";
 import { createPadKeys, nextElement, type Direction, type NavigationKey } from "~/lib/navigation";
@@ -82,6 +83,8 @@ export function useGamepadNavigation(options: NavigationOptions = {}) {
       focus(focusables().find((element) => element.hasAttribute("autofocus")));
       target = focused();
     }
+    // A text field is for writing, whatever its owner does with Enter: this opens the on-screen keyboard.
+    if (key === "Enter" && isTextField(target)) return target.click();
     const direction = DIRECTION[key];
     // A slider takes all four arrows; up and down must lead away from it.
     const leaves = (direction === "up" || direction === "down") && target?.getAttribute("role") === "slider";

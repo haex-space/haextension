@@ -38,7 +38,7 @@ While Select is held, the game does not see the other half of a combination. The
 | direction pad, left stick | arrow keys | move the selection |
 | lower face button | Enter | choose |
 | right face button | Escape | back |
-| upper face button | typing a letter or digit | search in the list; with a gamepad the letter pad opens |
+| upper face button | typing a letter or digit | search in the list; with a gamepad the on-screen keyboard opens, as it does for every text field |
 | left face button | (the button "Controls") | controls of the selected game, in the list |
 | shoulder buttons | Page Up / Page Down | page |
 
