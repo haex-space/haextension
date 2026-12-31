@@ -2,22 +2,19 @@
 import type { SaveProblem } from "~/composables/useEngine";
 
 /** Says that the automatic state or the high scores of a game were not saved (FR-020). */
-const props = defineProps<{ problem: SaveProblem | null }>();
+const props = defineProps<{ problem: SaveProblem }>();
 const library = useLibraryStore();
 
 const title = computed(() => {
   const { state } = library;
   const games = state.kind === "ready" ? state.library.games : [];
-  return games.find((game) => game.name === props.problem?.game)?.title ?? props.problem?.game;
+  return games.find((game) => game.name === props.problem.game)?.title ?? props.problem.game;
 });
 const { t } = useI18n();
 </script>
 
 <template>
-  <ShadcnAlert v-if="problem" variant="warning">
-    <ShadcnAlertTitle>{{ t("title", { game: title }) }}</ShadcnAlertTitle>
-    <ShadcnAlertDescription>{{ t(problem.reason) }}</ShadcnAlertDescription>
-  </ShadcnAlert>
+  <ShadcnAlert variant="warning" :title="t('title', { game: title })">{{ t(problem.reason) }}</ShadcnAlert>
 </template>
 
 <i18n lang="yaml">

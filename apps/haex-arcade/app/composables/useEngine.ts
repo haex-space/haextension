@@ -45,7 +45,8 @@ export interface SaveProblem {
 
 /** What is not saved by itself, by game and kind; an entry goes once the same thing is saved. */
 const unsaved = shallowRef<ReadonlyMap<string, SaveProblem>>(new Map());
-const saveProblem = computed(() => [...unsaved.value.values()][0] ?? null);
+/** One per game, the first of each. */
+const saveProblems = computed(() => [...unsaved.value.values()].filter((problem, index, all) => all.findIndex(({ game }) => game === problem.game) === index));
 
 function noteSaved(game: string, kind: string, error?: unknown) {
   const what = `${game}: ${kind}`;
@@ -308,7 +309,7 @@ export function useEngine() {
     waiting: readonly(waiting),
     canSave: readonly(canSave),
     continueFailed: readonly(continueFailed),
-    saveProblem,
+    saveProblems,
     /** Runs after everything saved before it. */
     writeAsync,
     input,

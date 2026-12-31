@@ -18,7 +18,7 @@ const props = defineProps<{
   fullscreen: boolean;
   /** Sample ZIPs the game can use that are not in `samples`. */
   missingSamples: string[];
-  saveProblem: SaveProblem | null;
+  saveProblems: SaveProblem[];
 }>();
 
 const emit = defineEmits<{
@@ -89,7 +89,7 @@ const volume = computed({
             </ShadcnButton>
             <ShadcnSlider v-model="volume" :max="100" :step="5" :aria-label="t('volume')" class="flex-1" />
           </div>
-          <ArcadeSaveProblem :problem="saveProblem" />
+          <ArcadeSaveProblem v-for="problem in saveProblems" :key="problem.game" :problem="problem" />
         </template>
       </div>
 

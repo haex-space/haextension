@@ -123,7 +123,7 @@ describe("useEngine", () => {
     engine.end();
     expect(engine.state.value).toBe("ended");
     expect(player.unload).toHaveBeenCalledTimes(1);
-    await vi.waitFor(() => expect(engine.saveProblem.value).toEqual({ game: "a", reason: "failed" }));
+    await vi.waitFor(() => expect(engine.saveProblems.value).toEqual([{ game: "a", reason: "failed" }]));
   });
 
   it("tries again what a failed write left out", async () => {
@@ -133,13 +133,13 @@ describe("useEngine", () => {
     gameData.saveAsync.mockRejectedValueOnce(new Error("locked"));
     const engine = await running(500);
     engine.pause();
-    await vi.waitFor(() => expect(engine.saveProblem.value).toEqual({ game: "a", reason: "failed" }));
+    await vi.waitFor(() => expect(engine.saveProblems.value).toEqual([{ game: "a", reason: "failed" }]));
     await engine.writeAsync(async () => {});
     engine.end();
     await engine.writeAsync(async () => {});
     expect(states.saveAsync).toHaveBeenCalledTimes(2);
     expect(gameData.saveAsync).toHaveBeenCalledTimes(2);
-    expect(engine.saveProblem.value).toBeNull();
+    expect(engine.saveProblems.value).toEqual([]);
     player.read.mockImplementation(() => null);
   });
 
@@ -151,7 +151,7 @@ describe("useEngine", () => {
     engine.end();
     await engine.writeAsync(async () => {});
     expect(gameData.saveAsync).toHaveBeenCalledTimes(2);
-    expect(engine.saveProblem.value).toEqual({ game: "a", reason: "failed" });
+    expect(engine.saveProblems.value).toEqual([{ game: "a", reason: "failed" }]);
     player.read.mockImplementation(() => null);
   });
 
@@ -161,7 +161,7 @@ describe("useEngine", () => {
     const engine = await running(500);
     engine.end();
     expect(engine.state.value).toBe("ended");
-    await vi.waitFor(() => expect(engine.saveProblem.value).toEqual({ game: "a", reason: "failed" }));
+    await vi.waitFor(() => expect(engine.saveProblems.value).toEqual([{ game: "a", reason: "failed" }]));
   });
 
   it("drops a load that was ended, and takes the next one", async () => {
