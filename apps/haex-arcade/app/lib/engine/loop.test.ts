@@ -39,9 +39,12 @@ describe("createRun", () => {
     expect(run.canSave()).toBe(true);
     expect(player.frame).toHaveBeenCalledTimes(481);
     expect(run.fps()).toBeGreaterThan(59);
-    // A restart resets the machine only; the core does not show the notice again.
+    // The machine boots again, and a state of that would lose high scores.
     run.restart();
     expect(player.reset).toHaveBeenCalledTimes(1);
+    draw(479);
+    expect(run.canSave()).toBe(false);
+    draw(1);
     expect(run.canSave()).toBe(true);
   });
 

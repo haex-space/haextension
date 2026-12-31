@@ -15,6 +15,8 @@ export function createGameData(player: Pick<Player, "read" | "write">, game: str
   for (const [kind, data] of stored) player.write(path(kind), data);
 
   return {
+    /** The last content of this kind was not stored, so it counts as changed again. */
+    forget: (kind: GameDataKind) => void known.delete(kind),
     /** The files whose content is new since the last call. An empty `hi` is one the core has not filled yet. */
     changed(kinds: readonly GameDataKind[] = GAME_DATA_KINDS): [GameDataKind, Uint8Array][] {
       return kinds.flatMap((kind) => {

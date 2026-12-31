@@ -178,6 +178,14 @@ describe("states store", () => {
     expect(client.on).toHaveBeenCalledTimes(1);
   });
 
+  it("counts a state as saved even if the list cannot be read afterwards", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { store, database } = setup();
+    await store.loadAsync("pang");
+    database.query.mockRejectedValueOnce(new Error("locked"));
+    await expect(store.saveAsync("pang", 1, new Uint8Array(1), new Uint8Array(1))).resolves.toBeUndefined();
+  });
+
   it("says when a state to read is gone", async () => {
     await expect(setup().store.readAsync("pang", 1)).rejects.toThrow("not there");
   });

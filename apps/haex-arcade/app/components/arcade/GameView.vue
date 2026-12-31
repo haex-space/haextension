@@ -100,10 +100,12 @@ async function saveTo(target: Slot) {
 
 async function loadFrom(target: Slot) {
   slot.value = target;
-  const state = states.saved.find((saved) => saved.slot === target);
-  if (!state) return say(t("emptySlot", { n: target }));
-  if (!mayLoad(state)) return say(t("otherVersion"));
   try {
+    // A state saved just now is still being written.
+    await engine.writeAsync(async () => {});
+    const state = states.saved.find((saved) => saved.slot === target);
+    if (!state) return say(t("emptySlot", { n: target }));
+    if (!mayLoad(state)) return say(t("otherVersion"));
     const restored = engine.restoreAsync(await states.readAsync(props.game.name, target));
     if (menu.value) resume();
     say(t((await restored) ? "loadedSlot" : "loadFailed", { n: target }));
@@ -114,7 +116,7 @@ async function loadFrom(target: Slot) {
 }
 
 function remove(target: Slot) {
-  states.removeAsync(props.game.name, target).catch((error: unknown) => {
+  engine.writeAsync(() => states.removeAsync(props.game.name, target)).catch((error: unknown) => {
     console.error("[haex-arcade] The state cannot be deleted:", error);
     say(t("removeFailed"));
   });
@@ -360,7 +362,7 @@ de:
   saveFailed: Der Spielstand ließ sich nicht speichern.
   tooLarge: Der Spielstand dieses Spiels ist zu groß zum Speichern.
   noStates: Der Emulator kann für dieses Spiel keine Spielstände speichern.
-  notYet: Speichern geht erst nach dem Starthinweis des Emulators.
+  notYet: Speichern geht erst etwa acht Sekunden nach dem Start.
   loadedSlot: "Platz {n} geladen"
   loadFailed: Der Spielstand ließ sich nicht laden.
   otherVersion: Der Spielstand stammt von einer anderen Version des Emulators.
@@ -379,7 +381,7 @@ en:
   saveFailed: The state could not be saved.
   tooLarge: The state of this game is too large to be saved.
   noStates: The emulator cannot save states for this game.
-  notYet: Saving works after the start-up notice of the emulator.
+  notYet: Saving works about eight seconds after the start.
   loadedSlot: "Slot {n} loaded"
   loadFailed: The state could not be loaded.
   otherVersion: The state is from another version of the emulator.

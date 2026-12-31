@@ -37,8 +37,10 @@ const waiting = ref(false);
 const canSave = ref(false);
 /** The automatic state did not fit; the game was dropped and nothing saved. */
 const continueFailed = ref(false);
-/** Why something of the last game was not saved by itself. */
-const saveProblem = ref<"tooLarge" | "failed" | null>(null);
+/** Why the automatic state or the game's own files are not saved; gone once a later write succeeds. */
+const stateProblem = ref<"tooLarge" | "failed" | null>(null);
+const dataProblem = ref<"failed" | null>(null);
+const saveProblem = computed(() => stateProblem.value ?? dataProblem.value);
 /** By gamepad index, what each one did in the game. */
 const combinations = new Map<number, { id: string; reader: ReturnType<typeof createCombinations> }>();
 /** The left stick moves whatever the layout says. */
@@ -109,16 +111,15 @@ export function useEngine() {
     return done;
   }
 
-  /** For what the person did not ask for, so it is told apart from the game. */
-  function notSaved(error: unknown) {
-    console.error("[haex-arcade] The game cannot be saved:", error);
-    saveProblem.value = error instanceof StateTooLargeError ? "tooLarge" : "failed";
-  }
-
-  /** Takes the state of this moment; it is packed and written afterwards. False if there is none to take. */
+  /** Takes the state of this moment; it is packed and written afterwards. False if there is none to take. Never throws. */
   function takeState(slot: Slot): Promise<void> | false {
     if (!loaded || !run?.canSave()) return false;
-    const state = loaded.player.save();
+    let state: Uint8Array<ArrayBuffer> | null;
+    try {
+      state = loaded.player.save();
+    } catch (error) {
+      return Promise.reject(error);
+    }
     if (!state) return false;
     const { name, canvas } = loaded;
     const parts = Promise.all([packState(state), png(canvas)]);
@@ -129,17 +130,34 @@ export function useEngine() {
   /** Only if the game has run since the last time (FR-020). */
   function saveAuto() {
     if (!loaded || !run || run.frames() === loaded.autoFrames) return;
-    const frames = run.frames();
+    const game = loaded;
     const saving = takeState(AUTO_SLOT);
     if (!saving) return;
-    loaded.autoFrames = frames;
-    saving.catch(notSaved);
+    game.autoFrames = run.frames();
+    saving.then(
+      () => (stateProblem.value = null),
+      (error: unknown) => {
+        console.error("[haex-arcade] The automatic state cannot be saved:", error);
+        // The next pause or the end tries again.
+        game.autoFrames = -1;
+        stateProblem.value = error instanceof StateTooLargeError ? "tooLarge" : "failed";
+      },
+    );
   }
 
   function saveGameData(kinds?: GameDataKind[]) {
     if (!loaded) return;
     const { name, data } = loaded;
-    for (const [kind, bytes] of data.changed(kinds)) writeAsync(() => gameData.saveAsync(name, kind, bytes)).catch(notSaved);
+    for (const [kind, bytes] of data.changed(kinds)) {
+      writeAsync(() => gameData.saveAsync(name, kind, bytes)).then(
+        () => (dataProblem.value = null),
+        (error: unknown) => {
+          console.error("[haex-arcade] The game's own data cannot be saved:", error);
+          data.forget(kind);
+          dataProblem.value = "failed";
+        },
+      );
+    }
   }
 
   /**
@@ -155,7 +173,7 @@ export function useEngine() {
     hasStates.value = null;
     waiting.value = canSave.value = false;
     continueFailed.value = false;
-    saveProblem.value = null;
+    stateProblem.value = dataProblem.value = null;
     try {
       const player = await instance();
       // What the last game saved belongs to what is read now.
@@ -276,7 +294,9 @@ export function useEngine() {
     waiting: readonly(waiting),
     canSave: readonly(canSave),
     continueFailed: readonly(continueFailed),
-    saveProblem: readonly(saveProblem),
+    saveProblem,
+    /** Runs after everything saved before it. */
+    writeAsync,
     input,
     loadAsync,
     readPads,

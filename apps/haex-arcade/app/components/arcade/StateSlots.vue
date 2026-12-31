@@ -8,7 +8,7 @@ const props = defineProps<{
   states: SavedState[];
   /** Null until the first frame of the game ran. */
   hasStates: boolean | null;
-  /** The start-up notice is over and nothing waits to be loaded. */
+  /** The game has booted and nothing waits to be loaded. */
   canSave: boolean;
   /** The slot the combinations of the gamepad use. */
   selected: Slot;
@@ -98,7 +98,7 @@ de:
   saveTo: "Auf Platz {n} speichern"
   loadFrom: "Platz {n} laden"
   removeFrom: "Platz {n} löschen"
-  notYet: Speichern geht erst, wenn der Starthinweis des Emulators vorbei ist.
+  notYet: Speichern geht erst etwa acht Sekunden nach dem Start.
   overwrite: "Platz {n} überschreiben?"
   overwriteAction: Überschreiben
   removeQuestion: "Platz {n} löschen?"
@@ -116,7 +116,7 @@ en:
   saveTo: "Save to slot {n}"
   loadFrom: "Load slot {n}"
   removeFrom: "Delete slot {n}"
-  notYet: Saving works once the start-up notice of the emulator is over.
+  notYet: Saving works about eight seconds after the start.
   overwrite: "Overwrite slot {n}?"
   overwriteAction: Overwrite
   removeQuestion: "Delete slot {n}?"

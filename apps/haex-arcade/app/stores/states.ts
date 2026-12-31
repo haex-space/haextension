@@ -21,8 +21,7 @@ export const useStatesStore = defineStore("states", () => {
     if (listening) return;
     listening = true;
     vault.client.on(HAEXTENSION_EVENTS.SYNC_TABLES_UPDATED, (event: HaexHubEvent) => {
-      if (!game.value || !(event as SyncTablesUpdatedEvent).data.tables.includes(TABLE)) return;
-      loadAsync(game.value).catch((error: unknown) => console.error("[haex-arcade] The saved states cannot be read:", error));
+      if (game.value && (event as SyncTablesUpdatedEvent).data.tables.includes(TABLE)) refreshAsync(game.value);
     });
   }
 
@@ -38,6 +37,12 @@ export const useStatesStore = defineStore("states", () => {
       [SYSTEM, name],
     );
     if (load === latest) saved.value = rows.map(([slot, picture, coreVersion, savedAt]) => ({ slot, picture, coreVersion, savedAt }));
+  }
+
+  /** After a change that has succeeded, whatever becomes of the reading. */
+  async function refreshAsync(name: string) {
+    if (game.value !== name) return;
+    await loadAsync(name).catch((error: unknown) => console.error("[haex-arcade] The saved states cannot be read:", error));
   }
 
   /** The packed data of one state. */
@@ -62,13 +67,13 @@ export const useStatesStore = defineStore("states", () => {
         saved_at: new Date().toISOString(),
       }),
     );
-    if (game.value === name) await loadAsync(name);
+    await refreshAsync(name);
   }
 
   async function removeAsync(name: string, slot: Slot) {
     await vault.initializeAsync();
     await vault.client.database.execute(`DELETE FROM "${TABLE}" WHERE id = ?`, [stateId(SYSTEM, name, slot)]);
-    if (game.value === name) await loadAsync(name);
+    await refreshAsync(name);
   }
 
   return { saved, loadAsync, readAsync, saveAsync, removeAsync };

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { readonly, ref, shallowReadonly, shallowRef } from "vue";
+import { computed, readonly, ref, shallowReadonly, shallowRef } from "vue";
 
 const player = {
   fps: () => 60, rate: () => 48000, frame: vi.fn(), press: vi.fn(), reset: vi.fn(), unload: vi.fn(),
@@ -21,7 +21,7 @@ vi.mock("~/lib/engine/load", () => ({
 }));
 vi.mock("~/lib/engine/sound", () => ({ createSound: () => ({ set: () => 0, push: () => {}, silence: () => {}, close: () => {} }) }));
 
-for (const [name, value] of Object.entries({ ref, shallowRef, readonly, shallowReadonly })) vi.stubGlobal(name, value);
+for (const [name, value] of Object.entries({ computed, ref, shallowRef, readonly, shallowReadonly })) vi.stubGlobal(name, value);
 vi.stubGlobal("useHaexVaultStore", () => ({}));
 const states = { loadAsync: vi.fn(async () => {}), saveAsync: vi.fn(async (..._: unknown[]) => {}) };
 const gameData = { readAsync: vi.fn(async () => new Map()), saveAsync: vi.fn(async (..._: unknown[]) => {}) };
@@ -112,6 +112,35 @@ describe("useEngine", () => {
     expect(engine.state.value).toBe("ended");
     expect(player.save).not.toHaveBeenCalled();
     expect(states.saveAsync).not.toHaveBeenCalled();
+  });
+
+  it("ends a game whose state cannot be taken", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    player.save.mockImplementationOnce(() => {
+      throw new Error("no memory left");
+    });
+    const engine = await running(500);
+    engine.end();
+    expect(engine.state.value).toBe("ended");
+    expect(player.unload).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(engine.saveProblem.value).toBe("failed"));
+  });
+
+  it("tries again what a failed write left out", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    player.read.mockImplementation((path) => (path.endsWith(".hi") ? new Uint8Array([2]) : null));
+    states.saveAsync.mockRejectedValueOnce(new Error("locked"));
+    gameData.saveAsync.mockRejectedValueOnce(new Error("locked"));
+    const engine = await running(500);
+    engine.pause();
+    await vi.waitFor(() => expect(engine.saveProblem.value).toBe("failed"));
+    await engine.writeAsync(async () => {});
+    engine.end();
+    await engine.writeAsync(async () => {});
+    expect(states.saveAsync).toHaveBeenCalledTimes(2);
+    expect(gameData.saveAsync).toHaveBeenCalledTimes(2);
+    expect(engine.saveProblem.value).toBeNull();
+    player.read.mockImplementation(() => null);
   });
 
   it("reports an automatic state that cannot be written, and ends all the same", async () => {
