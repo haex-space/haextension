@@ -21,6 +21,9 @@ const selected = ref<string | null>(null);
 const query = ref("");
 const error = ref<string | null>(null);
 const about = ref(false);
+const controls = ref(false);
+/** The game selected when the controls were opened. */
+const controlled = shallowRef<Game>();
 // haex-vault does not give the frame the focus, and without it no gamepad is read.
 const focused = useWindowFocus();
 onMounted(() => window.focus());
@@ -41,6 +44,11 @@ async function runAsync(action: () => Promise<void>) {
 function chooseFolder() {
   folderNeedsMouse.value = pressedByGamepad();
   if (!folderNeedsMouse.value) runAsync(library.chooseFolderAsync);
+}
+
+function openControls(game?: Game) {
+  controlled.value = game;
+  controls.value = true;
 }
 
 function play(game: Game) {
@@ -91,8 +99,10 @@ watch(
         @select="selected = $event"
         @play="play"
         @about="about = true"
+        @controls="openControls"
       />
       <ArcadeAboutDialog v-model:open="about" />
+      <ArcadeControlsDialog v-model:open="controls" :game="controlled" />
       <ArcadePadSetup />
     </div>
   </main>

@@ -3,10 +3,12 @@
  * so whatever handles that key works for both; what nothing handles moves the focus, chooses or
  * scrolls. Inside an open dialog only.
  */
+import { isCapturing } from "~/composables/useControlCapture";
 import type { PadRead } from "~/lib/gamepads";
 import { createPadKeys, nextElement, type Direction, type NavigationKey } from "~/lib/navigation";
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [role="slider"], [tabindex="0"]';
+// A tab list hands the focus back to its own tab, so it is no place to go to.
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [role="slider"], [tabindex="0"]:not([role="tablist"])';
 const DIRECTION: Partial<Record<string, Direction>> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 const SCROLL_PX = 48;
 
@@ -64,7 +66,8 @@ function scroll(element: HTMLElement, key: string): boolean {
 
 export function useGamepadNavigation(options: NavigationOptions = {}) {
   const keys = createPadKeys();
-  const active = () => options.active?.() ?? true;
+  // While a control waits for its key, a press belongs to it.
+  const active = () => !isCapturing() && (options.active?.() ?? true);
 
   function press(key: NavigationKey) {
     if (key === "Search") {

@@ -16,6 +16,12 @@ export interface PadState {
 export const controlId = (control: PadControl) =>
   "button" in control ? `b${control.button}` : `a${control.axis}${control.sign > 0 ? "+" : "-"}`;
 
+/** The control with this id, which `controlId` made. */
+export function controlOf(id: string): PadControl {
+  const number = parseInt(id.slice(1));
+  return id.startsWith("b") ? { button: number } : { axis: number, sign: id.endsWith("+") ? 1 : -1 };
+}
+
 const active = (pad: PadState, control: PadControl) =>
   "button" in control
     ? Boolean(pad.buttons[control.button]?.pressed)

@@ -5,8 +5,8 @@ import type { Layout } from "~/lib/layout";
 import type { SoundSettings } from "~/lib/settings";
 
 /**
- * The menu of a game the person paused (FR-011). Closing it goes on with the game. The slot
- * `states` is its second page.
+ * The menu of a game the person paused (FR-011). Closing it goes on with the game. The slots
+ * `states` and `controls` are its other pages.
  */
 const props = defineProps<{
   open: boolean;
@@ -32,7 +32,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const { mode } = useInputMode();
 
-const page = ref<"menu" | "states">("menu");
+const page = ref<"menu" | "states" | "controls">("menu");
 const body = ref<HTMLElement | null>(null);
 
 watch(() => props.open, (open) => open && (page.value = "menu"));
@@ -54,19 +54,19 @@ const volume = computed({
 
 <template>
   <ShadcnDialog :open="open" @update:open="(value: boolean) => !value && emit('resume')">
-    <ShadcnDialogContent :close-label="t('resume')" @escape-key-down="onEscape">
+    <ShadcnDialogContent :close-label="t('resume')" class="max-h-dvh overflow-y-auto" @escape-key-down="onEscape">
       <ShadcnDialogHeader>
         <ShadcnDialogTitle>{{ title }}</ShadcnDialogTitle>
-        <ShadcnDialogDescription>{{ t(page === "menu" ? "paused" : "states") }}</ShadcnDialogDescription>
+        <ShadcnDialogDescription>{{ t(page === "menu" ? "paused" : page) }}</ShadcnDialogDescription>
       </ShadcnDialogHeader>
 
       <div ref="body" class="contents">
-        <template v-if="page === 'states'">
+        <template v-if="page !== 'menu'">
           <ShadcnButton variant="ghost" class="justify-self-start" @click="page = 'menu'">
             <ArrowLeft />
             {{ t("back") }}
           </ShadcnButton>
-          <slot name="states" />
+          <slot :name="page" />
         </template>
 
         <template v-else>
@@ -74,6 +74,7 @@ const volume = computed({
             <ShadcnButton autofocus @click="emit('resume')">{{ t("resume") }}</ShadcnButton>
             <ShadcnButton variant="secondary" @click="emit('restart')">{{ t("restart") }}</ShadcnButton>
             <ShadcnButton variant="secondary" @click="page = 'states'">{{ t("states") }}</ShadcnButton>
+            <ShadcnButton variant="secondary" @click="page = 'controls'">{{ t("controls") }}</ShadcnButton>
             <ShadcnButton v-if="canFullscreen" variant="secondary" @click="emit('fullscreen')">
               <Minimize v-if="fullscreen" />
               <Maximize v-else />
@@ -94,7 +95,8 @@ const volume = computed({
       </div>
 
       <ArcadeHintBar v-if="mode === 'gamepad'" context="menu" back />
-      <ArcadeKeyHints v-else :layout="layout" />
+      <ArcadeKeyHints v-else-if="page === 'menu'" :layout="layout" device="keys" />
+      <ArcadeHintBar v-else context="menu" back />
 
       <div v-if="page === 'menu'" class="text-xs text-muted-foreground">
         <p>{{ t("fps", { fps: fps ? fps.toFixed(1) : "–" }) }}</p>
@@ -109,6 +111,7 @@ de:
   paused: Pause
   resume: Weiter
   states: Spielstände
+  controls: Steuerung
   back: Zurück zum Menü
   restart: Neu starten
   fullscreen: Vollbild
@@ -123,6 +126,7 @@ en:
   paused: Paused
   resume: Resume
   states: Saved states
+  controls: Controls
   back: Back to the menu
   restart: Restart
   fullscreen: Full screen

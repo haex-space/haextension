@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SOUND, parseFolder, parsePadAnswers, parseSound } from "./settings";
+import { DEFAULT_SOUND, parseFolder, parseLayout, parsePadAnswers, parseSound } from "./settings";
 
 describe("settings", () => {
   it("reads a stored folder and nothing else as a folder", () => {
@@ -13,6 +13,12 @@ describe("settings", () => {
       12: { axis: 1, sign: -1 },
     });
     for (const text of [null, "{", "3", "{}"]) expect(parsePadAnswers(text)).toBeNull();
+  });
+
+  it("keeps the valid assignments of a layout", () => {
+    const text = '{"keys":{"up":{"code":"KeyW","label":"W"},"down":{"code":""},"coin":null,"jump":{"code":"KeyJ","label":"J"}},"pad1":{"start":{"axis":2,"sign":1},"up":3},"pad2":{"up":"x"}}';
+    expect(parseLayout(text)).toEqual({ keys: { up: { code: "KeyW", label: "W" }, coin: null }, pad1: { start: { axis: 2, sign: 1 } } });
+    for (const broken of [null, "{", "3", "[]", '{"keys":null}']) expect(parseLayout(broken)).toEqual({});
   });
 
   it("keeps the valid fields of the sound settings", () => {

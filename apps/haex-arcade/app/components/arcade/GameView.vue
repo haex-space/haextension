@@ -3,7 +3,7 @@ import { useElementSize } from "@vueuse/core";
 import { Menu } from "@lucide/vue";
 import { resumeIfSuspended } from "#haex-ui/lib/audioUnlock";
 import { hasModifier } from "~/lib/input";
-import { actionOfKey, DEFAULT_LAYOUT } from "~/lib/layout";
+import { actionsOfKey, layoutInEffect } from "~/lib/layout";
 import type { Game, GameFiles } from "~/lib/library";
 import { fitPicture } from "~/lib/screen";
 import { AUTO_SLOT, mayLoad, SLOTS, StateTooLargeError, stepSlot, type Slot } from "~/lib/states";
@@ -21,7 +21,7 @@ const engine = useEngine();
 const library = useLibraryStore();
 const settings = useSettingsStore();
 const states = useStatesStore();
-const layout = DEFAULT_LAYOUT;
+const layout = computed(() => layoutInEffect(settings.layout, settings.gameLayouts[props.game.name]));
 
 const canvas = ref<HTMLCanvasElement | null>(null);
 const stage = ref<HTMLElement | null>(null);
@@ -62,6 +62,7 @@ const pausedByPage = computed(() => started.value && !menu.value && engine.state
 async function loadAsync() {
   try {
     await settings.loadAsync();
+    await settings.loadGameLayoutAsync(props.game.name);
     const found = await library.filesAsync(props.game);
     if (gone) return;
     files.value = found;
@@ -164,7 +165,7 @@ const gamepads = useGamepads((pads) => {
   navigate(pads);
   // The reading that chose Play or Resume belongs to the menu, not to the game.
   if (!wasPlaying || !playingNow()) return;
-  const commands = engine.readPads(pads, layout);
+  const commands = engine.readPads(pads, layout.value);
   if (commands.includes("end")) emit("leave");
   else if (commands.includes("menu")) openMenu();
   else if (commands.includes("save")) saveTo(slot.value);
@@ -222,15 +223,14 @@ function onKeydown(event: KeyboardEvent) {
   if (!started.value || showProblem.value) return;
   if (audioBlocked.value) unlockSound();
   if (engine.state.value !== "running" || hasModifier(event)) return;
-  const action = actionOfKey(layout, event.code);
-  if (!action) return;
+  const actions = actionsOfKey(layout.value, event.code);
+  if (!actions.length) return;
   event.preventDefault();
-  engine.input.press(0, action, event.code);
+  for (const action of actions) engine.input.press(0, action, event.code);
 }
 
 function onKeyup(event: KeyboardEvent) {
-  const action = actionOfKey(layout, event.code);
-  if (action) engine.input.release(0, action, event.code);
+  for (const action of actionsOfKey(layout.value, event.code)) engine.input.release(0, action, event.code);
 }
 
 /** A context that starts late takes the hint away again. */
@@ -281,8 +281,8 @@ onBeforeUnmount(() => {
       <div v-else-if="!started" class="absolute inset-0 flex items-center justify-center overflow-auto p-4">
         <div class="flex w-full max-w-lg flex-col gap-4 rounded-lg border bg-card p-6 text-card-foreground">
           <h2 class="text-lg font-semibold">{{ game.title }}</h2>
+          <ArcadeKeyHints :layout="layout" :device="mode === 'gamepad' ? 'pad1' : 'keys'" />
           <ArcadeHintBar v-if="mode === 'gamepad'" context="menu" back />
-          <ArcadeKeyHints v-else :layout="layout" />
           <ArcadeContinueDialog
             v-if="ready && automatic"
             :state="automatic"
@@ -308,8 +308,10 @@ onBeforeUnmount(() => {
     </div>
 
     <div v-if="started && !showProblem" class="flex items-center gap-3 border-t bg-background p-2">
-      <ArcadeHintBar v-if="mode === 'gamepad'" context="game" :slot-number="engine.hasStates.value ? slot : undefined" class="min-w-0 flex-1" />
-      <ArcadeKeyHints v-else :layout="layout" class="min-w-0 flex-1" />
+      <div class="flex min-w-0 flex-1 flex-col gap-2">
+        <ArcadeKeyHints :layout="layout" :device="mode === 'gamepad' ? 'pad1' : 'keys'" />
+        <ArcadeHintBar v-if="mode === 'gamepad'" context="game" :slot-number="engine.hasStates.value ? slot : undefined" />
+      </div>
       <ShadcnButton variant="ghost" @click="openMenu">
         <Menu />
         {{ t("menu") }}
@@ -344,6 +346,9 @@ onBeforeUnmount(() => {
           @load="loadFrom"
           @remove="remove"
         />
+      </template>
+      <template #controls>
+        <ArcadeControlsPage :game="game" :names="engine.controls.value" />
       </template>
     </ArcadePauseMenu>
   </div>

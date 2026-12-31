@@ -1,4 +1,5 @@
 /** The values of `local_settings_no_sync` (data model), read tolerantly. */
+import { ACTIONS, DEVICES, type LayoutChanges, type PadControl } from "./layout";
 import type { PadAnswers } from "./pad";
 
 export interface SoundSettings {
@@ -32,12 +33,35 @@ export function parseSound(text: string | null | undefined): SoundSettings {
   };
 }
 
+function isControl(value: unknown): value is PadControl {
+  const control = value as { button?: unknown; axis?: unknown; sign?: unknown } | null;
+  return Number.isInteger(control?.button) || (Number.isInteger(control?.axis) && (control?.sign === 1 || control?.sign === -1));
+}
+
+function isKey(value: unknown) {
+  const key = value as { code?: unknown; label?: unknown } | null;
+  return typeof key?.code === "string" && key.code !== "" && typeof key.label === "string";
+}
+
+/** An assignment that cannot be used is left out, so the level below applies. */
+export function parseLayout(text: string | null | undefined): LayoutChanges {
+  const value = parse(text) as Partial<Record<string, Record<string, unknown> | null>> | null;
+  return Object.fromEntries(
+    DEVICES.flatMap((device) => {
+      const valid = device === "keys" ? isKey : isControl;
+      const entries = ACTIONS.flatMap((action) => {
+        const binding = value?.[device]?.[action];
+        return binding === null || valid(binding) ? [[action, binding]] : [];
+      });
+      return entries.length ? [[device, Object.fromEntries(entries)]] : [];
+    }),
+  );
+}
+
 /** The answers of a gamepad set-up, or null if there are none that can be used. */
 export function parsePadAnswers(text: string | null | undefined): PadAnswers | null {
   const value = parse(text);
   if (typeof value !== "object" || value === null) return null;
-  const valid = Object.entries(value).filter(
-    ([, control]) => Number.isInteger(control?.button) || (Number.isInteger(control?.axis) && (control.sign === 1 || control.sign === -1)),
-  );
+  const valid = Object.entries(value).filter(([, control]) => isControl(control));
   return valid.length ? Object.fromEntries(valid) : null;
 }
