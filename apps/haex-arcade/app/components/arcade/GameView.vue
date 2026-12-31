@@ -6,7 +6,7 @@ import { hasModifier } from "~/lib/input";
 import { actionsOfKey, layoutInEffect } from "~/lib/layout";
 import type { Game, GameFiles } from "~/lib/library";
 import { fitPicture } from "~/lib/screen";
-import { AUTO_SLOT, mayLoad, SLOTS, StateTooLargeError, stepSlot, type Slot } from "~/lib/states";
+import { AUTO_SLOT, mayLoad, OtherVersionError, SLOTS, StateTooLargeError, stepSlot, type Slot } from "~/lib/states";
 
 /** One game from loading to leaving it (FR-010 to FR-012, FR-015, FR-017, FR-019, FR-020). */
 const props = defineProps<{
@@ -101,18 +101,22 @@ async function saveTo(target: Slot) {
 
 async function loadFrom(target: Slot) {
   slot.value = target;
+  const fromMenu = menu.value;
   try {
     // A state saved just now is still being written.
     await engine.writeAsync(async () => {});
     const state = states.saved.find((saved) => saved.slot === target);
     if (!state) return say(t("emptySlot", { n: target }));
     if (!mayLoad(state)) return say(t("otherVersion"));
-    const restored = engine.restoreAsync(await states.readAsync(props.game.name, target));
-    if (menu.value) resume();
+    const packed = await states.readAsync(props.game.name, target);
+    if (gone) return;
+    const restored = engine.restoreAsync(packed);
+    // A menu opened in the meantime stays; the state is loaded when it is closed.
+    if (fromMenu && menu.value) resume();
     say(t((await restored) ? "loadedSlot" : "loadFailed", { n: target }));
   } catch (error) {
     console.error("[haex-arcade] The state cannot be loaded:", error);
-    say(t("loadFailed"));
+    say(t(error instanceof OtherVersionError ? "otherVersion" : "loadFailed"));
   }
 }
 

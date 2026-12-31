@@ -1,7 +1,9 @@
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { describe, expect, it, vi } from "vitest";
 import { ref, shallowRef, type Ref, type ShallowRef } from "vue";
+import { CORE_COMMIT } from "~/lib/engine/core";
 import type { FolderState } from "~/lib/folder";
+import { OtherVersionError } from "~/lib/states";
 
 vi.stubGlobal("ref", ref);
 vi.stubGlobal("shallowRef", shallowRef);
@@ -213,6 +215,14 @@ describe("states store", () => {
     expect(store.saved.value.map(({ slot }) => slot)).toEqual([1]);
     await store.removeAsync("pang", 1);
     expect(store.saved.value).toEqual([]);
+  });
+
+  it("refuses a state another device replaced with one of its version", async () => {
+    const { store, database } = setup();
+    database.query.mockResolvedValueOnce([["AQ==", CORE_COMMIT]]);
+    expect(await store.readAsync("pang", 1)).toHaveLength(1);
+    database.query.mockResolvedValueOnce([["AQ==", "other"]]);
+    await expect(store.readAsync("pang", 1)).rejects.toBeInstanceOf(OtherVersionError);
   });
 
   it("says when a state to read is gone", async () => {

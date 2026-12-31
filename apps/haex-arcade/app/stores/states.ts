@@ -3,7 +3,7 @@ import { getTableName } from "drizzle-orm";
 import { states } from "~/database/schemas";
 import { CORE_COMMIT } from "~/lib/engine/core";
 import { SYSTEM } from "~/lib/library";
-import { stateId, type SavedState, type Slot } from "~/lib/states";
+import { mayLoad, OtherVersionError, stateId, type SavedState, type Slot } from "~/lib/states";
 import { upsert } from "~/lib/upsert";
 
 const TABLE = getTableName(states);
@@ -50,12 +50,17 @@ export const useStatesStore = defineStore("states", () => {
     await loadAsync(name).catch((error: unknown) => console.error("[haex-arcade] The saved states cannot be read:", error));
   }
 
-  /** The packed data of one state. */
+  /** The packed data of one state. Its version is checked again, as a sync can replace it unseen. */
   async function readAsync(name: string, slot: Slot): Promise<Uint8Array<ArrayBuffer>> {
     await vault.initializeAsync();
-    const [row] = await vault.client.database.query<[string]>(`SELECT data FROM "${TABLE}" WHERE id = ?`, [stateId(SYSTEM, name, slot)]);
+    const [row] = await vault.client.database.query<[string, string]>(`SELECT data, core_version FROM "${TABLE}" WHERE id = ?`, [stateId(SYSTEM, name, slot)]);
     if (!row) throw new Error("The state is not there any more.");
-    return base64ToArrayBuffer(row[0]);
+    const [data, coreVersion] = row;
+    if (!mayLoad({ coreVersion })) {
+      await refreshAsync(name);
+      throw new OtherVersionError();
+    }
+    return base64ToArrayBuffer(data);
   }
 
   async function saveAsync(name: string, slot: Slot, packed: Uint8Array, picture: Uint8Array) {

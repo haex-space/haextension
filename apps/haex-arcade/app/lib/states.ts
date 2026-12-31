@@ -26,6 +26,9 @@ export class StateTooLargeError extends Error {
   }
 }
 
+/** Another device replaced the state with one of its build of the core. */
+export class OtherVersionError extends Error {}
+
 /** The same slot saved on two devices is one row. */
 export const stateId = (system: string, game: string, slot: Slot) => `${system}:${game}:${slot}`;
 
@@ -37,7 +40,7 @@ export async function packState(state: Uint8Array<ArrayBuffer>, limit = MAX_PACK
 }
 
 /** A state of another build of the core may break the game, so it is not loaded. */
-export const mayLoad = (state: SavedState) => state.coreVersion === CORE_COMMIT;
+export const mayLoad = (state: Pick<SavedState, "coreVersion">) => state.coreVersion === CORE_COMMIT;
 
 /** The slots in order, null for an empty one. */
 export const bySlot = (states: readonly SavedState[]) => SLOTS.map((slot) => ({ slot, state: states.find((state) => state.slot === slot) ?? null }));
