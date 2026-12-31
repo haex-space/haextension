@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  ACTIONS, assign, DEFAULT_LAYOUT, DEVICES, layoutInEffect, usedBy,
+  ACTIONS, assign, DEFAULT_LAYOUT, DEVICES, layoutInEffect, sameBinding, usedBy,
   type Action, type Binding, type controlNames, type Device, type LayoutChanges,
 } from "~/lib/layout";
 import type { Game } from "~/lib/library";
@@ -46,7 +46,7 @@ const rows = computed(() =>
       changed: changes.value[device.value]?.[action] !== undefined,
       twice,
       // What the general layout cannot show: the game has another key here, or this one twice.
-      otherInGame: all && own.value[device.value]?.[action] !== undefined,
+      otherInGame: all && !sameBinding(inGame.value[device.value][action], binding),
       twiceInGame: all && !twice && usedBy(inGame.value, device.value, inGame.value[device.value][action], action).length > 0,
     };
   }),

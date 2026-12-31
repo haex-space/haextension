@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACTIONS, DEFAULT_LAYOUT, actionsOfKey, assign, controlNames, keyOf, layoutInEffect, usedBy, type LayoutChanges } from "./layout";
+import { ACTIONS, DEFAULT_LAYOUT, actionsOfKey, assign, controlNames, keyOf, layoutInEffect, sameBinding, usedBy, type LayoutChanges } from "./layout";
 
 describe("layout", () => {
   it("gives every action its own key and control", () => {
@@ -44,6 +44,12 @@ describe("layout", () => {
     expect(actionsOfKey(layout, "KeyJ")).toEqual(["button1", "button2"]);
     expect(usedBy(layout, "keys", J, "button1")).toEqual(["button2"]);
     expect(usedBy(layoutInEffect({ keys: { up: null, down: null } }), "keys", null, "up")).toEqual([]);
+  });
+
+  it("compares assignments by their key, not by its label", () => {
+    expect(sameBinding(J, { code: "KeyJ", label: "j" })).toBe(true);
+    expect(sameBinding(null, null)).toBe(true);
+    expect(sameBinding(J, null)).toBe(false);
   });
 
   it("refuses the keys of haex-vault and names the others", () => {

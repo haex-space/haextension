@@ -120,7 +120,12 @@ export function useGamepadNavigation(options: NavigationOptions = {}) {
     pressing = true;
     try {
       // A key can start the game; what was pressed with it is not for the menu any more.
-      for (const key of due) if (active()) press(key);
+      for (const key of due) {
+        if (!active()) break;
+        press(key);
+        // What it opened is not in the page yet, so nothing else pressed with it may act.
+        if (!DIRECTION[key]) break;
+      }
     } finally {
       pressing = false;
     }

@@ -76,6 +76,9 @@ export const actionsOfKey = (layout: Layout, code: string): Action[] => ACTIONS.
 
 const bindingId = (binding: Binding | null | undefined) => (binding ? ("code" in binding ? binding.code : controlId(binding)) : null);
 
+/** Whether two assignments are the same key or control, or both none. */
+export const sameBinding = (a: Binding | null | undefined, b: Binding | null | undefined) => bindingId(a) === bindingId(b);
+
 /** The other actions that already have a key or control. */
 export function usedBy(layout: Layout, device: Device, binding: Binding | null, except: Action): Action[] {
   const id = bindingId(binding);
@@ -89,7 +92,7 @@ export function usedBy(layout: Layout, device: Device, binding: Binding | null, 
 export function assign(below: Layout, changes: LayoutChanges, device: Device, action: Action, binding: Binding): LayoutChanges {
   const next: Partial<Record<Action, Binding | null>> = { ...changes[device], [action]: binding };
   for (const other of usedBy(layoutInEffect(below, changes), device, binding, action)) next[other] = null;
-  const kept = Object.entries(next).filter(([name, value]) => bindingId(value) !== bindingId(below[device][name as Action]));
+  const kept = Object.entries(next).filter(([name, value]) => !sameBinding(value, below[device][name as Action]));
   const { [device]: _, ...others } = changes;
   return kept.length ? { ...others, [device]: Object.fromEntries(kept) } : others;
 }
