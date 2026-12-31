@@ -89,6 +89,15 @@ describe("useEngine", () => {
     expect(engine.state.value).toBe("running");
   });
 
+  it("drops a state that is not wanted any more when it is handed over", async () => {
+    const engine = await running(500);
+    expect(await engine.restoreAsync(new Uint8Array(4), () => false)).toBe(false);
+    expect(engine.waiting.value).toBe(false);
+    expect(engine.canSave.value).toBe(true);
+    frame!(500 * (1000 / 60));
+    expect(player.restore).not.toHaveBeenCalled();
+  });
+
   it("reads no states for a load that was ended", async () => {
     states.loadAsync.mockClear();
     const engine = useEngine();

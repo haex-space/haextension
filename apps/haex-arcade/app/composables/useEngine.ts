@@ -265,13 +265,14 @@ export function useEngine() {
 
   /**
    * Goes on from a packed state after the start-up notice. The answer comes with the frame that
-   * loaded it, or never if the game is restarted or ended before.
+   * loaded it, or never if the game is restarted or ended before. `ready` is asked right before
+   * the state is handed over; false drops it.
    */
-  async function restoreAsync(packed: Uint8Array<ArrayBuffer>): Promise<boolean> {
+  async function restoreAsync(packed: Uint8Array<ArrayBuffer>, ready: () => boolean = () => true): Promise<boolean> {
     const target = run;
     // Damaged data counts like a state the core refuses.
     const bytes = await unpack(packed).catch(() => null);
-    if (!bytes || !target || target !== run) return false;
+    if (!bytes || !target || target !== run || !ready()) return false;
     waiting.value = true;
     // No frame is drawn while paused, which would tell.
     canSave.value = false;

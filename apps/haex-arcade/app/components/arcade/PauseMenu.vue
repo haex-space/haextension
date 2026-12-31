@@ -19,6 +19,8 @@ const props = defineProps<{
   /** Sample ZIPs the game can use that are not in `samples`. */
   missingSamples: string[];
   saveProblems: SaveProblem[];
+  /** What a save or load did; the page of states shows it itself. */
+  message: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -89,6 +91,7 @@ const volume = computed({
             </ShadcnButton>
             <ShadcnSlider v-model="volume" :max="100" :step="5" :aria-label="t('volume')" class="flex-1" />
           </div>
+          <p v-if="message" role="status" class="text-sm">{{ message }}</p>
           <ArcadeSaveProblem v-for="problem in saveProblems" :key="problem.game" :problem="problem" />
         </template>
       </div>
