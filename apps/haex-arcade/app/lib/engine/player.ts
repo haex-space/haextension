@@ -44,6 +44,8 @@ export function createPlayer(module: PlayerModule) {
     read: (path: string): Uint8Array | null => (module.FS.analyzePath(path).exists ? module.FS.readFile(path) : null),
     load: (path: string): boolean => module.ccall("player_load", "number", ["string"], [path]) === 1,
     message: () => module.ccall("player_message", "string", [], []) as string,
+    /** One line per control of the game: port, number and name, with tabs between. */
+    controls: () => module.ccall("player_controls", "string", [], []) as string,
     fps: () => number("player_fps"),
     rate: () => number("player_rate"),
     aspect: () => number("player_aspect"),

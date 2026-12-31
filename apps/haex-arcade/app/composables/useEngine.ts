@@ -2,7 +2,7 @@
 import { createCombinations, type PadCommand } from "~/lib/combinations";
 import type { PadRead } from "~/lib/gamepads";
 import { createInput } from "~/lib/input";
-import { ACTIONS, type Action, type Layout } from "~/lib/layout";
+import { ACTIONS, controlNames, PAD_OF, type Action, type Layout } from "~/lib/layout";
 import { createEngineLoader, fetchBytes, putGameFiles, readFile, unpack, type Factory } from "~/lib/engine/load";
 import { createRun, type Run, type RunState } from "~/lib/engine/loop";
 import { startProblem, type StartProblem } from "~/lib/engine/messages";
@@ -28,6 +28,8 @@ const state = ref<EngineState>("idle");
 const problem = shallowRef<StartProblem | null>(null);
 const fps = ref(0);
 const shape = shallowRef<Shape | null>(null);
+/** The names the loaded game gives its controls. */
+const controls = shallowRef(controlNames(""));
 const input = createInput();
 /** Whether the game has saved states; null until its first frame ran. */
 const hasStates = ref<boolean | null>(null);
@@ -207,6 +209,7 @@ export function useEngine() {
         return;
       }
       shape.value = { aspect: player.aspect(), rotation: player.rotation() };
+      controls.value = controlNames(player.controls());
       loaded = { name, player, canvas, data, autoFrames: 0, checkedAt: 0 };
       sound = createSound(context, settings);
       run = createRun(player, sound, input, {
@@ -255,7 +258,8 @@ export function useEngine() {
       if (player !== null && state.value === "running") {
         for (const action of ACTIONS) {
           const stick = STICK[action];
-          const down = seen.has(controlId(layout.pad[action])) || (stick !== undefined && seen.has(stick));
+          const control = layout[PAD_OF[player]][action];
+          const down = (control !== null && seen.has(controlId(control))) || (stick !== undefined && seen.has(stick));
           input[down ? "press" : "release"](player, action, `pad:${index}`);
         }
       }
@@ -310,6 +314,7 @@ export function useEngine() {
     problem: shallowReadonly(problem),
     fps: readonly(fps),
     shape: shallowReadonly(shape),
+    controls: shallowReadonly(controls),
     hasStates: readonly(hasStates),
     waiting: readonly(waiting),
     canSave: readonly(canSave),

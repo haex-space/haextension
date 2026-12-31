@@ -170,10 +170,10 @@ description: "Task list for haex-arcade"
 
 **Independent Test**: quickstart step 10.
 
-- [ ] T057 [US5] Extend `app/lib/layout.ts` and its test: change, replace and reset an assignment on both levels, find what a key or button is used for, refuse the keys of [contracts/controls.md](contracts/controls.md), and keep only what differs
-- [ ] T058 [US5] Store `layout` and `layout:<system>:<game>` in `app/stores/settings.ts`, on the device only (FR-028); a change reaches a paused game in `app/composables/useEngine.ts` with its next frame (FR-027)
-- [ ] T059 [US5] `app/components/arcade/ControlsPage.vue`: keys and gamepad controls for player 1, gamepad controls for player 2, "all games" or "this game", names of the game's own controls while it is loaded, what differs from the general layout, waiting for a press, the question on a used key, reset of one game and of the general layout (FR-024 to FR-026)
-- [ ] T060 [US5] Open it from `GameList.vue` and `PauseMenu.vue` in `app/components/arcade/`, operable by gamepad alone; the hints in `HintBar.vue` and `GameView.vue` show the layout in effect
+- [X] T057 [US5] Extend `app/lib/layout.ts` and its test: change, replace and reset an assignment on both levels, find what a key or button is used for, refuse the keys of [contracts/controls.md](contracts/controls.md), and keep only what differs
+- [X] T058 [US5] Store `layout` and `layout:<system>:<game>` in `app/stores/settings.ts`, on the device only (FR-028); a change reaches a paused game in `app/composables/useEngine.ts` with its next frame (FR-027)
+- [X] T059 [US5] `app/components/arcade/ControlsPage.vue`: keys and gamepad controls for player 1, gamepad controls for player 2, "all games" or "this game", names of the game's own controls while it is loaded, what differs from the general layout, waiting for a press, the question on a used key, reset of one game and of the general layout (FR-024 to FR-026)
+- [X] T060 [US5] Open it from `GameList.vue` and `PauseMenu.vue` in `app/components/arcade/`, operable by gamepad alone; the hints in `HintBar.vue` and `GameView.vue` show the layout in effect
 - [ ] T061 [US5] Run quickstart 10 for keyboard and gamepad, and the settings part of 6; record the results in `specs/029-haex-arcade/quickstart.md`
 
 **Checkpoint**: Slice E. All stories work.
@@ -184,7 +184,7 @@ description: "Task list for haex-arcade"
 
 **Purpose**: What FR-031 requires before anyone else can install it.
 
-- [ ] T062 [P] Write `apps/haex-arcade/README.md`: what it does, own ROM files, the collection that fits, building, licences
+- [X] T062 [P] Write `apps/haex-arcade/README.md`: what it does, own ROM files, the collection that fits, building, licences
 - [ ] T063 Run quickstart 1, 2, 6, 8, 13 and 14 on Windows and macOS, and step 12 on a phone; record the results in `specs/029-haex-arcade/quickstart.md`
 - [ ] T064 Play a game above 12 MiB (FR-008) and a demanding one; record pace and size of states. If a game is too slow, decide with the operator whether the emulation moves to a worker (research R-4) before the release
 - [ ] T065 Put the reading of research R-2 and the contents of the finished bundle (no ROM, licence texts, about dialog) before the operator, and record their decision in `specs/029-haex-arcade/research.md`. **Without agreement the list ends here**

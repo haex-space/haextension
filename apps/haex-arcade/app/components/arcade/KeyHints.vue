@@ -1,40 +1,38 @@
 <script setup lang="ts">
-import { DIRECTIONS, type Layout } from "~/lib/layout";
+import { DIRECTIONS, type Device, type Layout } from "~/lib/layout";
 
-/** The keys of the layout in effect (FR-012). */
-const props = defineProps<{ layout: Layout }>();
+/** The keys or gamepad controls of the layout in effect (FR-012, FR-014). */
+const props = defineProps<{ layout: Layout; device: Device }>();
 const { t } = useI18n();
 
 const BUTTONS = ["button1", "button2", "button3", "button4", "button5", "button6"] as const;
 
 const hints = computed(() => {
-  const { keys } = props.layout;
+  const bindings = props.layout[props.device];
   return [
-    { symbol: DIRECTIONS.map((direction) => keys[direction].label).join(""), name: t("directionKeys"), label: t("move") },
-    ...BUTTONS.map((button, index) => ({ symbol: keys[button].label, name: undefined, label: t("button", { n: index + 1 }) })),
-    { symbol: keys.coin.label, name: undefined, label: t("coin") },
-    { symbol: keys.start.label, name: undefined, label: t("start") },
-    { symbol: "Esc", name: "Escape", label: t("menu") },
+    { bindings: DIRECTIONS.map((direction) => bindings[direction]), label: t("move") },
+    ...BUTTONS.map((button, index) => ({ bindings: [bindings[button]], label: t("button", { n: index + 1 }) })),
+    { bindings: [bindings.coin], label: t("coin") },
+    { bindings: [bindings.start], label: t("start") },
   ];
 });
 </script>
 
 <template>
   <div class="flex flex-wrap justify-center gap-x-4 gap-y-2">
-    <UiKeyHint v-for="hint in hints" :key="hint.label" :symbol="hint.symbol" :name="hint.name" :label="hint.label" />
+    <ArcadeBindingHint v-for="hint in hints" :key="hint.label" :bindings="hint.bindings" :label="hint.label" />
+    <UiKeyHint v-if="device === 'keys'" symbol="Esc" name="Escape" :label="t('menu')" />
   </div>
 </template>
 
 <i18n lang="yaml">
 de:
-  directionKeys: Pfeiltasten
   move: Bewegen
   button: "Knopf {n}"
   coin: Münze
   start: Start
   menu: Menü
 en:
-  directionKeys: Arrow keys
   move: Move
   button: "Button {n}"
   coin: Coin

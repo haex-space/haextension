@@ -78,3 +78,14 @@ Same setup, Gridlee, keyboard and a simulated gamepad with the standard layout.
 Also checked: overwriting and deleting ask first; a game that is started again right after it ended offers the state of that end.
 
 Not tried: step 9 with a second device, a game with high scores of its own, and the state size of a large game (T055).
+
+### Linux, 2026-12-31 (T061, in part)
+
+Same setup, Gridlee, real key presses and a simulated gamepad with the standard layout.
+
+| # | Result |
+|---|---|
+| 10 | Passed for one game: a key for all games and another one for Gridlee only; in the paused game the coin was moved from 5 to C, after which C inserted a coin and 5 did not. No second game was at hand to see the general layout act there; the page shows it as unchanged |
+| 6 | Passed for the settings part: the page was opened from the pause menu, this game chosen instead of all games, a button assigned and replaced with the gamepad alone |
+
+Also checked: a used key asks before it is replaced; Tab and the left stick are refused; Escape, a gamepad press on the keyboard page and eight seconds without a press end the wait; both layouts are still there after opening the extension again, and both can be reset.

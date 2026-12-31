@@ -3,10 +3,13 @@
  * so whatever handles that key works for both; what nothing handles moves the focus, chooses or
  * scrolls. Inside an open dialog only.
  */
+import { isCapturing } from "~/composables/useControlCapture";
 import type { PadRead } from "~/lib/gamepads";
 import { createPadKeys, nextElement, type Direction, type NavigationKey } from "~/lib/navigation";
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [role="slider"], [tabindex="0"]';
+const TAB = '[role="tab"][aria-selected="true"]';
+// The selected tab stands for its list, which would hand the focus back to the tab it came from.
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [role="slider"], [tabindex="0"]:not([role="tablist"])';
 const DIRECTION: Partial<Record<string, Direction>> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 const SCROLL_PX = 48;
 
@@ -20,13 +23,15 @@ export interface NavigationOptions {
   active?: () => boolean;
   /** The upper face button, outside of dialogs. */
   search?: () => void;
+  /** The left face button, outside of dialogs. */
+  controls?: () => void;
 }
 
 const dialog = () => [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"]')].at(-1);
 
 const focusables = () =>
   [...(dialog() ?? document.body).querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-    (element) => element.tabIndex >= 0 && element.getClientRects().length,
+    (element) => (element.matches(TAB) || (element.tabIndex >= 0 && !element.matches('[role="tab"]'))) && element.getClientRects().length,
   );
 
 /** The focused element, if it is one that can be operated here. */
@@ -40,12 +45,15 @@ function focus(element: HTMLElement | undefined) {
   element?.scrollIntoView({ block: "nearest" });
 }
 
+/** A tab is as wide as its list, so one at the side is not passed over on the way up or down. */
+const boxOf = (element: HTMLElement) => (element.closest('[role="tablist"]') ?? element).getBoundingClientRect();
+
 function move(direction: Direction) {
   const from = focused();
   const all = focusables();
   if (!from) return focus(all.find((element) => element.hasAttribute("autofocus")) ?? all[0]);
   const others = all.filter((element) => element !== from);
-  const next = nextElement(others.map((element) => element.getBoundingClientRect()), from.getBoundingClientRect(), direction);
+  const next = nextElement(others.map(boxOf), boxOf(from), direction);
   if (next !== null) focus(others[next]);
 }
 
@@ -64,11 +72,12 @@ function scroll(element: HTMLElement, key: string): boolean {
 
 export function useGamepadNavigation(options: NavigationOptions = {}) {
   const keys = createPadKeys();
-  const active = () => options.active?.() ?? true;
+  // While a control waits for its key, a press belongs to it.
+  const active = () => !isCapturing() && (options.active?.() ?? true);
 
   function press(key: NavigationKey) {
-    if (key === "Search") {
-      if (!dialog()) options.search?.();
+    if (key === "Search" || key === "Controls") {
+      if (!dialog()) options[key === "Search" ? "search" : "controls"]?.();
       return;
     }
     let target = focused();
@@ -111,7 +120,12 @@ export function useGamepadNavigation(options: NavigationOptions = {}) {
     pressing = true;
     try {
       // A key can start the game; what was pressed with it is not for the menu any more.
-      for (const key of due) if (active()) press(key);
+      for (const key of due) {
+        if (!active()) break;
+        press(key);
+        // What it opened is not in the page yet, so nothing else pressed with it may act.
+        if (!DIRECTION[key]) break;
+      }
     } finally {
       pressing = false;
     }

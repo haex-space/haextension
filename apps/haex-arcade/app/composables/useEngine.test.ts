@@ -6,7 +6,7 @@ const player = {
   sound: () => new Int16Array(0), picture: () => ({ width: 1, height: 1, pixels: new Uint8Array(4) }),
   stateSize: () => 4, save: vi.fn(() => new Uint8Array([1, 2, 3, 4])), restore: vi.fn(() => true),
   read: vi.fn((_: string): Uint8Array | null => null), write: vi.fn(),
-  load: vi.fn(() => true), message: () => "", aspect: () => 0.75, rotation: () => 1,
+  load: vi.fn(() => true), message: () => "", controls: () => "0\t0\tFire", aspect: () => 0.75, rotation: () => 1,
 };
 let reading: (() => void)[] = [];
 let frame: ((now: number) => void) | null = null;
@@ -41,7 +41,7 @@ vi.stubGlobal("requestAnimationFrame", (callback: (now: number) => void) => ((fr
 vi.stubGlobal("cancelAnimationFrame", () => (frame = null));
 
 const { useEngine } = await import("./useEngine");
-const { DEFAULT_LAYOUT, LIBRETRO_ID } = await import("~/lib/layout");
+const { DEFAULT_LAYOUT, layoutInEffect, LIBRETRO_ID } = await import("~/lib/layout");
 const canvas = { getContext: () => ({ putImageData: () => {} }), toBlob: (done: (blob: Blob) => void) => done(new Blob(["png"])) };
 const load = (engine: ReturnType<typeof useEngine>) =>
   engine.loadAsync("a", {} as never, canvas as never, {} as never, { volume: 1, muted: false });
@@ -249,6 +249,22 @@ describe("useEngine", () => {
     expect(down()).toHaveLength(2);
     engine.readPads([], DEFAULT_LAYOUT);
     expect(down()).toEqual([]);
+  });
+
+  it("follows the layout of each player and names the game's controls", async () => {
+    const engine = useEngine();
+    const loading = load(engine);
+    await read();
+    await loading;
+    expect(engine.controls.value[0]).toEqual({ button1: "Fire" });
+    engine.resume();
+    const down = () => engine.input.nextFrame().filter((press) => press.down);
+    const layout = layoutInEffect({ pad1: { button1: { axis: 2, sign: 1 }, button2: null } });
+    const hold = (player: 0 | 1, ...controls: string[]) => engine.readPads([{ index: player, id: "pad", player, controls: new Set(controls) }], layout);
+    hold(0, "a2+", "b0", "b1");
+    expect(down()).toEqual([{ player: 0, id: LIBRETRO_ID.button1, down: true }]);
+    hold(1, "b1");
+    expect(down()).toEqual([{ player: 1, id: LIBRETRO_ID.button2, down: true }]);
   });
 
   it("forgets a held Select across a pause, and a gamepad that was replaced", async () => {

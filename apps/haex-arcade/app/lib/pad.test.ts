@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { readPad } from "./pad";
+import { controlId, controlOf, readPad } from "./pad";
 
 const pad = (pressed: number[] = [], axes = [0, 0, 0, 0], mapping = "standard") => ({
   mapping,
   axes,
   buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: pressed.includes(i) })),
+});
+
+describe("controlOf", () => {
+  it("is the way back from an id", () => {
+    for (const control of [{ button: 12 }, { axis: 2, sign: 1 as const }, { axis: 3, sign: -1 as const }]) expect(controlOf(controlId(control))).toEqual(control);
+  });
 });
 
 describe("readPad", () => {

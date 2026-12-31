@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useVirtualList } from "@vueuse/core";
-import { FolderOpen, Info, RefreshCw } from "@lucide/vue";
+import { FolderOpen, Gamepad2, Info, RefreshCw } from "@lucide/vue";
 import type { FolderState } from "~/lib/folder";
 import type { Game } from "~/lib/library";
 import { listRows } from "~/lib/search";
@@ -24,6 +24,7 @@ const emit = defineEmits<{
   select: [key: string];
   play: [game: Game];
   about: [];
+  controls: [game?: Game];
 }>();
 
 const { t } = useI18n();
@@ -107,7 +108,11 @@ function onEscape(event: KeyboardEvent) {
 }
 
 const letters = ref(false);
-const navigate = useGamepadNavigation({ search: () => games.value.length && (letters.value = true) });
+const navigate = useGamepadNavigation({
+  search: () => games.value.length && (letters.value = true),
+  // The way to the button above the list would change the selected game.
+  controls: () => games.value.length && emit("controls", current.value?.game),
+});
 useGamepads(navigate);
 
 watch(query, () => scrollTo(topOf(current.value?.key)), { flush: "post" });
@@ -138,6 +143,10 @@ watch(
           {{ t("folder") }}
         </ShadcnButton>
       </template>
+      <ShadcnButton variant="ghost" @click="emit('controls', current?.game)">
+        <Gamepad2 />
+        {{ t("controls") }}
+      </ShadcnButton>
       <ShadcnButton variant="ghost" :aria-label="t('about')" :title="t('about')" @click="emit('about')">
         <Info />
       </ShadcnButton>
@@ -207,7 +216,7 @@ watch(
 
     <ArcadeLeftOutFiles v-if="leftOut.length" :files="leftOut" />
 
-    <ArcadeHintBar context="menu" :search="games.length > 0" :back="query !== ''" :page="games.length > 0" />
+    <ArcadeHintBar context="menu" :search="games.length > 0" :controls="games.length > 0" :back="query !== ''" :page="games.length > 0" />
 
     <ShadcnDialog v-model:open="letters">
       <ShadcnDialogContent :close-label="t('close')">
@@ -228,6 +237,7 @@ de:
   title: Arcade
   refresh: Neu einlesen
   folder: Ordner
+  controls: Steuerung
   about: Über diese Erweiterung
   games: Spiele
   search: Spiel suchen
@@ -254,6 +264,7 @@ en:
   title: Arcade
   refresh: Refresh
   folder: Folder
+  controls: Controls
   about: About this extension
   games: Games
   search: Search games

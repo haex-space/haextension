@@ -22,6 +22,9 @@ const useSettingsStore = (await import("./settings")).useSettingsStore as unknow
   setFolderAsync(path: string): Promise<void>;
   pads: ShallowRef<Record<string, unknown>>;
   loadPadAsync(id: string): Promise<void>;
+  gameLayouts: ShallowRef<Record<string, unknown>>;
+  loadGameLayoutAsync(game: string): Promise<void>;
+  setLayoutAsync(changes: unknown, game?: string): Promise<void>;
 };
 const usePlaysStore = (await import("./plays")).usePlaysStore as unknown as () => {
   recent: ShallowRef<string[]>;
@@ -100,6 +103,28 @@ describe("settings store, the statements", () => {
     expect(statements).toHaveLength(2);
     expect(statements[0]).toMatch(/^insert into .* on conflict do nothing$/i);
     expect(statements[1]).toMatch(/^update .* set "value" = \? where /i);
+  });
+});
+
+describe("settings store, the controls of one game", () => {
+  it("are kept under the game's own key, and a late read does not undo a change", async () => {
+    const rows = held<{ value: string }[]>();
+    const keys: string[] = [];
+    const orm = {
+      select: () => ({ from: () => ({ where: () => rows.promise }) }),
+      insert: () => ({ values: ({ key }: { key: string }) => (keys.push(key), { onConflictDoNothing: async () => {} }) }),
+      update: () => ({ set: () => ({ where: async () => {} }) }),
+    };
+    vi.stubGlobal("useHaexVaultStore", () => ({ initializeAsync: async () => {}, orm }));
+    const store = useSettingsStore();
+    const reading = store.loadGameLayoutAsync("gridlee");
+    const changes = { pad1: { coin: null } };
+    await store.setLayoutAsync(changes, "gridlee");
+    rows.resolve([]);
+    await reading;
+    expect(store.gameLayouts.value).toEqual({ gridlee: changes });
+    await store.setLayoutAsync({});
+    expect(keys).toEqual(["layout:arcade:gridlee", "layout"]);
   });
 });
 

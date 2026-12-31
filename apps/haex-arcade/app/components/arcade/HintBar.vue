@@ -5,6 +5,8 @@ const props = defineProps<{
   context: "game" | "menu";
   /** The upper face button or typing searches. */
   search?: boolean;
+  /** The left face button opens the controls of the selected game; without a gamepad there is a button for it. */
+  controls?: boolean;
   /** There is something to go back from. */
   back?: boolean;
   page?: boolean;
@@ -36,6 +38,7 @@ const hints = computed(() => {
     hint(gamepad ? "▼" : "↵", t(gamepad ? "lower" : "enter"), t("choose")),
     ...(props.back ? [hint(gamepad ? "►" : "Esc", t(gamepad ? "right" : "escape"), t("back"))] : []),
     ...(props.search ? [hint(gamepad ? "▲" : "A–Z", gamepad ? t("top") : undefined, t("search"))] : []),
+    ...(props.controls && gamepad ? [hint("◄", t("left"), t("controls"))] : []),
     ...(props.page ? [hint(gamepad ? "LB RB" : t("pageKeys"), gamepad ? t("shoulders") : undefined, t("page"))] : []),
   ];
 });
@@ -54,6 +57,7 @@ de:
   lower: Untere Aktionstaste
   right: Rechte Aktionstaste
   top: Obere Aktionstaste
+  left: Linke Aktionstaste
   selectTop: Select und obere Aktionstaste
   selectRight: Select und rechte Schultertaste
   selectLeft: Select und linke Schultertaste
@@ -66,6 +70,7 @@ de:
   choose: Wählen
   back: Zurück
   search: Suchen
+  controls: Steuerung
   page: Blättern
   save: "Auf Platz {n} speichern"
   load: "Platz {n} laden"
@@ -78,6 +83,7 @@ en:
   lower: Lower face button
   right: Right face button
   top: Upper face button
+  left: Left face button
   selectTop: Select and upper face button
   selectRight: Select and right shoulder button
   selectLeft: Select and left shoulder button
@@ -90,6 +96,7 @@ en:
   choose: Choose
   back: Back
   search: Search
+  controls: Controls
   page: Page
   save: "Save to slot {n}"
   load: "Load slot {n}"

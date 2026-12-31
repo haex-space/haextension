@@ -1,8 +1,8 @@
 /** Operating lists and menus by gamepad (contracts/controls.md, "In menus and lists"). */
 
 export type Direction = "up" | "down" | "left" | "right";
-/** The key a control stands for; "Search" has none. */
-export type NavigationKey = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight" | "Enter" | "Escape" | "PageUp" | "PageDown" | "Search";
+/** The key a control stands for; "Search" and "Controls" have none. */
+export type NavigationKey = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight" | "Enter" | "Escape" | "PageUp" | "PageDown" | "Search" | "Controls";
 
 export interface Box {
   left: number;
@@ -43,6 +43,7 @@ const KEYS: [controls: string[], key: NavigationKey, repeats: boolean][] = [
   [["b13", "a1+"], "ArrowDown", true],
   [["b0"], "Enter", false],
   [["b1"], "Escape", false],
+  [["b2"], "Controls", false],
   [["b3"], "Search", false],
   [["b4"], "PageUp", true],
   [["b5"], "PageDown", true],
