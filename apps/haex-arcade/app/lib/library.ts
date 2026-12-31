@@ -1,5 +1,8 @@
 /** Which games a folder holds (specs/029-haex-arcade, FR-001 to FR-005, research R-6, R-8). */
 
+/** The only system for now (FR-002); part of the id of everything stored. */
+export const SYSTEM = "arcade";
+
 /** A game of the core's table (`games.json.gz`). */
 export interface Game {
   name: string;
@@ -33,7 +36,6 @@ export interface Library {
   leftOut: LeftOut[];
 }
 
-const SYSTEM = "arcade";
 const ZIP = /\.zip$/i;
 
 const isZip = (entry: Entry) => entry.isFile && ZIP.test(entry.name);

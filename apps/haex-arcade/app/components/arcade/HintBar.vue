@@ -8,6 +8,8 @@ const props = defineProps<{
   /** There is something to go back from. */
   back?: boolean;
   page?: boolean;
+  /** The game has saved states; the combinations use this slot. */
+  slotNumber?: number;
 }>();
 
 const { t } = useI18n();
@@ -19,6 +21,13 @@ const hints = computed(() => {
     return [
       { symbol: "Select + Start", name: undefined, label: t("end") },
       { symbol: "Select + ▲", name: t("selectTop"), label: t("menu") },
+      ...(props.slotNumber
+        ? [
+            { symbol: "Select + RB", name: t("selectRight"), label: t("save", { n: props.slotNumber }) },
+            { symbol: "Select + LB", name: t("selectLeft"), label: t("load", { n: props.slotNumber }) },
+            { symbol: "Select + ◀\uFE0E ▶\uFE0E", name: t("selectSides"), label: t("slot") },
+          ]
+        : []),
     ];
   }
   const hint = (symbol: string, name: string | undefined, label: string) => ({ symbol, name, label });
@@ -46,6 +55,9 @@ de:
   right: Rechte Aktionstaste
   top: Obere Aktionstaste
   selectTop: Select und obere Aktionstaste
+  selectRight: Select und rechte Schultertaste
+  selectLeft: Select und linke Schultertaste
+  selectSides: Select und links oder rechts
   shoulders: Schultertasten
   enter: Eingabetaste
   escape: Escape
@@ -55,6 +67,9 @@ de:
   back: Zurück
   search: Suchen
   page: Blättern
+  save: "Auf Platz {n} speichern"
+  load: "Platz {n} laden"
+  slot: Anderer Platz
   end: Spiel beenden
   menu: Menü
 en:
@@ -64,6 +79,9 @@ en:
   right: Right face button
   top: Upper face button
   selectTop: Select and upper face button
+  selectRight: Select and right shoulder button
+  selectLeft: Select and left shoulder button
+  selectSides: Select and left or right
   shoulders: Shoulder buttons
   enter: Enter
   escape: Escape
@@ -73,6 +91,9 @@ en:
   back: Back
   search: Search
   page: Page
+  save: "Save to slot {n}"
+  load: "Load slot {n}"
+  slot: Other slot
   end: End game
   menu: Menu
 </i18n>

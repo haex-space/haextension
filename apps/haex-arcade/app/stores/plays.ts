@@ -1,7 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { plays } from "~/database/schemas";
-
-const SYSTEM = "arcade";
+import { SYSTEM } from "~/lib/library";
 
 /** The games played last (FR-007). */
 export const usePlaysStore = defineStore("plays", () => {

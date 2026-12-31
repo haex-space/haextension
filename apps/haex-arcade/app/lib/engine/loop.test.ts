@@ -6,11 +6,12 @@ function setup() {
   let pending: ((now: number) => void) | null = null;
   const states: RunState[] = [];
   const player = {
-    fps: () => 60, rate: () => 48000, frame: vi.fn(), press: vi.fn(), reset: vi.fn(), unload: vi.fn(),
+    fps: () => 60, rate: () => 48000, frame: vi.fn(), press: vi.fn(), reset: vi.fn(), unload: vi.fn(), restore: vi.fn(() => true),
     sound: () => new Int16Array(0), picture: () => ({ width: 1, height: 1, pixels: new Uint8Array(4) }),
   };
   const sound = { set: () => 0, push: vi.fn(), silence: vi.fn(), close: () => {} };
-  const run = createRun(player as never, sound as never, createInput(), {
+  const input = createInput();
+  const run = createRun(player as never, sound as never, input, {
     draw: vi.fn(),
     requestFrame: (callback) => ((pending = callback), 1),
     cancelFrame: () => (pending = null),
@@ -25,7 +26,7 @@ function setup() {
     }
   };
   const at = (time: number) => (now = time);
-  return { run, player, sound, states, draw, at, waiting: () => pending !== null };
+  return { run, input, player, sound, states, draw, at, waiting: () => pending !== null };
 }
 
 describe("createRun", () => {
@@ -33,15 +34,45 @@ describe("createRun", () => {
     const { run, player, draw } = setup();
     run.start();
     draw(479);
-    expect(run.noticeOver()).toBe(false);
+    expect(run.canSave()).toBe(false);
     draw(2);
-    expect(run.noticeOver()).toBe(true);
+    expect(run.canSave()).toBe(true);
     expect(player.frame).toHaveBeenCalledTimes(481);
     expect(run.fps()).toBeGreaterThan(59);
     // A restart resets the machine only; the core does not show the notice again.
     run.restart();
     expect(player.reset).toHaveBeenCalledTimes(1);
-    expect(run.noticeOver()).toBe(true);
+    expect(run.canSave()).toBe(true);
+  });
+
+  it("restores after the start-up notice and gives the game no input until then", () => {
+    const { run, input, player, draw } = setup();
+    const done = vi.fn();
+    const state = new Uint8Array([1]);
+    run.restore(state, done);
+    run.start();
+    input.press(0, "button1", "KeyA");
+    draw(479);
+    expect(player.press).not.toHaveBeenCalled();
+    expect(player.restore).not.toHaveBeenCalled();
+    expect(run.canSave()).toBe(false);
+    draw(1);
+    expect(player.restore).toHaveBeenCalledExactlyOnceWith(state);
+    expect(done).toHaveBeenCalledExactlyOnceWith(true);
+    expect(run.canSave()).toBe(true);
+    draw(1);
+    expect(player.press).toHaveBeenCalled();
+  });
+
+  it("forgets a state that waits when the game is restarted", () => {
+    const { run, player, draw } = setup();
+    run.restore(new Uint8Array(1), () => {});
+    run.start();
+    draw(10);
+    run.restart();
+    expect(run.waiting()).toBe(false);
+    draw(600);
+    expect(player.restore).not.toHaveBeenCalled();
   });
 
   it("goes on by itself only after a pause the page caused", () => {

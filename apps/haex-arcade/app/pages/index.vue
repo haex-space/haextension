@@ -11,6 +11,7 @@ const { t } = useI18n();
 const vault = useHaexVaultStore();
 const library = useLibraryStore();
 const plays = usePlaysStore();
+const { saveProblem } = useEngine();
 
 const platform = computed(() => vault.state.context?.platform);
 const phone = computed(() => isPhone(platform.value));
@@ -76,6 +77,7 @@ watch(
       <p v-if="folderNeedsMouse && inputMode.mode.value === 'gamepad'" role="status" class="border-b p-2 text-center text-sm text-muted-foreground">
         {{ t("folderNeedsMouse") }}
       </p>
+      <div v-if="saveProblem" class="mx-auto w-full max-w-3xl px-4 pt-4"><ArcadeSaveProblem :problem="saveProblem" /></div>
       <ArcadeGameList
         v-model:query="query"
         :recent="plays.recent"
