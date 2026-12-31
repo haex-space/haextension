@@ -63,3 +63,18 @@ Same setup, with a haex-vault that lets the extension frame use full screen.
 | 13 | Passed without the save message (saving is not built yet): full screen and the pause menu are visible |
 
 Also checked: the games played last stand first after opening the extension again; typing in the list searches; the keyboard selection stays in view down to the last of 990 games.
+
+### Linux, 2026-12-31 (T056, in part)
+
+Same setup, Gridlee, keyboard and a simulated gamepad with the standard layout.
+
+| # | Result |
+|---|---|
+| 6 | Passed for choosing, playing, saving, loading, changing the slot, the pause menu and its page of states; with a simulated gamepad, not a real one |
+| 8 | Passed once, not ten times: saved, vault locked during the game and opened again, continued at the same point after the notice |
+| 13 | Passed: full screen, the pause menu and the save message are visible |
+| 15 | Passed for the question on closing and for the state of the last pause; no game with high scores at hand |
+
+Also checked: overwriting and deleting ask first; a game that is started again right after it ended offers the state of that end.
+
+Not tried: step 9 with a second device, a game with high scores of its own, and the state size of a large game (T055).

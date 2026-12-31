@@ -15,6 +15,13 @@
       "when": 1798545140015,
       "tag": "0001_colorful_paibok",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798735021642,
+      "tag": "0002_safe_zemo",
+      "breakpoints": true
     }
   ]
 }

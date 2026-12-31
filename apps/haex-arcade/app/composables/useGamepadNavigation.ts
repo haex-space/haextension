@@ -49,6 +49,10 @@ function move(direction: Direction) {
   if (next !== null) focus(others[next]);
 }
 
+/** Asks the style too: rounding makes a plain button a pixel higher than it is. */
+const scrolls = (element: HTMLElement) =>
+  element.scrollHeight > element.clientHeight && /auto|scroll/.test(getComputedStyle(element).overflowY);
+
 /** A long text is read by scrolling it, which a made-up key press does not do by itself. */
 function scroll(element: HTMLElement, key: string): boolean {
   const by = { ArrowUp: -SCROLL_PX, ArrowDown: SCROLL_PX, PageUp: -element.clientHeight, PageDown: element.clientHeight }[key];
@@ -67,7 +71,12 @@ export function useGamepadNavigation(options: NavigationOptions = {}) {
       if (!dialog()) options.search?.();
       return;
     }
-    const target = focused();
+    let target = focused();
+    if (!target && key === "Enter") {
+      // A frame that was never clicked refuses the focus a screen gives its first element.
+      focus(focusables().find((element) => element.hasAttribute("autofocus")));
+      target = focused();
+    }
     const direction = DIRECTION[key];
     // A slider takes all four arrows; up and down must lead away from it.
     const leaves = (direction === "up" || direction === "down") && target?.getAttribute("role") === "slider";
@@ -88,7 +97,7 @@ export function useGamepadNavigation(options: NavigationOptions = {}) {
     const element = focused();
     // In a text field and a scrollable text the arrows keep their own meaning.
     if (element?.matches("input") && (direction === "left" || direction === "right")) return;
-    if (element && element.scrollHeight > element.clientHeight && (direction === "up" || direction === "down")) return;
+    if (element && scrolls(element) && (direction === "up" || direction === "down")) return;
     event.preventDefault();
     move(direction);
   }

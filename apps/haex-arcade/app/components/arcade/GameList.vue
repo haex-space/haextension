@@ -143,12 +143,9 @@ watch(
       </ShadcnButton>
     </header>
 
-    <ShadcnAlert v-if="error">
-      <ShadcnAlertTitle>{{ t("failed") }}</ShadcnAlertTitle>
-      <ShadcnAlertDescription>
-        <p>{{ error }}</p>
-        <ShadcnButton variant="secondary" @click="emit('refresh')">{{ t("again") }}</ShadcnButton>
-      </ShadcnAlertDescription>
+    <ShadcnAlert v-if="error" :title="t('failed')">
+      <p>{{ error }}</p>
+      <ShadcnButton variant="secondary" class="mt-2" @click="emit('refresh')">{{ t("again") }}</ShadcnButton>
     </ShadcnAlert>
 
     <template v-if="state.kind === 'ready' && games.length">

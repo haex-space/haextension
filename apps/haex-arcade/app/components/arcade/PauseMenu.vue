@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { Maximize, Minimize, Volume2, VolumeX } from "@lucide/vue";
+import { ArrowLeft, Maximize, Minimize, Volume2, VolumeX } from "@lucide/vue";
+import type { SaveProblem } from "~/composables/useEngine";
 import type { Layout } from "~/lib/layout";
 import type { SoundSettings } from "~/lib/settings";
 
-/** The menu of a game the person paused (FR-011). Closing it goes on with the game. */
+/**
+ * The menu of a game the person paused (FR-011). Closing it goes on with the game. The slot
+ * `states` is its second page.
+ */
 const props = defineProps<{
   open: boolean;
   title: string;
@@ -14,6 +18,9 @@ const props = defineProps<{
   fullscreen: boolean;
   /** Sample ZIPs the game can use that are not in `samples`. */
   missingSamples: string[];
+  saveProblems: SaveProblem[];
+  /** What a save or load did; the page of states shows it itself. */
+  message: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -27,6 +34,20 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const { mode } = useInputMode();
 
+const page = ref<"menu" | "states">("menu");
+const body = ref<HTMLElement | null>(null);
+
+watch(() => props.open, (open) => open && (page.value = "menu"));
+// The button that turned the page is gone, so the focus goes to the first one of the new page.
+watch(page, () => props.open && body.value?.querySelector("button")?.focus(), { flush: "post" });
+
+/** Back leads to the menu before it leads to the game. */
+function onEscape(event: Event) {
+  if (page.value === "menu") return;
+  event.preventDefault();
+  page.value = "menu";
+}
+
 const volume = computed({
   get: () => [Math.round(props.sound.volume * 100)],
   set: ([percent]) => emit("sound", { ...props.sound, volume: (percent ?? 0) / 100 }),
@@ -35,35 +56,50 @@ const volume = computed({
 
 <template>
   <ShadcnDialog :open="open" @update:open="(value: boolean) => !value && emit('resume')">
-    <ShadcnDialogContent :close-label="t('resume')">
+    <ShadcnDialogContent :close-label="t('resume')" @escape-key-down="onEscape">
       <ShadcnDialogHeader>
         <ShadcnDialogTitle>{{ title }}</ShadcnDialogTitle>
-        <ShadcnDialogDescription>{{ t("paused") }}</ShadcnDialogDescription>
+        <ShadcnDialogDescription>{{ t(page === "menu" ? "paused" : "states") }}</ShadcnDialogDescription>
       </ShadcnDialogHeader>
 
-      <div class="flex flex-col gap-2">
-        <ShadcnButton autofocus @click="emit('resume')">{{ t("resume") }}</ShadcnButton>
-        <ShadcnButton variant="secondary" @click="emit('restart')">{{ t("restart") }}</ShadcnButton>
-        <ShadcnButton v-if="canFullscreen" variant="secondary" @click="emit('fullscreen')">
-          <Minimize v-if="fullscreen" />
-          <Maximize v-else />
-          {{ fullscreen ? t("leaveFullscreen") : t("fullscreen") }}
-        </ShadcnButton>
-        <ShadcnButton variant="secondary" @click="emit('end')">{{ t("end") }}</ShadcnButton>
-      </div>
+      <div ref="body" class="contents">
+        <template v-if="page === 'states'">
+          <ShadcnButton variant="ghost" class="justify-self-start" @click="page = 'menu'">
+            <ArrowLeft />
+            {{ t("back") }}
+          </ShadcnButton>
+          <slot name="states" />
+        </template>
 
-      <div class="flex items-center gap-3">
-        <ShadcnButton variant="ghost" :aria-label="sound.muted ? t('unmute') : t('mute')" :title="sound.muted ? t('unmute') : t('mute')" @click="emit('sound', { ...sound, muted: !sound.muted })">
-          <VolumeX v-if="sound.muted" />
-          <Volume2 v-else />
-        </ShadcnButton>
-        <ShadcnSlider v-model="volume" :max="100" :step="5" :aria-label="t('volume')" class="flex-1" />
+        <template v-else>
+          <div class="flex flex-col gap-2">
+            <ShadcnButton autofocus @click="emit('resume')">{{ t("resume") }}</ShadcnButton>
+            <ShadcnButton variant="secondary" @click="emit('restart')">{{ t("restart") }}</ShadcnButton>
+            <ShadcnButton variant="secondary" @click="page = 'states'">{{ t("states") }}</ShadcnButton>
+            <ShadcnButton v-if="canFullscreen" variant="secondary" @click="emit('fullscreen')">
+              <Minimize v-if="fullscreen" />
+              <Maximize v-else />
+              {{ fullscreen ? t("leaveFullscreen") : t("fullscreen") }}
+            </ShadcnButton>
+            <ShadcnButton variant="secondary" @click="emit('end')">{{ t("end") }}</ShadcnButton>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <ShadcnButton variant="ghost" :aria-label="sound.muted ? t('unmute') : t('mute')" :title="sound.muted ? t('unmute') : t('mute')" @click="emit('sound', { ...sound, muted: !sound.muted })">
+              <VolumeX v-if="sound.muted" />
+              <Volume2 v-else />
+            </ShadcnButton>
+            <ShadcnSlider v-model="volume" :max="100" :step="5" :aria-label="t('volume')" class="flex-1" />
+          </div>
+          <p v-if="message" role="status" class="text-sm">{{ message }}</p>
+          <ArcadeSaveProblem v-for="problem in saveProblems" :key="problem.game" :problem="problem" />
+        </template>
       </div>
 
       <ArcadeHintBar v-if="mode === 'gamepad'" context="menu" back />
       <ArcadeKeyHints v-else :layout="layout" />
 
-      <div class="text-xs text-muted-foreground">
+      <div v-if="page === 'menu'" class="text-xs text-muted-foreground">
         <p>{{ t("fps", { fps: fps ? fps.toFixed(1) : "–" }) }}</p>
         <p v-if="missingSamples.length">{{ t("samples", { files: missingSamples.join(", ") }) }}</p>
       </div>
@@ -75,6 +111,8 @@ const volume = computed({
 de:
   paused: Pause
   resume: Weiter
+  states: Spielstände
+  back: Zurück zum Menü
   restart: Neu starten
   fullscreen: Vollbild
   leaveFullscreen: Vollbild beenden
@@ -87,6 +125,8 @@ de:
 en:
   paused: Paused
   resume: Resume
+  states: Saved states
+  back: Back to the menu
   restart: Restart
   fullscreen: Full screen
   leaveFullscreen: Leave full screen

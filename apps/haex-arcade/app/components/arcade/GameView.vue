@@ -6,8 +6,9 @@ import { hasModifier } from "~/lib/input";
 import { actionOfKey, DEFAULT_LAYOUT } from "~/lib/layout";
 import type { Game, GameFiles } from "~/lib/library";
 import { fitPicture } from "~/lib/screen";
+import { AUTO_SLOT, mayLoad, OtherVersionError, SLOTS, StateTooLargeError, stepSlot, type Slot } from "~/lib/states";
 
-/** One game from loading to leaving it (FR-010 to FR-012, FR-017). */
+/** One game from loading to leaving it (FR-010 to FR-012, FR-015, FR-017, FR-019, FR-020). */
 const props = defineProps<{
   game: Game;
   /** Unlocked by the action that started the game. */
@@ -19,6 +20,7 @@ const { t } = useI18n();
 const engine = useEngine();
 const library = useLibraryStore();
 const settings = useSettingsStore();
+const states = useStatesStore();
 const layout = DEFAULT_LAYOUT;
 
 const canvas = ref<HTMLCanvasElement | null>(null);
@@ -37,6 +39,15 @@ const failure = ref<string | null>(null);
 /** The person chose to start in spite of the problem. */
 const accepted = ref(false);
 const audioBlocked = ref(false);
+/** The slot of the combinations. */
+const slot = ref<Slot>(SLOTS[0]);
+const automatic = computed(() => states.saved.find((state) => state.slot === AUTO_SLOT));
+/** Continuing failed; the question is asked again. */
+const continueFailed = ref(false);
+const reading = ref(false);
+/** What a save or load did, shown for a short time. */
+const message = ref<string | null>(null);
+let messageTimer: ReturnType<typeof setTimeout> | undefined;
 let gone = false;
 
 const problem = computed(() => {
@@ -68,6 +79,103 @@ function unlockSound() {
   audioBlocked.value = false;
 }
 
+function say(text: string) {
+  message.value = text;
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => (message.value = null), 4000);
+}
+
+async function saveTo(target: Slot) {
+  slot.value = target;
+  const saving = engine.takeState(target);
+  if (!saving) return say(t(engine.hasStates.value === false ? "noStates" : "notYet"));
+  try {
+    await saving;
+    say(t("saved", { n: target }));
+  } catch (error) {
+    console.error("[haex-arcade] The state cannot be saved:", error);
+    say(t(error instanceof StateTooLargeError ? "tooLarge" : "saveFailed"));
+  }
+}
+
+/** The load that has not reached the game yet; there is one at a time. */
+let pendingLoad: symbol | null = null;
+
+/** Who opens the menu or plays on meanwhile must not lose that game. */
+function stopLoad(tell: boolean) {
+  if (pendingLoad && tell) say(t("loadStopped"));
+  pendingLoad = null;
+}
+
+async function loadFrom(target: Slot) {
+  if (pendingLoad) return;
+  slot.value = target;
+  const load = (pendingLoad = Symbol());
+  const isWanted = () => pendingLoad === load;
+  let handed = false;
+  try {
+    // A state saved just now is still being written.
+    await engine.writeAsync(async () => {});
+    if (!isWanted()) return;
+    const state = states.saved.find((saved) => saved.slot === target);
+    if (!state) return say(t("emptySlot", { n: target }));
+    if (!mayLoad(state)) return say(t("otherVersion"));
+    const packed = await states.readAsync(props.game.name, target);
+    if (!isWanted()) return;
+    const restored = await engine.restoreAsync(packed, () => {
+      handed = isWanted();
+      if (!handed) return false;
+      pendingLoad = null;
+      if (menu.value) resume();
+      return true;
+    });
+    if (handed || isWanted()) say(t(restored ? "loadedSlot" : "loadFailed", { n: target }));
+  } catch (error) {
+    console.error("[haex-arcade] The state cannot be loaded:", error);
+    if (isWanted()) say(t(error instanceof OtherVersionError ? "otherVersion" : "loadFailed"));
+  } finally {
+    if (isWanted()) pendingLoad = null;
+  }
+}
+
+function remove(target: Slot) {
+  engine.writeAsync(() => states.removeAsync(props.game.name, target)).catch((error: unknown) => {
+    console.error("[haex-arcade] The state cannot be deleted:", error);
+    say(t("removeFailed"));
+  });
+}
+
+function changeSlot(by: 1 | -1) {
+  slot.value = stepSlot(slot.value, by);
+  say(t(states.saved.some((state) => state.slot === slot.value) ? "usedSlot" : "emptySlot", { n: slot.value }));
+}
+
+async function continueGame() {
+  // Inside the person's action, or the sound may not start.
+  unlockSound();
+  reading.value = true;
+  try {
+    const packed = await states.readAsync(props.game.name, AUTO_SLOT);
+    if (gone) return;
+    continueFailed.value = false;
+    engine.continueAsync(packed);
+    play();
+  } catch (error) {
+    console.error("[haex-arcade] The automatic state cannot be read:", error);
+    continueFailed.value = true;
+  } finally {
+    reading.value = false;
+  }
+}
+
+// The game was dropped; it is loaded again for the next try.
+watch(engine.continueFailed, (failedNow) => {
+  if (!failedNow) return;
+  continueFailed.value = true;
+  started.value = menu.value = loaded.value = false;
+  loadAsync();
+});
+
 /** Whether the gamepads and arrow keys belong to the game. */
 const playingNow = () => started.value && !showProblem.value && !menu.value;
 const navigate = useGamepadNavigation({ active: () => !playingNow() });
@@ -82,6 +190,10 @@ const gamepads = useGamepads((pads) => {
   const commands = engine.readPads(pads, layout);
   if (commands.includes("end")) emit("leave");
   else if (commands.includes("menu")) openMenu();
+  else if (commands.includes("save")) saveTo(slot.value);
+  else if (commands.includes("load")) loadFrom(slot.value);
+  else if (commands.includes("slotPrevious")) changeSlot(-1);
+  else if (commands.includes("slotNext")) changeSlot(1);
 });
 
 function play() {
@@ -96,12 +208,14 @@ function play() {
 
 function openMenu() {
   if (engine.state.value !== "running" && engine.state.value !== "paused") return;
+  stopLoad(true);
   engine.pause();
   menu.value = true;
   gamepads.suspend();
 }
 
 function resume() {
+  stopLoad(true);
   menu.value = false;
   unlockSound();
   gamepads.suspend();
@@ -109,6 +223,7 @@ function resume() {
 }
 
 function restart() {
+  stopLoad(false);
   engine.restart();
   resume();
 }
@@ -158,6 +273,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   gone = true;
+  stopLoad(false);
+  clearTimeout(messageTimer);
   props.audio.removeEventListener("statechange", onAudioState);
   window.removeEventListener("keydown", onKeydown, true);
   window.removeEventListener("keyup", onKeyup, true);
@@ -193,7 +310,17 @@ onBeforeUnmount(() => {
           <h2 class="text-lg font-semibold">{{ game.title }}</h2>
           <ArcadeHintBar v-if="mode === 'gamepad'" context="menu" back />
           <ArcadeKeyHints v-else :layout="layout" />
-          <div class="flex justify-end gap-2">
+          <ArcadeContinueDialog
+            v-if="ready && automatic"
+            :state="automatic"
+            :shape="engine.shape.value"
+            :failed="continueFailed"
+            :busy="reading"
+            @back="emit('leave')"
+            @anew="play"
+            @resume="continueGame"
+          />
+          <div v-else class="flex justify-end gap-2">
             <ShadcnButton variant="secondary" @click="emit('leave')">{{ t("back") }}</ShadcnButton>
             <ShadcnButton v-if="ready" :ref="(button: any) => button?.$el.focus()" @click="play">{{ t("play") }}</ShadcnButton>
             <ShadcnButton v-else disabled>{{ t("loading") }}</ShadcnButton>
@@ -202,11 +329,13 @@ onBeforeUnmount(() => {
       </div>
 
       <p v-else-if="pausedByPage" class="absolute inset-x-0 top-4 text-center text-sm text-white">{{ t("pausedByPage") }}</p>
+      <p v-else-if="engine.waiting.value" class="absolute inset-x-0 top-4 text-center text-sm text-white">{{ t("waiting") }}</p>
+      <p v-else-if="message" role="status" class="absolute inset-x-0 top-4 text-center text-sm text-white">{{ message }}</p>
       <p v-if="audioBlocked" class="absolute inset-x-0 bottom-4 text-center text-sm text-white">{{ t("soundBlocked") }}</p>
     </div>
 
     <div v-if="started && !showProblem" class="flex items-center gap-3 border-t bg-background p-2">
-      <ArcadeHintBar v-if="mode === 'gamepad'" context="game" class="min-w-0 flex-1" />
+      <ArcadeHintBar v-if="mode === 'gamepad'" context="game" :slot-number="engine.hasStates.value ? slot : undefined" class="min-w-0 flex-1" />
       <ArcadeKeyHints v-else :layout="layout" class="min-w-0 flex-1" />
       <ShadcnButton variant="ghost" @click="openMenu">
         <Menu />
@@ -223,12 +352,28 @@ onBeforeUnmount(() => {
       :can-fullscreen="fullscreen.available.value"
       :fullscreen="fullscreen.active.value"
       :missing-samples="files?.missingSamples ?? []"
+      :save-problems="engine.saveProblems.value"
+      :message="message"
       @resume="resume"
       @restart="restart"
       @end="emit('leave')"
       @sound="changeSound"
       @fullscreen="fullscreen.toggle()"
-    />
+    >
+      <template #states>
+        <ArcadeStateSlots
+          :states="states.saved"
+          :has-states="engine.hasStates.value"
+          :can-save="engine.canSave.value"
+          :selected="slot"
+          :shape="engine.shape.value"
+          :message="message"
+          @save="saveTo"
+          @load="loadFrom"
+          @remove="remove"
+        />
+      </template>
+    </ArcadePauseMenu>
   </div>
 </template>
 
@@ -240,6 +385,19 @@ de:
   menu: Menü
   pausedByPage: Pause, solange das Fenster nicht im Vordergrund ist
   soundBlocked: Drücke eine Taste, um den Ton einzuschalten
+  waiting: Nach dem Starthinweis des Emulators geht es weiter
+  saved: "Auf Platz {n} gespeichert"
+  saveFailed: Der Spielstand ließ sich nicht speichern.
+  tooLarge: Der Spielstand dieses Spiels ist zu groß zum Speichern.
+  noStates: Der Emulator kann für dieses Spiel keine Spielstände speichern.
+  notYet: Speichern geht erst etwa acht Sekunden nach dem Start.
+  loadedSlot: "Platz {n} geladen"
+  loadFailed: Der Spielstand ließ sich nicht laden.
+  loadStopped: Laden abgebrochen. Das laufende Spiel bleibt, wie es ist.
+  otherVersion: Der Spielstand stammt von einer anderen Version des Emulators.
+  removeFailed: Der Spielstand ließ sich nicht löschen.
+  usedSlot: "Platz {n}"
+  emptySlot: "Platz {n} (leer)"
 en:
   back: Back to the list
   play: Play
@@ -247,4 +405,17 @@ en:
   menu: Menu
   pausedByPage: Paused while the window is not in front
   soundBlocked: Press a key to switch on the sound
+  waiting: The game goes on after the start-up notice of the emulator
+  saved: "Saved to slot {n}"
+  saveFailed: The state could not be saved.
+  tooLarge: The state of this game is too large to be saved.
+  noStates: The emulator cannot save states for this game.
+  notYet: Saving works about eight seconds after the start.
+  loadedSlot: "Slot {n} loaded"
+  loadFailed: The state could not be loaded.
+  loadStopped: Loading was stopped. The running game stays as it is.
+  otherVersion: The state is from another version of the emulator.
+  removeFailed: The state could not be deleted.
+  usedSlot: "Slot {n}"
+  emptySlot: "Slot {n} (empty)"
 </i18n>

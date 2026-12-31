@@ -1,7 +1,9 @@
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { describe, expect, it, vi } from "vitest";
 import { ref, shallowRef, type Ref, type ShallowRef } from "vue";
+import { CORE_COMMIT } from "~/lib/engine/core";
 import type { FolderState } from "~/lib/folder";
+import { OtherVersionError } from "~/lib/states";
 
 vi.stubGlobal("ref", ref);
 vi.stubGlobal("shallowRef", shallowRef);
@@ -26,6 +28,14 @@ const usePlaysStore = (await import("./plays")).usePlaysStore as unknown as () =
   markAsync(game: string): Promise<void>;
   loadAsync(): Promise<void>;
 };
+type States = {
+  saved: ShallowRef<{ slot: number }[]>;
+  loadAsync(game: string): Promise<void>;
+  readAsync(game: string, slot: number): Promise<Uint8Array>;
+  removeAsync(game: string, slot: number): Promise<void>;
+  saveAsync(game: string, slot: number, packed: Uint8Array, picture: Uint8Array): Promise<void>;
+};
+const useStatesStore = (await import("./states")).useStatesStore as unknown as () => States;
 const useLibraryStore = (await import("./library")).useLibraryStore as unknown as () => {
   state: ShallowRef<FolderState>;
   isLoading: Ref<boolean>;
@@ -136,6 +146,62 @@ describe("plays store, a game started while the history is read", () => {
     rows.resolve([{ game: "galaga" }, { game: "pang" }]);
     await loading;
     expect(store.recent.value).toEqual(["pang", "galaga"]);
+  });
+});
+
+describe("states store", () => {
+  const setup = () => {
+    let changed: (event: unknown) => void = () => {};
+    const database = { query: vi.fn(async (_sql: string, _params: unknown[]): Promise<unknown[]> => []), execute: vi.fn(async (_sql: string, _params: unknown[]) => {}) };
+    const client = { database, on: vi.fn((_: string, listener: (event: unknown) => void) => (changed = listener)) };
+    vi.stubGlobal("useHaexVaultStore", () => ({ initializeAsync: async () => {}, client }));
+    return { store: useStatesStore(), database, client, changed: (table: string) => changed({ data: { tables: [table] } }) };
+  };
+
+  it("writes a state with one statement that names every column and no qualified one", async () => {
+    const { store, database } = setup();
+    await store.saveAsync("pang", 2, new Uint8Array([1]), new Uint8Array([2]));
+    expect(database.execute).toHaveBeenCalledTimes(1);
+    const [sql, params] = database.execute.mock.calls[0]!;
+    expect(sql).toMatch(/ON CONFLICT \(id\) DO UPDATE SET system = excluded\.system, game = .* saved_at = excluded\.saved_at$/);
+    expect(params.slice(0, 6)).toEqual(["arcade:pang:2", "arcade", "pang", 2, { $bytes: "AQ==" }, { $bytes: "Ag==" }]);
+  });
+
+  it("lists without the data, and again when another device saved a state", async () => {
+    const { store, database, client, changed } = setup();
+    await store.loadAsync("pang");
+    const [sql] = database.query.mock.calls[0]!;
+    expect(sql).not.toMatch(/\bdata\b/);
+    database.query.mockResolvedValue([[1, "cGlj", "v1", "2026-12-31T10:00:00.000Z"]]);
+    changed("other");
+    expect(database.query).toHaveBeenCalledTimes(1);
+    changed(/FROM "(.*?)"/.exec(sql)![1]!);
+    await vi.waitFor(() => expect(store.saved.value).toEqual([{ slot: 1, picture: "cGlj", coreVersion: "v1", savedAt: "2026-12-31T10:00:00.000Z" }]));
+    await store.loadAsync("pang");
+    expect(client.on).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a saved and a deleted state even if the list cannot be read afterwards", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { store, database } = setup();
+    await store.loadAsync("pang");
+    database.query.mockRejectedValue(new Error("locked"));
+    await store.saveAsync("pang", 1, new Uint8Array(1), new Uint8Array(1));
+    expect(store.saved.value.map(({ slot }) => slot)).toEqual([1]);
+    await store.removeAsync("pang", 1);
+    expect(store.saved.value).toEqual([]);
+  });
+
+  it("refuses a state another device replaced with one of its version", async () => {
+    const { store, database } = setup();
+    database.query.mockResolvedValueOnce([["AQ==", CORE_COMMIT]]);
+    expect(await store.readAsync("pang", 1)).toHaveLength(1);
+    database.query.mockResolvedValueOnce([["AQ==", "other"]]);
+    await expect(store.readAsync("pang", 1)).rejects.toBeInstanceOf(OtherVersionError);
+  });
+
+  it("says when a state to read is gone", async () => {
+    await expect(setup().store.readAsync("pang", 1)).rejects.toThrow("not there");
   });
 });
 

@@ -26,8 +26,15 @@ export function createRun(player: Player, sound: Sound, input: ReturnType<typeof
   let cause: PauseCause | null = null;
   let handle: number | null = null;
   let frames = 0;
+  /** The frame of the last start or restart; the machine boots after it. */
+  let bootedAt = 0;
+  /** A state that waits for the end of the start-up notice; until then the game gets no input. */
+  let waiting: { state: Uint8Array; done: (ok: boolean) => void } | null = null;
   const unmeasured = () => ({ since: null as number | null, frames: 0, fps: 0 });
   let measured = unmeasured();
+
+  /** Also after a restart: the core first has to read its own files again, or it stores no more high scores. */
+  const noticeOver = () => frames - bootedAt >= NOTICE_S * fps;
 
   function become(next: RunState, error?: unknown) {
     state = next;
@@ -54,12 +61,21 @@ export function createRun(player: Player, sound: Sound, input: ReturnType<typeof
     try {
       const due = pacer.framesDue(now);
       for (let i = 0; i < due; i++) {
-        for (const press of input.nextFrame()) player.press(press);
+        const presses = input.nextFrame();
+        if (!waiting) for (const press of presses) player.press(press);
         player.frame();
+        frames++;
         sound.push(player.sound(), player.rate());
+        if (waiting && noticeOver()) {
+          const { state: saved, done } = waiting;
+          waiting = null;
+          const ok = player.restore(saved);
+          // What was restored has booted long ago.
+          if (ok) bootedAt = -Infinity;
+          done(ok);
+        }
       }
       if (due) host.draw(player.picture());
-      frames += due;
       // The first drawing only marks where the measurement starts.
       if (measured.since === null) measured.since = now;
       else measured.frames += due;
@@ -77,7 +93,19 @@ export function createRun(player: Player, sound: Sound, input: ReturnType<typeof
     pauseCause: () => cause,
     /** Frames of the game per second, as measured; 0 in the first second. */
     fps: () => measured.fps,
-    noticeOver: () => frames >= NOTICE_S * fps,
+    /** Frames run since the start of the game. */
+    frames: () => frames,
+    /**
+     * Whether a state taken now is one of the game and not of its start. Continued from a state of
+     * the boot, the game would write its first high scores over the stored ones.
+     */
+    canSave: () => noticeOver() && !waiting && (state === "running" || state === "paused"),
+    /** Whether a state waits for the end of the start-up notice. */
+    waiting: () => waiting !== null,
+    /** Loads a state with the next frame after the start-up notice. */
+    restore(saved: Uint8Array, done: (ok: boolean) => void) {
+      waiting = { state: saved, done };
+    },
     start() {
       if (state !== "paused") return;
       cause = null;
@@ -101,6 +129,8 @@ export function createRun(player: Player, sound: Sound, input: ReturnType<typeof
     },
     restart() {
       if (state === "ended" || state === "failed") return;
+      waiting = null;
+      bootedAt = frames;
       try {
         player.reset();
       } catch (error) {
