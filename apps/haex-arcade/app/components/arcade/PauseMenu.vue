@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft, Maximize, Minimize, Volume2, VolumeX } from "@lucide/vue";
+import type { SaveProblem } from "~/composables/useEngine";
 import type { Layout } from "~/lib/layout";
 import type { SoundSettings } from "~/lib/settings";
 
@@ -17,7 +18,7 @@ const props = defineProps<{
   fullscreen: boolean;
   /** Sample ZIPs the game can use that are not in `samples`. */
   missingSamples: string[];
-  saveProblem: "tooLarge" | "failed" | null;
+  saveProblem: SaveProblem | null;
 }>();
 
 const emit = defineEmits<{

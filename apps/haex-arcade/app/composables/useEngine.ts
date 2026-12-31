@@ -37,16 +37,23 @@ const waiting = ref(false);
 const canSave = ref(false);
 /** The automatic state did not fit; the game was dropped and nothing saved. */
 const continueFailed = ref(false);
-/** What of which game is not saved by itself, and why; an entry goes once the same thing is saved. */
-const unsaved = shallowRef<ReadonlyMap<string, "tooLarge" | "failed">>(new Map());
+export interface SaveProblem {
+  /** Name of the game that is not saved, which can be the one played before. */
+  game: string;
+  reason: "tooLarge" | "failed";
+}
+
+/** What is not saved by itself, by game and kind; an entry goes once the same thing is saved. */
+const unsaved = shallowRef<ReadonlyMap<string, SaveProblem>>(new Map());
 const saveProblem = computed(() => [...unsaved.value.values()][0] ?? null);
 
-function noteSaved(what: string, error?: unknown) {
+function noteSaved(game: string, kind: string, error?: unknown) {
+  const what = `${game}: ${kind}`;
   const next = new Map(unsaved.value);
   next.delete(what);
   if (error) {
     console.error(`[haex-arcade] Not saved, ${what}:`, error);
-    next.set(what, error instanceof StateTooLargeError ? "tooLarge" : "failed");
+    next.set(what, { game, reason: error instanceof StateTooLargeError ? "tooLarge" : "failed" });
   }
   unsaved.value = next;
 }
@@ -144,9 +151,9 @@ export function useEngine() {
     if (!saving) return;
     game.autoFrames = run.frames();
     saving.then(
-      () => noteSaved(`${game.name}: state`),
+      () => noteSaved(game.name, "state"),
       (error: unknown) => {
-        noteSaved(`${game.name}: state`, error);
+        noteSaved(game.name, "state", error);
         // The next pause or the end tries again.
         game.autoFrames = -1;
       },
@@ -158,9 +165,9 @@ export function useEngine() {
     const { name, data } = loaded;
     for (const [kind, bytes] of data.changed(kinds)) {
       writeAsync(() => gameData.saveAsync(name, kind, bytes)).then(
-        () => noteSaved(`${name}: ${kind}`),
+        () => noteSaved(name, kind),
         (error: unknown) => {
-          noteSaved(`${name}: ${kind}`, error);
+          noteSaved(name, kind, error);
           data.forget(kind);
         },
       );
