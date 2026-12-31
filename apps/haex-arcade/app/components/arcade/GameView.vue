@@ -99,43 +99,43 @@ async function saveTo(target: Slot) {
   }
 }
 
-/** The loads that have not reached the game yet. */
-const loads = new Set<symbol>();
+/** The load that has not reached the game yet; there is one at a time. */
+let pendingLoad: symbol | null = null;
 
 /** Who opens the menu or plays on meanwhile must not lose that game. */
-function stopLoads(tell: boolean) {
-  if (loads.size && tell) say(t("loadStopped"));
-  loads.clear();
+function stopLoad(tell: boolean) {
+  if (pendingLoad && tell) say(t("loadStopped"));
+  pendingLoad = null;
 }
 
 async function loadFrom(target: Slot) {
+  if (pendingLoad) return;
   slot.value = target;
-  const load = Symbol();
-  loads.add(load);
+  const load = (pendingLoad = Symbol());
+  const isWanted = () => pendingLoad === load;
   let handed = false;
   try {
     // A state saved just now is still being written.
     await engine.writeAsync(async () => {});
-    if (!loads.has(load)) return;
+    if (!isWanted()) return;
     const state = states.saved.find((saved) => saved.slot === target);
     if (!state) return say(t("emptySlot", { n: target }));
     if (!mayLoad(state)) return say(t("otherVersion"));
-    // The newest one that can load something counts.
-    loads.clear();
-    loads.add(load);
     const packed = await states.readAsync(props.game.name, target);
-    if (!loads.has(load)) return;
+    if (!isWanted()) return;
     const restored = await engine.restoreAsync(packed, () => {
-      handed = loads.delete(load);
-      if (handed && menu.value) resume();
-      return handed;
+      handed = isWanted();
+      if (!handed) return false;
+      pendingLoad = null;
+      if (menu.value) resume();
+      return true;
     });
-    if (handed || loads.has(load)) say(t(restored ? "loadedSlot" : "loadFailed", { n: target }));
+    if (handed || isWanted()) say(t(restored ? "loadedSlot" : "loadFailed", { n: target }));
   } catch (error) {
     console.error("[haex-arcade] The state cannot be loaded:", error);
-    if (loads.has(load)) say(t(error instanceof OtherVersionError ? "otherVersion" : "loadFailed"));
+    if (isWanted()) say(t(error instanceof OtherVersionError ? "otherVersion" : "loadFailed"));
   } finally {
-    loads.delete(load);
+    if (isWanted()) pendingLoad = null;
   }
 }
 
@@ -209,14 +209,14 @@ function play() {
 
 function openMenu() {
   if (engine.state.value !== "running" && engine.state.value !== "paused") return;
-  stopLoads(true);
+  stopLoad(true);
   engine.pause();
   menu.value = true;
   gamepads.suspend();
 }
 
 function resume() {
-  stopLoads(true);
+  stopLoad(true);
   menu.value = false;
   unlockSound();
   gamepads.suspend();
@@ -224,7 +224,7 @@ function resume() {
 }
 
 function restart() {
-  stopLoads(false);
+  stopLoad(false);
   engine.restart();
   resume();
 }
@@ -273,7 +273,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   gone = true;
-  stopLoads(false);
+  stopLoad(false);
   clearTimeout(messageTimer);
   props.audio.removeEventListener("statechange", onAudioState);
   window.removeEventListener("keydown", onKeydown, true);
