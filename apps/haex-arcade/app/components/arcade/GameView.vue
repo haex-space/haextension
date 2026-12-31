@@ -99,22 +99,27 @@ async function saveTo(target: Slot) {
   }
 }
 
+/** Counts up with each load and with all that ends one: the menu, going on, a restart. */
+let loadRequest = 0;
+
 async function loadFrom(target: Slot) {
   slot.value = target;
-  const fromMenu = menu.value;
+  const request = ++loadRequest;
+  let stopped = false;
   try {
     // A state saved just now is still being written.
     await engine.writeAsync(async () => {});
     const state = states.saved.find((saved) => saved.slot === target);
     if (!state) return say(t("emptySlot", { n: target }));
     if (!mayLoad(state)) return say(t("otherVersion"));
-    const packed = await states.readAsync(props.game.name, target);
+    const restored = await engine.restoreAsync(await states.readAsync(props.game.name, target), () => {
+      // Who opened the menu or played on meanwhile must not lose that game.
+      stopped = request !== loadRequest;
+      if (!stopped && menu.value) resume();
+      return !stopped;
+    });
     if (gone) return;
-    // Who opens the menu meanwhile may want to save first, so nothing is loaded over the game.
-    if (menu.value && !fromMenu) return say(t("loadStopped"));
-    const restored = engine.restoreAsync(packed);
-    if (fromMenu && menu.value) resume();
-    say(t((await restored) ? "loadedSlot" : "loadFailed", { n: target }));
+    say(t(stopped ? "loadStopped" : restored ? "loadedSlot" : "loadFailed", { n: target }));
   } catch (error) {
     console.error("[haex-arcade] The state cannot be loaded:", error);
     say(t(error instanceof OtherVersionError ? "otherVersion" : "loadFailed"));
@@ -191,12 +196,14 @@ function play() {
 
 function openMenu() {
   if (engine.state.value !== "running" && engine.state.value !== "paused") return;
+  loadRequest++;
   engine.pause();
   menu.value = true;
   gamepads.suspend();
 }
 
 function resume() {
+  loadRequest++;
   menu.value = false;
   unlockSound();
   gamepads.suspend();
@@ -333,6 +340,7 @@ onBeforeUnmount(() => {
       :fullscreen="fullscreen.active.value"
       :missing-samples="files?.missingSamples ?? []"
       :save-problems="engine.saveProblems.value"
+      :message="message"
       @resume="resume"
       @restart="restart"
       @end="emit('leave')"
@@ -375,7 +383,7 @@ de:
   notYet: Speichern geht erst etwa acht Sekunden nach dem Start.
   loadedSlot: "Platz {n} geladen"
   loadFailed: Der Spielstand ließ sich nicht laden.
-  loadStopped: Nicht geladen, weil das Menü geöffnet wurde.
+  loadStopped: Laden abgebrochen. Das laufende Spiel bleibt, wie es ist.
   otherVersion: Der Spielstand stammt von einer anderen Version des Emulators.
   removeFailed: Der Spielstand ließ sich nicht löschen.
   usedSlot: "Platz {n}"
@@ -395,7 +403,7 @@ en:
   notYet: Saving works about eight seconds after the start.
   loadedSlot: "Slot {n} loaded"
   loadFailed: The state could not be loaded.
-  loadStopped: Not loaded, because the menu was opened.
+  loadStopped: Loading was stopped. The running game stays as it is.
   otherVersion: The state is from another version of the emulator.
   removeFailed: The state could not be deleted.
   usedSlot: "Slot {n}"
