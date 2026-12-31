@@ -47,7 +47,7 @@ describe("layout", () => {
   });
 
   it("refuses the keys of haex-vault and names the others", () => {
-    for (const code of ["ControlLeft", "AltRight", "MetaLeft", "Tab", "Escape", ""]) expect(keyOf({ code, key: "x" })).toBeNull();
+    for (const code of ["ControlLeft", "AltRight", "MetaLeft", "Tab", "Escape", "CapsLock", ""]) expect(keyOf({ code, key: "x" })).toBeNull();
     expect(keyOf({ code: "KeyZ", key: "y" })).toEqual({ code: "KeyZ", label: "Y" });
     expect(keyOf({ code: "Minus", key: "ß" })?.label).toBe("ß");
     expect(keyOf({ code: "Numpad1", key: "1" })?.label).toBe("Num 1");

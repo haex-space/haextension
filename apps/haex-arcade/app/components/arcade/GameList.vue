@@ -108,7 +108,11 @@ function onEscape(event: KeyboardEvent) {
 }
 
 const letters = ref(false);
-const navigate = useGamepadNavigation({ search: () => games.value.length && (letters.value = true) });
+const navigate = useGamepadNavigation({
+  search: () => games.value.length && (letters.value = true),
+  // The way to the button above the list would change the selected game.
+  controls: () => games.value.length && emit("controls", current.value?.game),
+});
 useGamepads(navigate);
 
 watch(query, () => scrollTo(topOf(current.value?.key)), { flush: "post" });
@@ -212,7 +216,7 @@ watch(
 
     <ArcadeLeftOutFiles v-if="leftOut.length" :files="leftOut" />
 
-    <ArcadeHintBar context="menu" :search="games.length > 0" :back="query !== ''" :page="games.length > 0" />
+    <ArcadeHintBar context="menu" :search="games.length > 0" :controls="games.length > 0" :back="query !== ''" :page="games.length > 0" />
 
     <ShadcnDialog v-model:open="letters">
       <ShadcnDialogContent :close-label="t('close')">

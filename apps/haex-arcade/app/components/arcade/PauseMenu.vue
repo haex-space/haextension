@@ -94,9 +94,9 @@ const volume = computed({
         </template>
       </div>
 
-      <ArcadeHintBar v-if="mode === 'gamepad'" context="menu" back />
+      <ArcadeHintBar v-if="mode === 'gamepad'" context="menu" back :class="{ invisible: isCapturing() }" />
       <ArcadeKeyHints v-else-if="page === 'menu'" :layout="layout" device="keys" />
-      <ArcadeHintBar v-else context="menu" back />
+      <ArcadeHintBar v-else context="menu" back :class="{ invisible: isCapturing() }" />
 
       <div v-if="page === 'menu'" class="text-xs text-muted-foreground">
         <p>{{ t("fps", { fps: fps ? fps.toFixed(1) : "–" }) }}</p>

@@ -33,7 +33,7 @@ describe("createPadKeys", () => {
     expect(keys.read(set("b0", "b1"), 0)).toEqual(["Enter", "Escape"]);
     expect(keys.read(set("b0"), 1000)).toEqual([]);
     keys.read(set(), 1001);
-    expect(keys.read(set("b0", "b3", "b4", "b5"), 1002)).toEqual(["Enter", "Search", "PageUp", "PageDown"]);
+    expect(keys.read(set("b0", "b2", "b3", "b4", "b5"), 1002)).toEqual(["Enter", "Controls", "Search", "PageUp", "PageDown"]);
   });
 
   it("repeats a direction while it is held, after a moment", () => {

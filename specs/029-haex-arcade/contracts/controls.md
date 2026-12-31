@@ -39,6 +39,7 @@ While Select is held, the game does not see the other half of a combination. The
 | lower face button | Enter | choose |
 | right face button | Escape | back |
 | upper face button | typing a letter or digit | search in the list; with a gamepad the letter pad opens |
+| left face button | (the button "Controls") | controls of the selected game, in the list |
 | shoulder buttons | Page Up / Page Down | page |
 
 The bar at the lower edge always shows what applies, with the symbols of the device used last (FR-014). It shows only what works at that moment.
@@ -49,6 +50,6 @@ An action on Select lasts one short press, because Select acts on release; the c
 
 Player 1 has keys and gamepad controls, player 2 gamepad controls only.
 
-- Not assignable: Ctrl, Alt, Meta, Tab, Escape, and any press together with Ctrl, Alt or Meta.
+- Not assignable: Ctrl, Alt, Meta, Tab, Escape, Caps Lock (macOS reports no release), the left stick (it always moves), and any press together with Ctrl, Alt or Meta.
 - A key or button already in use: the page names the action it had and asks. "Replace" takes it from the old action.
 - A change applies from the next frame.

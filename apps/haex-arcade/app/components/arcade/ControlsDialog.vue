@@ -32,7 +32,7 @@ watch(open, async (now) => {
       </ShadcnDialogHeader>
       <ArcadeControlsPage v-if="state === 'ready'" :game="game" />
       <ShadcnAlert v-else-if="state === 'failed'" :title="t('failed')">{{ t("failedHint") }}</ShadcnAlert>
-      <ArcadeHintBar context="menu" back />
+      <ArcadeHintBar context="menu" back :class="{ invisible: isCapturing() }" />
     </ShadcnDialogContent>
   </ShadcnDialog>
 </template>

@@ -17,7 +17,9 @@ const { t } = useI18n();
 const settings = useSettingsStore();
 const { mode } = useInputMode();
 
-const level = ref<"all" | "game">("all");
+/** Only what differs from the general layout; what the game has of its own is what acts in it. */
+const own = computed<LayoutChanges>(() => (props.game && settings.gameLayouts[props.game.name]) || {});
+const level = ref<"all" | "game">(Object.keys(own.value).length ? "game" : "all");
 const device = ref<Device>(mode.value === "gamepad" ? "pad1" : "keys");
 /** The action that waits for its key. */
 const asked = ref<Action | null>(null);
@@ -26,19 +28,26 @@ const unsaved = ref(false);
 
 const general = computed(() => layoutInEffect(settings.layout));
 const below = computed(() => (level.value === "game" ? general.value : DEFAULT_LAYOUT));
-const changes = computed<LayoutChanges>(() => (level.value === "game" ? (settings.gameLayouts[props.game!.name] ?? {}) : settings.layout));
+const changes = computed<LayoutChanges>(() => (level.value === "game" ? own.value : settings.layout));
 const layout = computed(() => layoutInEffect(below.value, changes.value));
+/** What acts in the game, on both levels. */
+const inGame = computed(() => layoutInEffect(general.value, own.value));
 const isChanged = computed(() => Object.keys(changes.value).length > 0);
 
 const rows = computed(() =>
   ACTIONS.map((action) => {
     const binding = layout.value[device.value][action];
+    const all = level.value === "all";
+    const twice = usedBy(layout.value, device.value, binding, action).length > 0;
     return {
       action,
       binding,
       name: props.names?.[device.value === "pad2" ? 1 : 0][action],
       changed: changes.value[device.value]?.[action] !== undefined,
-      twice: usedBy(layout.value, device.value, binding, action).length > 0,
+      twice,
+      // What the general layout cannot show: the game has another key here, or this one twice.
+      otherInGame: all && own.value[device.value]?.[action] !== undefined,
+      twiceInGame: all && !twice && usedBy(inGame.value, device.value, inGame.value[device.value][action], action).length > 0,
     };
   }),
 );
@@ -117,7 +126,9 @@ watch([level, device], () => {
             <span>{{ t(row.action) }}</span>
             <span v-if="row.name" class="text-xs font-normal text-muted-foreground">{{ row.name }}</span>
             <span v-if="row.changed" class="text-xs font-normal text-muted-foreground">{{ t("changed") }}</span>
+            <span v-if="row.otherInGame" class="text-xs font-normal text-muted-foreground">{{ t("otherInGame", { game: game!.title }) }}</span>
             <span v-if="row.twice" class="text-xs font-normal text-warning">{{ t("twice") }}</span>
+            <span v-if="row.twiceInGame" class="text-xs font-normal text-warning">{{ t("twiceInGame", { game: game!.title }) }}</span>
           </span>
           <span v-if="capture.capturing.value && asked === row.action" class="text-xs text-primary">{{ t(device === "keys" ? "pressKey" : "pressControl") }}</span>
           <ArcadeBindingHint v-else-if="row.binding" :bindings="[row.binding]" label="" />
@@ -127,7 +138,7 @@ watch([level, device], () => {
     </ul>
 
     <p role="status" class="min-h-5 text-sm">
-      <template v-if="capture.capturing.value">{{ t("waiting") }}</template>
+      <template v-if="capture.capturing.value">{{ t(mode !== "gamepad" ? "waiting" : device === "keys" ? "waitingForKey" : "waitingForPad") }}</template>
       <template v-else-if="refused">{{ t(device === "keys" ? "refusedKey" : "refusedControl") }}</template>
     </p>
     <p v-if="device !== 'keys'" class="text-xs text-muted-foreground">{{ t("padNote") }}</p>
@@ -186,9 +197,13 @@ de:
   changed: geändert
   none: nicht belegt
   twice: doppelt belegt
+  otherInGame: "in {game} anders belegt"
+  twiceInGame: "in {game} doppelt belegt"
   pressKey: Taste drücken …
   pressControl: Knopf drücken …
   waiting: Escape bricht ab. Ohne Eingabe endet das Warten nach acht Sekunden.
+  waitingForKey: Hier fehlt eine Taste der Tastatur. Ein Knopf am Gamepad bricht ab.
+  waitingForPad: Jeder Knopf wird belegt, auch der für Zurück. Zum Abbrechen acht Sekunden nichts drücken.
   refusedKey: Diese Taste kann nicht belegt werden, weil haex-vault oder das Menü sie braucht.
   refusedControl: Der linke Stick bewegt immer und kann nichts anderes tun.
   padNote: Der linke Stick bewegt immer. Was auf Select liegt, wirkt erst beim Loslassen und nur kurz. Die Kombinationen mit Select bleiben, wie sie sind.
@@ -229,9 +244,13 @@ en:
   changed: changed
   none: not assigned
   twice: assigned twice
+  otherInGame: "different in {game}"
+  twiceInGame: "assigned twice in {game}"
   pressKey: Press a key …
   pressControl: Press a button …
   waiting: Escape cancels. Without a press the wait ends after eight seconds.
+  waitingForKey: A key of the keyboard is needed here. A gamepad button cancels.
+  waitingForPad: Any button is assigned, also the one for Back. To cancel, press nothing for eight seconds.
   refusedKey: This key cannot be assigned, because haex-vault or the menu needs it.
   refusedControl: The left stick always moves and can do nothing else.
   padNote: The left stick always moves. What is on Select acts when it is released, and only briefly. The combinations with Select stay as they are.

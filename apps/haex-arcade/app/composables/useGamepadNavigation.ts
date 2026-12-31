@@ -23,6 +23,8 @@ export interface NavigationOptions {
   active?: () => boolean;
   /** The upper face button, outside of dialogs. */
   search?: () => void;
+  /** The left face button, outside of dialogs. */
+  controls?: () => void;
 }
 
 const dialog = () => [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"]')].at(-1);
@@ -74,8 +76,8 @@ export function useGamepadNavigation(options: NavigationOptions = {}) {
   const active = () => !isCapturing() && (options.active?.() ?? true);
 
   function press(key: NavigationKey) {
-    if (key === "Search") {
-      if (!dialog()) options.search?.();
+    if (key === "Search" || key === "Controls") {
+      if (!dialog()) options[key === "Search" ? "search" : "controls"]?.();
       return;
     }
     let target = focused();

@@ -105,8 +105,8 @@ export function controlNames(text: string): Record<Player, Partial<Record<Action
   return names;
 }
 
-/** These belong to haex-vault, the page or the menu. */
-const RESERVED = /^(Control|Alt|Meta|OS)(Left|Right)?$|^(Tab|Escape)$/;
+/** These belong to haex-vault, the page or the menu; on macOS Caps Lock reports no release. */
+const RESERVED = /^(Control|Alt|Meta|OS)(Left|Right)?$|^(Tab|Escape|CapsLock)$/;
 const LABELS: Record<string, string> = {
   ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", Space: "␣", Enter: "↵", Backspace: "⌫", ShiftLeft: "⇧ L", ShiftRight: "⇧ R",
 };
