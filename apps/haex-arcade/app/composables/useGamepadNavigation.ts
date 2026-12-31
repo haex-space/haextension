@@ -43,12 +43,15 @@ function focus(element: HTMLElement | undefined) {
   element?.scrollIntoView({ block: "nearest" });
 }
 
+/** A tab is as wide as its list, so one at the side is not passed over on the way up or down. */
+const boxOf = (element: HTMLElement) => (element.closest('[role="tablist"]') ?? element).getBoundingClientRect();
+
 function move(direction: Direction) {
   const from = focused();
   const all = focusables();
   if (!from) return focus(all.find((element) => element.hasAttribute("autofocus")) ?? all[0]);
   const others = all.filter((element) => element !== from);
-  const next = nextElement(others.map((element) => element.getBoundingClientRect()), from.getBoundingClientRect(), direction);
+  const next = nextElement(others.map(boxOf), boxOf(from), direction);
   if (next !== null) focus(others[next]);
 }
 
