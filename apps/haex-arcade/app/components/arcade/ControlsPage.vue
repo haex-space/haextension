@@ -48,7 +48,11 @@ const question = shallowRef<Question | null>(null);
 /** Kept while the dialog closes, so its text does not change on the way out. */
 const shown = shallowRef<Question | null>(null);
 const asking = computed({ get: () => question.value !== null, set: (value) => !value && (question.value = null) });
-const ask = (next: Question) => (shown.value = question.value = next);
+function ask(next: Question) {
+  // The answer to the question must not be taken as the key that was waited for.
+  capture.stop();
+  shown.value = question.value = next;
+}
 
 async function saveAsync(next: LayoutChanges) {
   unsaved.value = false;

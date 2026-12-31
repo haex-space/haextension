@@ -7,7 +7,8 @@ import { isCapturing } from "~/composables/useControlCapture";
 import type { PadRead } from "~/lib/gamepads";
 import { createPadKeys, nextElement, type Direction, type NavigationKey } from "~/lib/navigation";
 
-// A tab list hands the focus back to its own tab, so it is no place to go to.
+const TAB = '[role="tab"][aria-selected="true"]';
+// The selected tab stands for its list, which would hand the focus back to the tab it came from.
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [role="slider"], [tabindex="0"]:not([role="tablist"])';
 const DIRECTION: Partial<Record<string, Direction>> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 const SCROLL_PX = 48;
@@ -28,7 +29,7 @@ const dialog = () => [...document.querySelectorAll<HTMLElement>('[role="dialog"]
 
 const focusables = () =>
   [...(dialog() ?? document.body).querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-    (element) => element.tabIndex >= 0 && element.getClientRects().length,
+    (element) => (element.matches(TAB) || (element.tabIndex >= 0 && !element.matches('[role="tab"]'))) && element.getClientRects().length,
   );
 
 /** The focused element, if it is one that can be operated here. */

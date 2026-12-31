@@ -10,8 +10,15 @@ const WAIT_MS = 8000;
 const device = ref<Device | null>(null);
 export const isCapturing = () => device.value !== null;
 
+function swallow(event: Event) {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}
+
 export function useControlCapture(captured: (binding: Binding) => void, refused: () => void) {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** The key that ended the wait; until it is released, the page behind does not get it. */
+  let held: string | null = null;
 
   function stop() {
     clearTimeout(timer);
@@ -43,19 +50,31 @@ export function useControlCapture(captured: (binding: Binding) => void, refused:
   });
 
   function onKeydown(event: KeyboardEvent) {
-    if (!device.value || !event.isTrusted) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    // The press that started the wait is still held.
+    if (!event.isTrusted) return;
+    if (!event.repeat) held = null;
+    if (!device.value && held !== event.code) return;
+    swallow(event);
+    // The press that started or ended the wait is still held.
     if (event.repeat) return;
+    held = event.code;
     if (event.code === "Escape") stop();
     // A modifier alone and one held with another key are both refused.
     else if (device.value === "keys") take(event.ctrlKey || event.altKey || event.metaKey ? null : keyOf(event));
   }
 
-  onMounted(() => window.addEventListener("keydown", onKeydown, true));
+  function onKeyup(event: KeyboardEvent) {
+    if (held === null || held !== event.code) return;
+    held = null;
+    swallow(event);
+  }
+
+  onMounted(() => {
+    window.addEventListener("keydown", onKeydown, true);
+    window.addEventListener("keyup", onKeyup, true);
+  });
   onBeforeUnmount(() => {
     window.removeEventListener("keydown", onKeydown, true);
+    window.removeEventListener("keyup", onKeyup, true);
     stop();
   });
 
