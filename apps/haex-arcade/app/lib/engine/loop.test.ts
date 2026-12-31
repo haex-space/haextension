@@ -67,6 +67,18 @@ describe("createRun", () => {
     expect(player.press).toHaveBeenCalled();
   });
 
+  it("lets the core boot again before it restores a state after a restart", () => {
+    const { run, player, draw } = setup();
+    run.start();
+    draw(600);
+    run.restart();
+    run.restore(new Uint8Array(1), () => {});
+    draw(479);
+    expect(player.restore).not.toHaveBeenCalled();
+    draw(1);
+    expect(player.restore).toHaveBeenCalledTimes(1);
+  });
+
   it("forgets a state that waits when the game is restarted", () => {
     const { run, player, draw } = setup();
     run.restore(new Uint8Array(1), () => {});

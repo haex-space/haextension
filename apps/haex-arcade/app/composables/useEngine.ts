@@ -193,6 +193,8 @@ export function useEngine() {
       const player = await instance();
       // What the last game saved belongs to what is read now.
       await writes;
+      // The states are shown for one game at a time, so an ended load must not switch them back.
+      if (load !== latest) return;
       const [stored] = await Promise.all([gameData.readAsync(name), states.loadAsync(name)]);
       if (load !== latest) return;
       const path = await putGameFiles(player, name, files, (source) => readFile(source, haexVault.client.filesystem));
@@ -318,6 +320,8 @@ export function useEngine() {
     resume: () => {
       forgetPads();
       run?.start();
+      // The page can have gone away while a state was read.
+      if (document.hidden || !document.hasFocus()) run?.pause("page");
     },
     pause: () => run?.pause("person"),
     restart: () => {

@@ -33,7 +33,8 @@ export function createRun(player: Player, sound: Sound, input: ReturnType<typeof
   const unmeasured = () => ({ since: null as number | null, frames: 0, fps: 0 });
   let measured = unmeasured();
 
-  const noticeOver = () => frames >= NOTICE_S * fps;
+  /** Also after a restart: the core first has to read its own files again, or it stores no more high scores. */
+  const noticeOver = () => frames - bootedAt >= NOTICE_S * fps;
 
   function become(next: RunState, error?: unknown) {
     state = next;
@@ -98,7 +99,7 @@ export function createRun(player: Player, sound: Sound, input: ReturnType<typeof
      * Whether a state taken now is one of the game and not of its start. Continued from a state of
      * the boot, the game would write its first high scores over the stored ones.
      */
-    canSave: () => frames - bootedAt >= NOTICE_S * fps && !waiting && (state === "running" || state === "paused"),
+    canSave: () => noticeOver() && !waiting && (state === "running" || state === "paused"),
     /** Whether a state waits for the end of the start-up notice. */
     waiting: () => waiting !== null,
     /** Loads a state with the next frame after the start-up notice. */

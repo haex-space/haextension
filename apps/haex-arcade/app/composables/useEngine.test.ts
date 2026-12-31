@@ -80,6 +80,24 @@ describe("useEngine", () => {
     expect(player.save).toHaveBeenCalledTimes(1);
   });
 
+  it("stays paused if the page went away before it goes on, and goes on when it returns", async () => {
+    focused = false;
+    const engine = await running(0);
+    expect(engine.state.value).toBe("paused");
+    focused = true;
+    onVisibility();
+    expect(engine.state.value).toBe("running");
+  });
+
+  it("reads no states for a load that was ended", async () => {
+    states.loadAsync.mockClear();
+    const engine = useEngine();
+    const abandoned = load(engine);
+    engine.end();
+    await abandoned;
+    expect(states.loadAsync).not.toHaveBeenCalled();
+  });
+
   it("saves nothing before the start-up notice is over", async () => {
     const engine = await running(100);
     expect(engine.takeState(1)).toBe(false);
