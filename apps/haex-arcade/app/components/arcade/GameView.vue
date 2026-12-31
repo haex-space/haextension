@@ -110,8 +110,9 @@ async function loadFrom(target: Slot) {
     if (!mayLoad(state)) return say(t("otherVersion"));
     const packed = await states.readAsync(props.game.name, target);
     if (gone) return;
+    // Who opens the menu meanwhile may want to save first, so nothing is loaded over the game.
+    if (menu.value && !fromMenu) return say(t("loadStopped"));
     const restored = engine.restoreAsync(packed);
-    // A menu opened in the meantime stays; the state is loaded when it is closed.
     if (fromMenu && menu.value) resume();
     say(t((await restored) ? "loadedSlot" : "loadFailed", { n: target }));
   } catch (error) {
@@ -374,6 +375,7 @@ de:
   notYet: Speichern geht erst etwa acht Sekunden nach dem Start.
   loadedSlot: "Platz {n} geladen"
   loadFailed: Der Spielstand ließ sich nicht laden.
+  loadStopped: Nicht geladen, weil das Menü geöffnet wurde.
   otherVersion: Der Spielstand stammt von einer anderen Version des Emulators.
   removeFailed: Der Spielstand ließ sich nicht löschen.
   usedSlot: "Platz {n}"
@@ -393,6 +395,7 @@ en:
   notYet: Saving works about eight seconds after the start.
   loadedSlot: "Slot {n} loaded"
   loadFailed: The state could not be loaded.
+  loadStopped: Not loaded, because the menu was opened.
   otherVersion: The state is from another version of the emulator.
   removeFailed: The state could not be deleted.
   usedSlot: "Slot {n}"

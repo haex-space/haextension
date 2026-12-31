@@ -277,6 +277,8 @@ export function useEngine() {
     const bytes = await unpack(packed).catch(() => null);
     if (!bytes || !target || target !== run) return false;
     waiting.value = true;
+    // No frame is drawn while paused, which would tell.
+    canSave.value = false;
     return new Promise((resolve) => target.restore(bytes, resolve));
   }
 
