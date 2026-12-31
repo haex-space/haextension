@@ -13,11 +13,6 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [role=
 const DIRECTION: Partial<Record<string, Direction>> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 const SCROLL_PX = 48;
 
-let pressing = false;
-
-/** Whether what happens right now was caused by a gamepad press. */
-export const pressedByGamepad = () => pressing;
-
 export interface NavigationOptions {
   /** Whether the screen is operated now; not while a game is played. */
   active?: () => boolean;
@@ -81,8 +76,9 @@ export function useGamepadNavigation(options: NavigationOptions = {}) {
       return;
     }
     let target = focused();
-    if (!target && key === "Enter") {
-      // A frame that was never clicked refuses the focus a screen gives its first element.
+    if (!target && !DIRECTION[key]) {
+      // A frame that was never clicked refuses the focus a screen gives its first element, and a
+      // click beside everything takes it away.
       focus(focusables().find((element) => element.hasAttribute("autofocus")));
       target = focused();
     }
@@ -117,17 +113,12 @@ export function useGamepadNavigation(options: NavigationOptions = {}) {
   return (pads: PadRead[]) => {
     const due = keys.read(new Set(pads.flatMap((pad) => [...pad.controls])), performance.now());
     if (!active()) return;
-    pressing = true;
-    try {
-      // A key can start the game; what was pressed with it is not for the menu any more.
-      for (const key of due) {
-        if (!active()) break;
-        press(key);
-        // What it opened is not in the page yet, so nothing else pressed with it may act.
-        if (!DIRECTION[key]) break;
-      }
-    } finally {
-      pressing = false;
+    // A key can start the game; what was pressed with it is not for the menu any more.
+    for (const key of due) {
+      if (!active()) break;
+      press(key);
+      // What it opened is not in the page yet, so nothing else pressed with it may act.
+      if (!DIRECTION[key]) break;
     }
   };
 }

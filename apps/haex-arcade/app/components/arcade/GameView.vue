@@ -388,7 +388,7 @@ de:
   play: Spielen
   loading: Wird geladen …
   menu: Menü
-  pausedByPage: Pause, solange das Fenster nicht im Vordergrund ist
+  pausedByPage: Pause. Klicke ins Spiel, damit es weitergeht.
   soundBlocked: Drücke eine Taste, um den Ton einzuschalten
   waiting: Nach dem Starthinweis des Emulators geht es weiter
   saved: "Auf Platz {n} gespeichert"
@@ -408,7 +408,7 @@ en:
   play: Play
   loading: Loading …
   menu: Menu
-  pausedByPage: Paused while the window is not in front
+  pausedByPage: Paused. Click into the game to go on.
   soundBlocked: Press a key to switch on the sound
   waiting: The game goes on after the start-up notice of the emulator
   saved: "Saved to slot {n}"
