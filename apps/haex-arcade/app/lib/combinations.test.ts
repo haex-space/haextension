@@ -23,7 +23,7 @@ describe("combinations", () => {
     ["a0-", "slotPrevious"],
     ["b15", "slotNext"],
     ["a0+", "slotNext"],
-    ["b3", "menu"],
+    ["b1", "menu"],
   ])("Select and %s is %s, once, and the game sees neither", (control, command) => {
     const read = reader();
     read("b8");

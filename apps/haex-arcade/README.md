@@ -28,7 +28,7 @@ and synced. The folder, the volume and the controls stay on the device.
 | Move | arrow keys | direction pad, left stick |
 | Buttons 1 to 6 | A, S, D, Q, W, E | lower, right, left and upper face button, shoulder buttons |
 | Coin, start | 5, 1 | Select, Start |
-| Pause menu | Escape | Select + upper face button |
+| Pause menu | Escape | Select + right face button |
 | End the game | in the pause menu | Select + Start |
 | Save, load | in the pause menu | Select + right or left shoulder button |
 | Change the slot | | Select + left or right |

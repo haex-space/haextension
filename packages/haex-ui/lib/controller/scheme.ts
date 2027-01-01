@@ -10,7 +10,7 @@ export type ControllerAction = 'confirm' | 'back' | 'pageUp' | 'pageDown' | 'men
 export type ControllerScheme = Record<ControllerAction, number>
 
 export const CONTROLLER_ACTIONS: readonly ControllerAction[] = ['confirm', 'back', 'pageUp', 'pageDown', 'menu']
-export const DEFAULT_CONTROLLER_SCHEME: Readonly<ControllerScheme> = { confirm: 0, back: 1, pageUp: 4, pageDown: 5, menu: 3 }
+export const DEFAULT_CONTROLLER_SCHEME: Readonly<ControllerScheme> = { confirm: 0, back: 1, pageUp: 4, pageDown: 5, menu: 1 }
 
 /** Face buttons, shoulder buttons and triggers, Start, the two sticks pressed. The direction pad and Select are fixed. */
 const BUTTONS = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11]

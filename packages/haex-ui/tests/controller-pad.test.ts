@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import type { PadSnapshot } from '../lib/controller/pad.ts'
 
 const { createPadReader: create } = await import(new URL('../lib/controller/pad.ts', import.meta.url).href)
-const SCHEME = { confirm: 0, back: 1, pageUp: 4, pageDown: 5, menu: 3 }
+const SCHEME = { confirm: 0, back: 1, pageUp: 4, pageDown: 5, menu: 1 }
 const createPadReader = (openedAt: number, scheme = SCHEME) => create(openedAt, () => scheme)
 
 const A = 0

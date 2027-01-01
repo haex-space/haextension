@@ -26,7 +26,7 @@
 | Select + right shoulder | save to the selected slot, with a short message |
 | Select + left shoulder | load the selected slot |
 | Select + left / right | previous / next slot, with a short message |
-| Select + the button set for the game menu in haex-vault (by default the upper face button) | open the pause menu |
+| Select + the button set for the game menu in haex-vault (by default the right face button) | open the pause menu |
 | Select alone | the action assigned to Select (by default coin), on release |
 
 While Select is held, the game does not see the other half of a combination. The combinations always mean these physical controls, whatever the person has assigned to them in the game.
