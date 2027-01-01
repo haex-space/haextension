@@ -27,6 +27,14 @@ const active = (pad: PadState, control: PadControl) =>
     ? Boolean(pad.buttons[control.button]?.pressed)
     : (pad.axes[control.axis] ?? 0) * control.sign > DEAD_ZONE;
 
+/** The controls as a gamepad with the standard layout, for whoever reads only those. */
+export const asStandardPad = (index: number, controls: ReadonlySet<string>) => ({
+  index,
+  mapping: "standard",
+  buttons: Array.from({ length: 17 }, (_, button) => ({ pressed: controls.has(`b${button}`) })),
+  axes: [0, 1].map((axis) => Number(controls.has(`a${axis}+`)) - Number(controls.has(`a${axis}-`))),
+});
+
 /** Null for a gamepad without the standard layout that was not set up yet. */
 export function readPad(pad: PadState, answers?: PadAnswers): Set<string> | null {
   const controls = new Set<string>();

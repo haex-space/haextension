@@ -83,7 +83,11 @@ Use the layer's components before drawing your own: the `Shadcn*` primitives, an
   information, not a control, and shows only what works at that moment.
 - `UiScreenKeyboard`: the keyboard for whoever holds only a gamepad. The layer mounts it by itself and opens it for
   every text field a gamepad chooses, the `Ui*` and `Shadcn*` ones and a plain `input` alike. An app does not build it
-  in and does not draw its own; its gamepad navigation clicks the chosen field and operates the keyboard as a dialog.
+  in and does not draw its own. Only its Done key keeps the text; Back takes it back.
+- `useController` and `UiControllerHints`: a page or dialog operated by game controller, and the bar that says what the
+  buttons do. The buttons mean the same everywhere, as the person set them in haex-vault; an app gives no button a
+  meaning of its own in a menu, a list or a dialog, and reads the controller itself only for a running game. Back never
+  accepts anything. What is focused always shows, and everything is reached by the directions.
 - `UiRoomCard`: a collapsible group of tiles under a title with their number; the header is the control, and it is
   expanded by default.
 - **A missing building block is added to the layer first and then used everywhere**, not rebuilt locally in an app.

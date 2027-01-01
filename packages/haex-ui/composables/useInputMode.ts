@@ -18,9 +18,12 @@ function startListening() {
     // A key an app made up, for a gamepad say, is not the keyboard being used.
     if (event.isTrusted) mode.value = "keyboard";
   }, true);
-  // Only a real mouse leaves touch mode; touch input never reports pointerType "mouse".
+  // Only a real mouse leaves touch mode; touch input never reports pointerType "mouse". A mouse that
+  // is moved leaves the gamepad too, but not the page moving under a mouse at rest.
   window.addEventListener("pointermove", (event) => {
-    if (mode.value === "touch" && event.pointerType === "mouse") mode.value = "pointer";
+    if (event.pointerType !== "mouse") return;
+    const moved = event.isTrusted && (event.movementX !== 0 || event.movementY !== 0);
+    if (mode.value === "touch" || (mode.value === "gamepad" && moved)) mode.value = "pointer";
   }, true);
 }
 

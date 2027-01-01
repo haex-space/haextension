@@ -16,6 +16,7 @@ function swallow(event: Event) {
 }
 
 export function useControlCapture(captured: (binding: Binding) => void, refused: () => void) {
+  const inputMode = useInputMode();
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** The key that ended the wait; until it is released, the page behind does not get it. */
   let held: string | null = null;
@@ -41,9 +42,10 @@ export function useControlCapture(captured: (binding: Binding) => void, refused:
     else refused();
   }
 
-  const gamepads = useGamepads((pads: PadRead[]) => {
+  const gamepads = useGamepads((pads: PadRead[], now) => {
     const pressed = pads.flatMap((pad) => [...pad.controls])[0];
     if (!device.value || !pressed) return;
+    if (now) inputMode.gamepadUsed();
     if (device.value === "keys") return stop();
     const control = controlOf(pressed);
     take(isAssignable(control) ? control : null);

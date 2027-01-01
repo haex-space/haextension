@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { controllerScheme, DEFAULT_CONTROLLER_SCHEME } from "#haex-ui/lib/controller/scheme";
 import { createCombinations } from "./combinations";
 
 const reader = () => {
@@ -29,6 +30,13 @@ describe("combinations", () => {
     expect(read("b8", control)).toEqual({ seen: [], commands: [command] });
     expect(read("b8", control)).toEqual({ seen: [], commands: [] });
     expect(read()).toEqual({ seen: [], commands: [] });
+  });
+
+  it("opens the menu with the button the person set in haex-vault", () => {
+    controllerScheme.value = { ...DEFAULT_CONTROLLER_SCHEME, menu: 2 };
+    expect(reader()("b8", "b2").commands).toEqual(["menu"]);
+    expect(reader()("b8", "b3")).toEqual({ seen: ["b3"], commands: [] });
+    controllerScheme.value = { ...DEFAULT_CONTROLLER_SCHEME };
   });
 
   it("counts two buttons pressed in the same moment", () => {

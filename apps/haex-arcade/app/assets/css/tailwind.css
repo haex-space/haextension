@@ -20,10 +20,3 @@
     margin-right: 0 !important;
   }
 }
-
-/* After a click the engine shows no :focus-visible for a focus set by script, and that is how a
-   gamepad moves it. */
-:root[data-input-mode="gamepad"] :focus:not([role="dialog"], [role="alertdialog"]) {
-  outline: 3px solid var(--ring);
-  outline-offset: 1px;
-}

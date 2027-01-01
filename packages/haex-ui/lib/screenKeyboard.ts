@@ -1,26 +1,17 @@
 import { shallowRef } from "vue"
 
-/** The one on-screen keyboard of a page: which field it fills, its keys, and when it opens. */
+/** The one on-screen keyboard of a page: which field it fills, and its keys. */
 export type TextField = HTMLInputElement | HTMLTextAreaElement
 export type KeyboardLanguage = "de" | "en"
 
 const TEXT_TYPES = new Set(["text", "search", "password", "url", "tel", "email", "number"])
 
-/** The field being filled; null while the keyboard is closed. */
+/** The field being filled; null while the keyboard is closed. Setting it opens the keyboard (`useController`). */
 export const keyboardField = shallowRef<TextField | null>(null)
 
 export function isTextField(target: unknown): target is TextField {
   if (!(target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && TEXT_TYPES.has(target.type)))) return false
   return !target.disabled && !target.readOnly
-}
-
-/**
- * Whether a gamepad chose this. An app clicks the focused element for it, so the click is made up
- * and comes while the button is down; a script that clicks a field by itself has no button down.
- */
-export function chosenByGamepad(event: Event): boolean {
-  if (event.isTrusted) return false
-  return [...(navigator.getGamepads?.() ?? [])].some((pad) => pad?.buttons.some((button) => button.pressed))
 }
 
 /** Sets the text as typing does, so `v-model` and every listener of the field see it. */

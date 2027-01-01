@@ -10,10 +10,9 @@ import DialogTitle from "@/components/shadcn/dialog/Title.vue"
 import { characterRows, fieldName, fillField, keyboardField, type KeyboardLanguage } from "../../../lib/screenKeyboard"
 
 /**
- * The keyboard for whoever holds only a gamepad. The layer's plugin mounts it once per page and
- * opens it for every text field a gamepad chooses, so no app builds it in. It writes into the field
- * with each key. The app's gamepad navigation operates it like any other dialog: it focuses keys by
- * arrow keys, clicks the focused one, and closes it with Escape.
+ * The keyboard for whoever holds only a gamepad. The layer's plugin mounts it once per page, and
+ * `useController` opens it for every text field a gamepad chooses, so no app builds it in. It writes
+ * into the field with each key. Only its Done key keeps the text: Back, as everywhere, takes back.
  */
 const props = defineProps<{ language: KeyboardLanguage }>()
 
@@ -67,8 +66,17 @@ function type(character: string) {
 
 const erase = () => write([...text.value].slice(0, -1).join(""))
 
-function close() {
+/** What the field held before. */
+let before = ""
+
+function finish() {
   keyboardField.value?.dispatchEvent(new Event("change", { bubbles: true }))
+  keyboardField.value = null
+}
+
+function cancel() {
+  const field = keyboardField.value
+  if (field && field.value !== before) fillField(field, before)
   keyboardField.value = null
 }
 
@@ -85,7 +93,7 @@ const rows = computed<Key[][]>(() => [
     { id: "space", span: 3, icon: Space, name: words.value.space, press: () => type(" ") },
     { id: "dot", span: 1, text: ".", press: () => type(".") },
     { id: "erase", span: 1, icon: Delete, name: words.value.erase, press: erase },
-    { id: "done", span: 2, icon: Check, name: words.value.done, press: close },
+    { id: "done", span: 2, icon: Check, name: words.value.done, press: finish },
   ],
 ])
 
@@ -128,7 +136,7 @@ function onKeydown(event: KeyboardEvent) {
   event.preventDefault()
 }
 
-/** haex-vault's controller mode goes by distance, but offers each move to such an element first. */
+/** `useController` goes by distance, but offers each move to such an element first. */
 function onControllerMove(event: Event) {
   const direction = (event as CustomEvent<string>).detail
   if (!["up", "down", "left", "right"].includes(direction)) return
@@ -140,7 +148,7 @@ watch(
   keyboardField,
   (field) => {
     if (!field) return
-    text.value = field.value
+    text.value = before = field.value
     layer.value = "letters"
     // The first letter, below the digits.
     at.value = { row: 1, column: 0 }
@@ -150,7 +158,7 @@ watch(
 </script>
 
 <template>
-  <Dialog :open="keyboardField !== null" @update:open="(open: boolean) => open || close()">
+  <Dialog :open="keyboardField !== null" @update:open="(open: boolean) => open || cancel()">
     <DialogContent hide-close class="gap-3 p-4" @open-auto-focus="(event: Event) => (event.preventDefault(), focus())">
       <DialogHeader>
         <DialogTitle class="truncate leading-normal">{{ title }}</DialogTitle>

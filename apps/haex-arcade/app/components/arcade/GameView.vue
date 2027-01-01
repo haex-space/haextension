@@ -179,15 +179,12 @@ watch(engine.continueFailed, (failedNow) => {
 
 /** Whether the gamepads and arrow keys belong to the game. */
 const playingNow = () => started.value && !showProblem.value && !menu.value;
-const navigate = useGamepadNavigation({ active: () => !playingNow() });
-const { mode } = useInputMode();
+useMenus(() => !playingNow());
+const { mode, gamepadUsed } = useInputMode();
 
-const gamepads = useGamepads((pads) => {
-  // Read in every case, so a button held while the game is left is not pressed anew in the menu.
-  const wasPlaying = playingNow();
-  navigate(pads);
-  // The reading that chose Play or Resume belongs to the menu, not to the game.
-  if (!wasPlaying || !playingNow()) return;
+const gamepads = useGamepads((pads, pressed) => {
+  if (!playingNow()) return;
+  if (pressed) gamepadUsed();
   const commands = engine.readPads(pads, layout.value);
   if (commands.includes("end")) emit("leave");
   else if (commands.includes("menu")) openMenu();

@@ -34,7 +34,8 @@ and synced. The folder, the volume and the controls stay on the device.
 | Change the slot | | Select + left or right |
 
 Keys and buttons can be changed under "Controls", for all games or for a single one. The combinations with Select and
-Escape are fixed.
+Escape are fixed, except the button of the pause menu. That one, and what the buttons do in menus and lists, is set in
+haex-vault ("General", "Controller") for all extensions at once.
 
 ## Building
 

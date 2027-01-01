@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
 import Keyboard from '../../components/ui/screen-keyboard/index.vue'
-import { characterRows, chosenByGamepad, isTextField, keyboardField } from '../../lib/screenKeyboard'
+import { characterRows, isTextField, keyboardField } from '../../lib/screenKeyboard'
 
 async function setup(attributes: Record<string, string> = {}, tag: 'input' | 'textarea' = 'input') {
   const field = document.body.appendChild(document.createElement(tag))
@@ -148,9 +148,22 @@ describe('UiScreenKeyboard', () => {
     expect(keyboardField.value).toBeNull()
     expect(changed).toHaveBeenCalledOnce()
   })
+
+  it('takes the text back when it is left without its key', async () => {
+    const { field, press } = await open({ value: 'alt' })
+    const changed = vi.fn()
+    field.addEventListener('change', changed)
+    await press('a')
+    expect(field.value).toBe('alta')
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(field.value).toBe('alt')
+    expect(keyboardField.value).toBeNull()
+    expect(changed).not.toHaveBeenCalled()
+  })
 })
 
-describe('when it opens', () => {
+describe('what it opens for', () => {
   const input = (html: string) => {
     document.body.innerHTML = html
     return document.body.firstElementChild
@@ -159,15 +172,6 @@ describe('when it opens', () => {
   it('is for fields that take text', () => {
     for (const html of ['<input>', '<input type="password">', '<textarea></textarea>']) expect(isTextField(input(html))).toBe(true)
     for (const html of ['<input type="checkbox">', '<input readonly>', '<input disabled>', '<button></button>']) expect(isTextField(input(html))).toBe(false)
-  })
-
-  it('is for a made-up click while a gamepad button is down', () => {
-    const pads = (pressed: boolean) => vi.stubGlobal('navigator', { getGamepads: () => [null, { buttons: [{ pressed: false }, { pressed }] }] })
-    pads(true)
-    expect(chosenByGamepad(new MouseEvent('click'))).toBe(true)
-    expect(chosenByGamepad({ isTrusted: true } as Event)).toBe(false)
-    pads(false)
-    expect(chosenByGamepad(new MouseEvent('click'))).toBe(false)
   })
 })
 

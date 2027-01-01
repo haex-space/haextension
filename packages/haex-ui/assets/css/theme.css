@@ -241,3 +241,31 @@
     height: 1.25rem;
   }
 }
+
+/* While a game controller is used (`useController`), the focus is where a button acts, so it always shows,
+   also where the browser draws no `:focus-visible` because a script moved it. Not in a layer, so it wins
+   over the utilities. */
+:root[data-controller-mode] :focus:not(iframe, [role='dialog'], [role='alertdialog']) {
+  outline: 3px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* A field with addons is drawn by its group, which is rounded; the control in it is not. */
+:root[data-controller-mode] [data-slot='input-group-control']:focus {
+  outline: none;
+}
+
+:root[data-controller-mode] [data-slot='input-group']:has([data-slot='input-group-control']:focus) {
+  outline: 3px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* A list clips its rows, so there the outline sits inside and the row is tinted. */
+:root[data-controller-mode] [data-controller-virtual] :focus,
+:root[data-controller-mode] [data-controller-virtual]:focus {
+  outline-offset: -3px;
+}
+
+:root[data-controller-mode] [data-controller-virtual] :focus:not([data-variant='default']) {
+  background-color: color-mix(in oklab, var(--ring) 30%, transparent);
+}

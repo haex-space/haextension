@@ -107,18 +107,15 @@ function onEscape(event: KeyboardEvent) {
   clearSearch();
 }
 
-/** Choosing the field opens the layer's on-screen keyboard. */
-function searchByGamepad() {
-  search.value?.$el.focus();
-  search.value?.$el.click();
+const MOVES: Record<string, number> = { up: -1, down: 1, pageUp: -PAGE, pageDown: PAGE };
+
+/** The rows outside the view are not in the page, so the list takes a gamepad's moves itself. */
+function onControllerMove(event: Event) {
+  const by = MOVES[(event as CustomEvent<string>).detail];
+  if (by !== undefined && move(by)) event.preventDefault();
 }
 
-const navigate = useGamepadNavigation({
-  search: searchByGamepad,
-  // The way to the button above the list would change the selected game.
-  controls: () => games.value.length && emit("controls", current.value?.game),
-});
-useGamepads(navigate);
+useMenus();
 
 watch(query, () => scrollTo(topOf(current.value?.key)), { flush: "post" });
 
@@ -165,7 +162,7 @@ watch(
     <template v-if="state.kind === 'ready' && games.length">
       <ShadcnInput ref="search" v-model="query" type="search" :placeholder="t('search')" :aria-label="t('search')" @keydown="onKeydown" @keydown.escape="onEscape" />
 
-      <div v-bind="containerProps" tabindex="0" autofocus role="listbox" :aria-label="t('games')" :aria-activedescendant="current ? `game-${current.key}` : undefined" class="min-h-0 flex-1 rounded-lg border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" @keydown="onListKeydown" @keydown.escape="onEscape">
+      <div v-bind="containerProps" tabindex="0" autofocus role="listbox" data-controller-virtual :aria-label="t('games')" :aria-activedescendant="current ? `game-${current.key}` : undefined" class="min-h-0 flex-1 rounded-lg border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" @controller-move="onControllerMove" @keydown="onListKeydown" @keydown.escape="onEscape">
         <p v-if="!rows.length" class="p-4 text-center text-sm text-muted-foreground">{{ t("noMatch") }}</p>
         <div v-bind="wrapperProps">
           <template v-for="{ data: row } in list" :key="row.key">
@@ -221,7 +218,7 @@ watch(
 
     <ArcadeLeftOutFiles v-if="leftOut.length" :files="leftOut" />
 
-    <ArcadeHintBar context="menu" :search="games.length > 0" :controls="games.length > 0" :back="query !== ''" :page="games.length > 0" />
+    <ArcadeHintBar context="menu" :search="games.length > 0" :back="query !== ''" :page="games.length > 0" />
   </div>
 </template>
 

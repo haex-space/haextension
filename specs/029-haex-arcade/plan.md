@@ -49,7 +49,7 @@ No violations. **Re-check after the design**: unchanged.
 - **New**:
   - `apps/haex-arcade/engine/`: player, export of the game table, build script. Pattern: `apps/haex-doom/engine/build.sh`.
   - `apps/haex-arcade/app/lib/`: library, layout, input, messages. Looked at `gamepadMapping.ts` (tied to DOOM's axes) and `saveStore.ts` (tied to DOOM's save files).
-  - `apps/haex-arcade/app/composables/useGamepadNavigation.ts`: no extension can be operated by gamepad in its menus so far.
+  - `packages/haex-ui/composables/useController.ts`: menus and dialogs by gamepad, the same in haex-vault and every extension; `apps/haex-arcade/app/composables/useMenus.ts` only says what is open.
 
 No source text is copied from haex-doom (research R-2).
 
@@ -76,7 +76,7 @@ apps/haex-arcade/
     ├── pages/index.vue
     ├── components/arcade/        # GameList, GameView, PauseMenu, StartProblem, LeftOutFiles, HintBar,
     │                             # StateSlots, ContinueDialog, ControlsPage, PadSetup, AboutDialog
-    ├── composables/              # useEngine, useGamepads, useGamepadNavigation, useHostLocale
+    ├── composables/              # useEngine, useGamepads, useMenus, useHostLocale
     ├── stores/                   # haexvault, library, plays, states, gameData, settings
     ├── lib/engine/               # loading, loop, sound, messages
     ├── lib/                      # library, layout, input, combinations, pad, navigation, search, states, settings (each with its test)
