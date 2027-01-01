@@ -34,6 +34,21 @@ describe("createInput", () => {
     expect(down(input, 1)).toEqual([]);
   });
 
+  it("tells once that Start was pressed without a coin", () => {
+    const input = createInput();
+    input.press(0, "start", "pad");
+    input.press(0, "start", "pad");
+    expect([input.askedForCoin(), input.askedForCoin()]).toEqual([true, false]);
+    input.release(0, "start", "pad");
+    input.press(0, "coin", "pad");
+    input.press(0, "start", "pad");
+    expect(input.askedForCoin()).toBe(false);
+    input.release(0, "start", "pad");
+    input.forgetCoin();
+    input.press(0, "start", "pad");
+    expect(input.askedForCoin()).toBe(true);
+  });
+
   it("knows the presses that belong to haex-vault", () => {
     expect(hasModifier({ ctrlKey: false, altKey: true, metaKey: false })).toBe(true);
     expect(hasModifier({ ctrlKey: false, altKey: false, metaKey: false })).toBe(false);

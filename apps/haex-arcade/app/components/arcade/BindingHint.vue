@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { buttonName, connectedPadId } from "#haex-ui/lib/controller/names";
+import { bindingSymbol } from "~/lib/hints";
 import type { Binding } from "~/lib/layout";
 import { controlId } from "~/lib/pad";
 
@@ -7,21 +7,14 @@ import { controlId } from "~/lib/pad";
 const props = defineProps<{ bindings: (Binding | null)[]; label: string }>();
 const { t, te } = useI18n();
 
-const SYMBOLS: Record<string, string> = {
-  b12: "✚ ↑", b13: "✚ ↓", b14: "✚ ←", b15: "✚ →",
-  "a2-": "R ←", "a2+": "R →", "a3-": "R ↑", "a3+": "R ↓",
-};
 const DIRECTION_PAD = "b12 b13 b14 b15";
-
-/** A button is called what the menus call it: what is printed on it. */
-const symbolOf = (id: string) => SYMBOLS[id] ?? (id.startsWith("b") ? buttonName(Number(id.slice(1)), connectedPadId()) : id);
 
 const shown = computed(() => {
   const given = props.bindings.filter((binding) => binding !== null);
   if (!given.length) return null;
   const ids = given.map((binding) => ("code" in binding ? binding.code : controlId(binding)));
   if (ids.join(" ") === DIRECTION_PAD) return { symbol: "✚", name: t("pad") };
-  const symbols = given.map((binding, index) => ("code" in binding ? binding.label : symbolOf(ids[index]!)));
+  const symbols = given.map(bindingSymbol);
   const nameOf = (id: string, index: number) => (te(id) ? t(id) : symbols[index]!);
   const symbol = symbols.join(symbols.every((one) => one.length === 1) ? "" : " ");
   const name = ids.map(nameOf).join(", ");

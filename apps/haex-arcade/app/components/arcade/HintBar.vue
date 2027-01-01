@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { buttonName, connectedPadId } from "#haex-ui/lib/controller/names";
-import { controllerScheme } from "#haex-ui/lib/controller/scheme";
+import { withSelect } from "~/lib/hints";
 
 /** What the controls do at this moment, with the symbols of the device used last (FR-014). */
 const props = defineProps<{
@@ -11,7 +10,7 @@ const props = defineProps<{
   /** There is something to go back from. */
   back?: boolean;
   page?: boolean;
-  /** The game has saved states; the combinations use this slot. */
+  /** The slot the combinations of a game use. */
   slotNumber?: number;
 }>();
 
@@ -20,18 +19,10 @@ const { mode } = useInputMode();
 
 const hints = computed(() => {
   if (props.context === "game") {
-    const pad = connectedPadId();
-    const withSelect = (button: number) => `Select + ${buttonName(button, pad)}`;
     return [
-      { symbol: withSelect(9), name: undefined, label: t("end") },
-      { symbol: withSelect(controllerScheme.value.menu), name: undefined, label: t("menu") },
-      ...(props.slotNumber
-        ? [
-            { symbol: withSelect(5), name: t("selectRight"), label: t("save", { n: props.slotNumber }) },
-            { symbol: withSelect(4), name: t("selectLeft"), label: t("load", { n: props.slotNumber }) },
-            { symbol: "Select + ← →", name: t("selectSides"), label: t("slot") },
-          ]
-        : []),
+      { symbol: withSelect(5), name: t("selectRight"), label: t("save", { n: props.slotNumber }) },
+      { symbol: withSelect(4), name: t("selectLeft"), label: t("load", { n: props.slotNumber }) },
+      { symbol: "Select + ← →", name: t("selectSides"), label: t("slot") },
     ];
   }
   const hint = (symbol: string, name: string | undefined, label: string) => ({ symbol, name, label });
@@ -69,8 +60,6 @@ de:
   save: "Auf Platz {n} speichern"
   load: "Platz {n} laden"
   slot: Anderer Platz
-  end: Spiel beenden
-  menu: Menü
 en:
   arrows: Arrow keys
   selectRight: Select and right shoulder button
@@ -87,6 +76,4 @@ en:
   save: "Save to slot {n}"
   load: "Load slot {n}"
   slot: Other slot
-  end: End game
-  menu: Menu
 </i18n>

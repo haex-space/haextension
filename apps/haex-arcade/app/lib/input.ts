@@ -21,11 +21,15 @@ export function createInput() {
   const sources = new Map<string, Set<string>>();
   /** Pressed since the last frame, so a short press is not lost between two frames. */
   const pressed = new Set<string>();
+  let coin = false;
+  let startedWithoutCoin = false;
   const slot = (player: Player, action: Action) => `${player}:${action}`;
 
   return {
     press(player: Player, action: Action, source: string) {
       const held = sources.get(slot(player, action)) ?? new Set();
+      if (action === "coin") coin = true;
+      else if (action === "start" && !held.size && !coin) startedWithoutCoin = true;
       sources.set(slot(player, action), held.add(source));
       pressed.add(slot(player, action));
     },
@@ -35,6 +39,16 @@ export function createInput() {
     releaseAll() {
       sources.clear();
       pressed.clear();
+    },
+    /** Whether Start was pressed since the last call, with no coin before it: most games do nothing then. */
+    askedForCoin() {
+      const asked = startedWithoutCoin;
+      startedWithoutCoin = false;
+      return asked;
+    },
+    /** The game begins, and no coin is in it yet. */
+    forgetCoin() {
+      coin = startedWithoutCoin = false;
     },
     /** The state of every button for the next frame. */
     nextFrame(): Press[] {
