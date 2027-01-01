@@ -28,11 +28,12 @@ const active = (pad: PadState, control: PadControl) =>
     : (pad.axes[control.axis] ?? 0) * control.sign > DEAD_ZONE;
 
 /** The controls as a gamepad with the standard layout, for whoever reads only those. */
-export const asStandardPad = (index: number, controls: ReadonlySet<string>) => ({
+export const asStandardPad = ({ index, controls, axes }: { index: number; controls: ReadonlySet<string>; axes: readonly number[] }) => ({
   index,
   mapping: "standard",
   buttons: Array.from({ length: 17 }, (_, button) => ({ pressed: controls.has(`b${button}`) })),
-  axes: [0, 1].map((axis) => Number(controls.has(`a${axis}+`)) - Number(controls.has(`a${axis}-`))),
+  // How far the stick is pushed decides which way a slanted one means.
+  axes: [0, 1].map((axis) => (controls.has(`a${axis}+`) || controls.has(`a${axis}-`) ? axes[axis]! : 0)),
 });
 
 /** Null for a gamepad without the standard layout that was not set up yet. */

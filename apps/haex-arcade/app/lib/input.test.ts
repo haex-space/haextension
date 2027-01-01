@@ -49,6 +49,17 @@ describe("createInput", () => {
     expect(input.askedForCoin()).toBe(true);
   });
 
+  it("asks for a coin in a loaded state only when Start is pressed repeatedly", () => {
+    const input = createInput();
+    input.mayHoldCoins();
+    const start = () => {
+      input.press(0, "start", "pad");
+      input.release(0, "start", "pad");
+      return input.askedForCoin();
+    };
+    expect([start(), start(), start(), start()]).toEqual([false, false, true, false]);
+  });
+
   it("knows the presses that belong to haex-vault", () => {
     expect(hasModifier({ ctrlKey: false, altKey: true, metaKey: false })).toBe(true);
     expect(hasModifier({ ctrlKey: false, altKey: false, metaKey: false })).toBe(false);

@@ -1,4 +1,5 @@
 /** Reads the gamepads for the game and for assigning a control; menus are operated by `useMenus`. */
+import { connectedPadId } from "#haex-ui/lib/controller/names";
 import { createGamepads, type PadRead } from "~/lib/gamepads";
 
 /** Lives as long as the page, so the players keep their gamepads from the list to the game. */
@@ -15,6 +16,9 @@ export function readGamepads(): PadRead[] {
   }
   return gamepads.read(connected, (id) => settings.pads[id]);
 }
+
+/** The gamepad whose buttons are named to this player. */
+export const padIdOf = (player: 0 | 1) => gamepads.idOf(player) ?? connectedPadId();
 
 /** `read` also hears whether a control was pressed just now. */
 export function useGamepads(read: (pads: PadRead[], pressed: boolean) => void) {

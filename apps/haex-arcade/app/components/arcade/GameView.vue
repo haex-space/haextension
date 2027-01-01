@@ -4,6 +4,7 @@ import { LogOut, Menu } from "@lucide/vue";
 import { resumeIfSuspended } from "#haex-ui/lib/audioUnlock";
 import { controllerScheme } from "#haex-ui/lib/controller/scheme";
 import { hasModifier } from "~/lib/input";
+import { padIdOf } from "~/composables/useGamepads";
 import { bindingSymbol, withSelect } from "~/lib/hints";
 import { actionsOfKey, layoutInEffect } from "~/lib/layout";
 import type { Game, GameFiles } from "~/lib/library";
@@ -189,7 +190,7 @@ function watchCoin() {
   if (!engine.canSave.value) return engine.input.forgetCoin();
   if (!engine.input.askedForCoin()) return;
   const coin = layout.value[mode.value === "gamepad" ? "pad1" : "keys"].coin;
-  if (coin) say(t("coinFirst", { control: bindingSymbol(coin) }));
+  if (coin) say(t("coinFirst", { control: bindingSymbol(coin, padIdOf(0)) }));
 }
 
 const gamepads = useGamepads((pads, pressed) => {
@@ -351,12 +352,12 @@ onBeforeUnmount(() => {
         <ShadcnButton variant="ghost" class="justify-start" @click="openMenu">
           <Menu />
           {{ t("menu") }}
-          <UiKeyHint v-if="mode === 'gamepad'" :symbol="withSelect(controllerScheme.menu)" label="" />
+          <UiKeyHint v-if="mode === 'gamepad'" :symbol="withSelect(controllerScheme.menu, padIdOf(0))" label="" />
         </ShadcnButton>
         <ShadcnButton variant="ghost" class="justify-start" @click="emit('leave')">
           <LogOut />
           {{ t("end") }}
-          <UiKeyHint v-if="mode === 'gamepad'" :symbol="withSelect(9)" label="" />
+          <UiKeyHint v-if="mode === 'gamepad'" :symbol="withSelect(9, padIdOf(0))" label="" />
         </ShadcnButton>
       </div>
     </div>

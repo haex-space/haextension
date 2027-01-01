@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { padIdOf } from "~/composables/useGamepads";
 import { withSelect } from "~/lib/hints";
 
 /** What the controls do at this moment, with the symbols of the device used last (FR-014). */
@@ -20,8 +21,8 @@ const { mode } = useInputMode();
 const hints = computed(() => {
   if (props.context === "game") {
     return [
-      { symbol: withSelect(5), name: t("selectRight"), label: t("save", { n: props.slotNumber }) },
-      { symbol: withSelect(4), name: t("selectLeft"), label: t("load", { n: props.slotNumber }) },
+      { symbol: withSelect(5, padIdOf(0)), name: t("selectRight"), label: t("save", { n: props.slotNumber }) },
+      { symbol: withSelect(4, padIdOf(0)), name: t("selectLeft"), label: t("load", { n: props.slotNumber }) },
       { symbol: "Select + ← →", name: t("selectSides"), label: t("slot") },
     ];
   }

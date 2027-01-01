@@ -131,7 +131,7 @@ watch([level, device], () => {
             <span v-if="row.twiceInGame" class="text-xs font-normal text-warning">{{ t("twiceInGame", { game: game!.title }) }}</span>
           </span>
           <span v-if="capture.capturing.value && asked === row.action" class="text-xs text-primary">{{ t(device === "keys" ? "pressKey" : "pressControl") }}</span>
-          <ArcadeBindingHint v-else-if="row.binding" :bindings="[row.binding]" label="" />
+          <ArcadeBindingHint v-else-if="row.binding" :bindings="[row.binding]" label="" :device="device" />
           <span v-else class="text-xs font-normal text-muted-foreground">{{ t("none") }}</span>
         </ShadcnButton>
       </li>

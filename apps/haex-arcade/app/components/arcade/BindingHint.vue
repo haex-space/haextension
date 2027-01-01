@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { bindingSymbol } from "~/lib/hints";
-import type { Binding } from "~/lib/layout";
+import { padIdOf } from "~/composables/useGamepads";
+import type { Binding, Device } from "~/lib/layout";
 import { controlId } from "~/lib/pad";
 
 /** The symbols of keys or gamepad controls with what they do; nothing for those not assigned. */
-const props = defineProps<{ bindings: (Binding | null)[]; label: string }>();
+const props = defineProps<{ bindings: (Binding | null)[]; label: string; device: Device }>();
 const { t, te } = useI18n();
 
 const DIRECTION_PAD = "b12 b13 b14 b15";
@@ -14,7 +15,7 @@ const shown = computed(() => {
   if (!given.length) return null;
   const ids = given.map((binding) => ("code" in binding ? binding.code : controlId(binding)));
   if (ids.join(" ") === DIRECTION_PAD) return { symbol: "✚", name: t("pad") };
-  const symbols = given.map(bindingSymbol);
+  const symbols = given.map((binding) => bindingSymbol(binding, padIdOf(props.device === "pad2" ? 1 : 0)));
   const nameOf = (id: string, index: number) => (te(id) ? t(id) : symbols[index]!);
   const symbol = symbols.join(symbols.every((one) => one.length === 1) ? "" : " ");
   const name = ids.map(nameOf).join(", ");

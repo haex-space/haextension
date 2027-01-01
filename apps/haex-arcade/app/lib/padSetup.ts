@@ -15,6 +15,28 @@ export function createPadSetup() {
   /** Where the axes rest; a trigger may rest at one end. */
   let rest: number[] | null = null;
   let held: { control: PadControl; since: number; spent: boolean } | null = null;
+  /** The end a held axis is at, and whether it was at the other one before. */
+  let end: { sign: 1 | -1; since: number; swung: boolean } | null = null;
+
+  /**
+   * A trigger can read 0 until it is touched and rest at one end from then on, so it seems held forever.
+   * It is let go when it stays at the other end, or when the person goes on with a button.
+   */
+  function findRest(pad: PadState, now: number) {
+    if (!held || !("axis" in held.control)) return void (end = null);
+    const { axis } = held.control;
+    const value = pad.axes[axis] ?? 0;
+    if (Math.abs(value) <= THRESHOLD) return;
+    const sign = value > 0 ? 1 : -1;
+    if (end?.sign !== sign) end = { sign, since: now, swung: end !== null || sign !== held.control.sign };
+    if (pad.buttons.some(({ pressed }) => pressed)) {
+      rest![axis] = value;
+      held = null;
+    } else if (end.swung && now - end.since >= SKIP_MS) {
+      rest![axis] = value;
+      held.control = { axis, sign: sign > 0 ? -1 : 1 };
+    }
+  }
 
   function active(pad: PadState): PadControl | null {
     const button = pad.buttons.findIndex(({ pressed }) => pressed);
@@ -28,6 +50,7 @@ export function createPadSetup() {
     read(pad: PadState, now: number) {
       const first = !rest;
       rest ??= [...pad.axes];
+      findRest(pad, now);
       const control = active(pad);
       if (first && control) held = { control, since: now, spent: true };
       else if (control && !held) held = { control, since: now, spent: false };

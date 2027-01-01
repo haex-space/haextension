@@ -17,6 +17,8 @@ export const ANSWER_LOCK_MS = 500
 const REPEAT_DELAY_MS = 400
 const REPEAT_EVERY_MS = 120
 const STICK = 0.5
+/** The other way must lean this much further to take over, or a stick held slanted would jump to and fro. */
+const STICK_LEAD = 0.15
 
 const DIRECTIONS: ReadonlyArray<[number, PadAction]> = [
   [12, 'up'],
@@ -27,7 +29,15 @@ const DIRECTIONS: ReadonlyArray<[number, PadAction]> = [
 const REPEATING = new Set<PadAction>(['up', 'down', 'left', 'right', 'pageUp', 'pageDown'])
 const ANSWERING = new Set<PadAction>(['activate', 'back'])
 
-function downOf(pad: PadSnapshot, scheme: ControllerScheme): Set<PadAction> {
+/** The axis the stick leans along most, or none while it is near its centre. `before` is the last answer. */
+function leaning([x = 0, y = 0]: readonly number[], before: 0 | 1 | null): 0 | 1 | null {
+  const lean = [Math.abs(x), Math.abs(y)] as const
+  if (before !== null && lean[before] >= STICK && lean[before === 0 ? 1 : 0] < lean[before] + STICK_LEAD) return before
+  if (Math.max(...lean) < STICK) return null
+  return lean[0] > lean[1] ? 0 : 1
+}
+
+function downOf(pad: PadSnapshot, scheme: ControllerScheme, axis: 0 | 1 | null): Set<PadAction> {
   const down = new Set<PadAction>()
   const buttons: [number, PadAction][] = [
     [scheme.confirm, 'activate'],
@@ -38,13 +48,9 @@ function downOf(pad: PadSnapshot, scheme: ControllerScheme): Set<PadAction> {
   ]
   for (const [index, action] of buttons)
     if (pad.buttons[index]?.pressed) down.add(action)
-  const [x = 0, y = 0] = pad.axes
   // A slanted stick means the way it leans to most, not two at once.
-  const sideways = Math.abs(x) > Math.abs(y)
-  if (sideways && x <= -STICK) down.add('left')
-  if (sideways && x >= STICK) down.add('right')
-  if (!sideways && y <= -STICK) down.add('up')
-  if (!sideways && y >= STICK) down.add('down')
+  if (axis === 0) down.add(pad.axes[0]! < 0 ? 'left' : 'right')
+  if (axis === 1) down.add(pad.axes[1]! < 0 ? 'up' : 'down')
   return down
 }
 
@@ -54,6 +60,7 @@ type Held = Map<PadAction, number | null>
 export function createPadReader(openedAt: number, scheme: () => ControllerScheme) {
   let since = openedAt
   const pads = new Map<number, Held>()
+  const sticks = new Map<number, 0 | 1 | null>()
   let muted = false
 
   return {
@@ -94,7 +101,9 @@ export function createPadReader(openedAt: number, scheme: () => ControllerScheme
       for (const pad of snapshots) {
         if (!pad || pad.mapping !== 'standard') continue
         present.add(pad.index)
-        const down = downOf(pad, scheme())
+        const axis = leaning(pad.axes, sticks.get(pad.index) ?? null)
+        sticks.set(pad.index, axis)
+        const down = downOf(pad, scheme(), axis)
         // Any button tells that the controller is used, also one the scheme gives nothing to do.
         if (down.size > 0 || pad.buttons.some((button) => button.pressed)) used = true
         const held = pads.get(pad.index)

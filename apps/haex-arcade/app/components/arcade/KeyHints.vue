@@ -20,7 +20,7 @@ const hints = computed(() => {
 
 <template>
   <div class="flex flex-wrap justify-center gap-x-4 gap-y-2">
-    <ArcadeBindingHint v-for="hint in hints" :key="hint.label" :bindings="hint.bindings" :label="hint.label" />
+    <ArcadeBindingHint v-for="hint in hints" :key="hint.label" :bindings="hint.bindings" :label="hint.label" :device="device" />
     <UiKeyHint v-if="device === 'keys'" symbol="Esc" name="Escape" :label="t('menu')" />
   </div>
 </template>

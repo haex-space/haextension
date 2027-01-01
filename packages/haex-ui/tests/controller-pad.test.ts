@@ -98,6 +98,17 @@ test('the left stick counts as directions', () => {
   assert.deepEqual(reader.read([stick(0.6, 0.8)], 40).actions, ['down'])
 })
 
+test('a stick held slanted keeps its direction until the other one leads clearly', () => {
+  const reader = ready()
+  const at = (x: number, y: number, now: number) => reader.read([pad([], { axes: [x, y, 0, 0] })], now).actions
+  assert.deepEqual(at(0.7, 0.69, 10), ['right'])
+  assert.deepEqual(at(0.69, 0.7, 26), [])
+  assert.deepEqual(at(0.7, 0.69, 42), [])
+  assert.deepEqual(at(0.6, 0.8, 58), ['down'])
+  assert.deepEqual(at(0.7, 0.7, 74), [])
+  assert.deepEqual(at(0.7, 0.3, 90), ['right'])
+})
+
 test('the shoulder buttons page', () => {
   assert.deepEqual(ready().read([pad([RB])], 10).actions, ['pageDown'])
 })

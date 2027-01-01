@@ -10,7 +10,7 @@ export function useMenus(open: () => boolean = () => true) {
     root: () => document.body,
     // While a control waits for its key, a press belongs to it.
     open: () => !isCapturing() && open(),
-    pads: () => readGamepads().map((pad) => asStandardPad(pad.index, pad.controls)),
+    pads: () => readGamepads().map(asStandardPad),
     arrowKeys: true,
   });
 }
