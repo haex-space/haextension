@@ -3,7 +3,7 @@ import type { PadControl } from "./layout";
 import type { PadAnswers, PadState } from "./pad";
 
 /** The controls asked for, as buttons of the standard layout, in the order of the questions. */
-export const CONTROLS = [12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 8, 9] as const;
+export const CONTROLS = [12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const;
 
 const THRESHOLD = 0.5;
 /** A button held this long skips the control asked for. */

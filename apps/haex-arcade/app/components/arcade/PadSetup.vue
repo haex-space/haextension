@@ -88,8 +88,12 @@ de:
   control3: Obere Aktionstaste
   control4: Linke Schultertaste
   control5: Rechte Schultertaste
+  control6: Linker Trigger
+  control7: Rechter Trigger
   control8: Select
   control9: Start
+  control10: Linken Stick drücken
+  control11: Rechten Stick drücken
 en:
   title: Set up gamepad
   skip: If a button is missing, hold any button to skip it.
@@ -106,6 +110,10 @@ en:
   control3: Upper face button
   control4: Left shoulder button
   control5: Right shoulder button
+  control6: Left trigger
+  control7: Right trigger
   control8: Select
   control9: Start
+  control10: Left stick pressed
+  control11: Right stick pressed
 </i18n>

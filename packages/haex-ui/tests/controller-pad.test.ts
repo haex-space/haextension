@@ -95,6 +95,7 @@ test('the left stick counts as directions', () => {
   assert.deepEqual(reader.read([stick(0, 0.4)], 10).actions, [])
   assert.deepEqual(reader.read([stick(0, 0.9)], 20).actions, ['down'])
   assert.deepEqual(reader.read([stick(-0.9, 0)], 30).actions, ['left'])
+  assert.deepEqual(reader.read([stick(0.6, 0.8)], 40).actions, ['down'])
 })
 
 test('the shoulder buttons page', () => {
@@ -159,10 +160,17 @@ test('a button without a meaning only tells that the controller is used', () => 
   assert.deepEqual(ready().read([pad([2])], 600), { actions: [], used: true })
 })
 
+test('forgetting what is held keeps the lock', () => {
+  const reader = ready()
+  reader.forget()
+  reader.read([pad()], 100)
+  assert.deepEqual(reader.read([pad([A])], 400).actions, [])
+})
+
 test('back at something seen before, only what is still down does nothing', () => {
   const reader = ready()
   reader.read([pad([A])], 600)
-  reader.reset(600, false)
+  reader.forget()
   assert.deepEqual(reader.read([pad([A])], 616).actions, [])
   reader.read([pad()], 632)
   assert.deepEqual(reader.read([pad([A])], 648).actions, ['activate'])

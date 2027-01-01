@@ -49,10 +49,11 @@ const active = () => mode.value === 'gamepad'
 const newReader = () => createPadReader(performance.now(), () => controllerScheme.value)
 let frameRequest: number | null = null
 let reader = newReader()
-let shown: { scope: ControllerScope; key: unknown; layer: HTMLElement } | null = null
+let shown: { scope: ControllerScope; key: unknown; layer: HTMLElement; ownDoing: boolean } | null = null
+let scheme = controllerScheme.value
 let wasActive = false
 let focusAt: number | null = null
-/** What was on top is gone, and the focus is where it was before. */
+/** A list or the keyboard, opened from here, is gone, and the focus is where it was before. */
 let returned = false
 /** The control focused last. A button that disables itself while it works loses the focus. */
 let last: HTMLElement | null = null
@@ -98,7 +99,8 @@ function controls(layer: HTMLElement): HTMLElement[] {
   return [...layer.querySelectorAll<HTMLElement>(CONTROLS)].filter((el) => {
     // A list that has the focus itself stands for its rows.
     const list = el.parentElement?.closest<HTMLElement>(VIRTUAL)
-    return usable(el) && !(list && list.tabIndex >= 0)
+    // A row of tabs takes the focus only to hand it to its selected tab.
+    return usable(el) && !el.matches('[role="tablist"]') && !(list && list.tabIndex >= 0)
   })
 }
 
@@ -121,15 +123,22 @@ function focusStart(layer: HTMLElement): void {
   )
 }
 
+/** A drop-down or the on-screen keyboard: the person opened it, and it asks nothing. */
+const isOwnDoing = (layer: HTMLElement) => layer.matches('[role="listbox"]') || layer.querySelector('[data-slot="screen-keyboard"]') !== null
+
+/** What it shows is on its way, and the focused control went with what it showed before. */
+const isLoading = (layer: HTMLElement) => !focused(layer) && layer.querySelector('[aria-busy="true"]') !== null
+
 /** Keeps a focus that is there already, unless the layer names where to start. */
 function settle(layer: HTMLElement): void {
-  if (layer.querySelector(INITIAL) || !focused(layer)) focusStart(layer)
+  if (!isLoading(layer) && (layer.querySelector(INITIAL) || !focused(layer))) focusStart(layer)
 }
 
 /** A control that is busy gets the focus back once it can be used; one that is gone hands it on. */
 function keepFocus(layer: HTMLElement): void {
   const now = focused(layer)
   if (now) last = now
+  else if (isLoading(layer)) return
   else if (!last?.isConnected || !layer.contains(last)) focusStart(layer)
   else if (usable(last)) focusOn(last)
 }
@@ -178,8 +187,9 @@ function move(layer: HTMLElement, direction: Direction): void {
   const others = controls(layer).filter((el) => el !== current && (!tabsOf(el) || inRow(el) || el.ariaSelected === 'true' || el.getAttribute('aria-selected') === 'true'))
   const next = nearestInDirection(boxOf(current), others.map(boxOf), direction)
   if (next !== null) return focusOn(others[next])
-  // Nothing to move to: a long text still has to be readable.
-  if (vertical) scroller(current, layer)?.scrollBy({ top: direction === 'up' ? -SCROLL_PX : SCROLL_PX })
+  // Nothing to move to: a long text still has to be readable. A list keeps its selection in view itself.
+  const text = vertical ? scroller(current, layer) : null
+  if (text && !text.matches(VIRTUAL)) text.scrollBy({ top: direction === 'up' ? -SCROLL_PX : SCROLL_PX })
 }
 
 function page(layer: HTMLElement, action: 'pageUp' | 'pageDown'): void {
@@ -188,7 +198,7 @@ function page(layer: HTMLElement, action: 'pageUp' | 'pageDown'): void {
   const sign = action === 'pageUp' ? -1 : 1
   if (scrolledText(current, sign * current.clientHeight)) return
   const box = scroller(current, layer)
-  if (!box) return
+  if (!box || movedInList(box, action)) return
   box.scrollBy({ top: box.clientHeight * 0.8 * sign })
   const { top, bottom } = box.getBoundingClientRect()
   focusOn(
@@ -214,11 +224,12 @@ function activate(layer: HTMLElement): void {
 }
 
 function act(action: PadAction, { scope, own, layer }: Top): void {
-  if (action === 'activate') activate(layer)
-  else if (action === 'back') {
+  if (action === 'back') {
     if (layer === own && scope.back) scope.back()
     else key(focused(layer) ?? layer, 'Escape')
-  } else if (action === 'pageUp' || action === 'pageDown') page(layer, action)
+  } else if (isLoading(layer)) return
+  else if (action === 'activate') activate(layer)
+  else if (action === 'pageUp' || action === 'pageDown') page(layer, action)
   else move(layer, action)
 }
 
@@ -228,10 +239,13 @@ function tick(): void {
   if (![...scopes].some((scope) => scope.open())) {
     shown = null
     operating.value = false
+    keyboardField.value = null
     showMode()
     return
   }
   frameRequest = requestAnimationFrame(tick)
+  // The keyboard goes with its field.
+  if (keyboardField.value?.isConnected === false) keyboardField.value = null
   const top = topmost()
   operating.value = top !== null
   showMode()
@@ -241,25 +255,32 @@ function tick(): void {
   }
   const now = performance.now()
   // What is pressed for another window is not meant for this one.
-  if (document.hidden || !document.hasFocus()) return reader.reset(now, false)
+  if (document.hidden || !document.hasFocus()) return reader.forget()
+  // A button that means something else now was not pressed for that.
+  if (scheme !== controllerScheme.value) reader.forget()
+  scheme = controllerScheme.value
   const shownKey = top.scope.key?.()
-  const isDialog = top.own.matches(DIALOGS)
+  const isDialog = top.layer.matches(DIALOGS)
   if (shown?.scope !== top.scope || shown.key !== shownKey) {
+    // What was typed for the last question is not for this one.
+    if (shown) keyboardField.value = null
     // A page the person went to is no question that could come up under their thumb.
-    reader.reset(now, isDialog)
+    reader.reset(isDialog ? now : -Infinity)
     focusAt = now + FOCUS_AFTER_MS
     returned = false
     last = null
     // A reused dialog keeps the focus of the last question's answer: leave it before a press can.
     if (active()) settle(top.layer)
   } else if (shown.layer !== top.layer) {
-    returned = top.layer === top.own
-    // A dialog on top locks anew; a list opened from this one and the way back do not.
-    reader.reset(now, !returned && top.layer.matches(DIALOGS))
+    returned = !(shown.layer.isConnected && visible(shown.layer)) && (shown.ownDoing || !isDialog)
+    // A dialog on top locks anew, and so does the question below it: the press that answered the one
+    // may come twice. Only what the person opened from here, and the page, do not.
+    if (returned || top.layer.matches('[role="listbox"]')) reader.forget()
+    else reader.reset(now)
     focusAt = now + FOCUS_AFTER_MS
     last = null
   }
-  shown = { scope: top.scope, key: shownKey, layer: top.layer }
+  shown = { scope: top.scope, key: shownKey, layer: top.layer, ownDoing: isOwnDoing(top.layer) }
 
   // Mouse, touch or keyboard took over: a direction still held must not take it back.
   if (wasActive && !active()) reader.awaitRelease()

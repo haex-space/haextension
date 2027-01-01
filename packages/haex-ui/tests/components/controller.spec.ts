@@ -120,6 +120,112 @@ describe('useController', () => {
     expect(focused()).toBe('a')
   })
 
+  const PROMPT = '<div role="dialog" id="prompt"><button id="deny" data-controller-initial data-at="0 0">n</button><button id="allow" data-at="100 0">y</button></div>'
+  function prompt() {
+    operate(PROMPT, { root: () => document.querySelector<HTMLElement>('#prompt') })
+    const allowed = vi.fn()
+    document.querySelector('#allow')!.addEventListener('click', allowed)
+    press(RIGHT)
+    expect(focused()).toBe('allow')
+    return allowed
+  }
+
+  it('does not let the press for a dialog on top answer the question below', () => {
+    const allowed = prompt()
+    document.body.insertAdjacentHTML('beforeend', '<div role="dialog" id="other"><button id="ok" data-at="0 90">ok</button></div>')
+    document.querySelector('#ok')!.addEventListener('click', () => {
+      document.querySelector('#other')!.remove()
+      document.querySelector<HTMLElement>('#allow')!.focus()
+    })
+    look(40)
+    press(A)
+    look(5)
+    press(A)
+    expect(allowed).not.toHaveBeenCalled()
+    look(40)
+    expect(focused()).toBe('deny')
+  })
+
+  it('stays where it was when a list opened from a dialog closes', () => {
+    prompt()
+    document.body.insertAdjacentHTML('beforeend', '<div role="listbox"><button id="option" role="option" data-at="0 90">o</button></div>')
+    look(40)
+    document.querySelector('[role=listbox]')!.remove()
+    document.querySelector<HTMLElement>('#allow')!.focus()
+    look(40)
+    expect(focused()).toBe('allow')
+  })
+
+  it('gives a button that is down no new meaning when the scheme changes', () => {
+    const allowed = prompt()
+    down = [B]
+    controllerScheme.value = { ...DEFAULT_CONTROLLER_SCHEME, confirm: B, back: A }
+    look(2)
+    expect(allowed).not.toHaveBeenCalled()
+  })
+
+  it('keeps the lock of a new question while another window is in front for a moment', () => {
+    operate(PROMPT, { root: () => document.querySelector<HTMLElement>('#prompt') })
+    scope.stop()
+    look(3)
+    const denied = vi.fn()
+    document.querySelector('#deny')!.addEventListener('click', denied)
+    scope = effectScope()
+    scope.run(() => useController({ root: () => document.querySelector<HTMLElement>('#prompt'), open: () => true }))
+    look(3)
+    const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(false)
+    look(2)
+    focus.mockReturnValue(true)
+    look(2)
+    press(A)
+    expect(denied).not.toHaveBeenCalled()
+  })
+
+  it('chooses nothing else while a list is loading', () => {
+    operate('<div role="dialog"><div id="box"><button id="row" data-controller-initial data-at="0 0">r</button></div><button id="cancel" data-at="0 90">c</button></div>')
+    const cancelled = vi.fn()
+    document.querySelector('#cancel')!.addEventListener('click', cancelled)
+    const box = document.querySelector('#box')!
+    box.setAttribute('aria-busy', 'true')
+    box.innerHTML = ''
+    press(A)
+    press(A)
+    expect(cancelled).not.toHaveBeenCalled()
+    expect(focused()).toBe('')
+    box.removeAttribute('aria-busy')
+    box.innerHTML = '<button id="new" data-controller-initial data-at="0 0">n</button>'
+    look(3)
+    expect(focused()).toBe('new')
+  })
+
+  it('locks a dialog that is there as soon as the page is operated', () => {
+    const chosen = vi.fn()
+    document.body.innerHTML = '<div role="dialog"><button id="resume" data-at="0 0">r</button></div>'
+    document.querySelector('#resume')!.addEventListener('click', chosen)
+    scope = effectScope()
+    scope.run(() => useController({ root: () => document.body, open: () => true }))
+    look(5)
+    press(A)
+    expect(chosen).not.toHaveBeenCalled()
+    look(30)
+    press(A)
+    expect(chosen).toHaveBeenCalledOnce()
+  })
+
+  it('takes the keyboard away with its field and with what it belongs to', () => {
+    const open = ref(true)
+    operate(ROW, { open: () => open.value })
+    press(DOWN)
+    press(A)
+    document.querySelector('#field')!.remove()
+    look()
+    expect(keyboardField.value).toBeNull()
+    keyboardField.value = document.createElement('input')
+    open.value = false
+    look(2)
+    expect(keyboardField.value).toBeNull()
+  })
+
   it('gives a button that was busy the focus back', () => {
     operate(ROW)
     press(RIGHT)
@@ -152,7 +258,7 @@ describe('useController', () => {
   })
 
   it('passes from outside only over the selected tab', () => {
-    operate('<button id="top" data-at="200 0">t</button><div role="tablist" data-at="0 30"><button id="one" role="tab" aria-selected="true" data-at="0 30">1</button><button id="two" role="tab" aria-selected="false" data-at="200 30">2</button></div>')
+    operate('<button id="top" data-at="200 0">t</button><div role="tablist" tabindex="0" data-at="90 30"><button id="one" role="tab" aria-selected="true" data-at="0 30">1</button><button id="two" role="tab" aria-selected="false" data-at="200 30">2</button></div>')
     press(DOWN)
     expect(focused()).toBe('one')
     press(RIGHT)

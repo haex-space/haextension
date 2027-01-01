@@ -39,10 +39,12 @@ function downOf(pad: PadSnapshot, scheme: ControllerScheme): Set<PadAction> {
   for (const [index, action] of buttons)
     if (pad.buttons[index]?.pressed) down.add(action)
   const [x = 0, y = 0] = pad.axes
-  if (x <= -STICK) down.add('left')
-  if (x >= STICK) down.add('right')
-  if (y <= -STICK) down.add('up')
-  if (y >= STICK) down.add('down')
+  // A slanted stick means the way it leans to most, not two at once.
+  const sideways = Math.abs(x) > Math.abs(y)
+  if (sideways && x <= -STICK) down.add('left')
+  if (sideways && x >= STICK) down.add('right')
+  if (!sideways && y <= -STICK) down.add('up')
+  if (!sideways && y >= STICK) down.add('down')
   return down
 }
 
@@ -55,14 +57,16 @@ export function createPadReader(openedAt: number, scheme: () => ControllerScheme
   let muted = false
 
   return {
-    /**
-     * Something else is operated now: what is down does nothing until released. A question that was
-     * not on the screen before also locks A and B.
-     */
-    reset(now: number, lock = true): void {
-      since = lock ? now : -Infinity
+    /** A new question: what is down now does nothing, and A and B are locked for a moment after `openedAt`. */
+    reset(openedAt: number): void {
+      since = openedAt
       pads.clear()
       muted = false
+    },
+
+    /** What is down now does nothing until it is released; the lock stays as it is. */
+    forget(): void {
+      pads.clear()
     },
 
     /** What is down now does not count as `used`: only a press after all is released. */

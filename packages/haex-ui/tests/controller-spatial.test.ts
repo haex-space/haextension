@@ -39,3 +39,7 @@ test('the next row wins over a farther one, whatever its column', () => {
   const rows = [box(10, 40), box(10, 80), box(200, 40)]
   assert.equal(nearestInDirection(box(10, 0), rows, 'down'), 0)
 })
+
+test('left and right do not leave the row', () => {
+  assert.equal(nearestInDirection(box(10, 100, 400, 300), [box(500, 10)], 'right'), null)
+})

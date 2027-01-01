@@ -25,11 +25,13 @@ export function nearestInDirection(
     const miss = vertical
       ? Math.max(0, to.left - from.right, from.left - to.right)
       : Math.max(0, to.top - from.bottom, from.top - to.bottom)
+    // Left and right stay in the row, so a slanted stick does not wander off.
+    if (!vertical && miss > 0) return
     const across = vertical
       ? Math.abs(centerX(to) - centerX(from))
       : Math.abs(centerY(to) - centerY(from))
-    // In a column the next row comes first; in a row a control of the same row does.
-    const score = Math.abs(along) + miss * (vertical ? 0.3 : 4) + across * 0.01
+    // In a column the next row comes first.
+    const score = Math.abs(along) + miss * 0.3 + across * 0.01
     if (score < bestScore) {
       best = index
       bestScore = score

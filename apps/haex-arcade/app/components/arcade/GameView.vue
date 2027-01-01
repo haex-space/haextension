@@ -303,7 +303,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-else-if="!started" class="absolute inset-0 flex items-center justify-center overflow-auto p-4">
-        <div class="flex w-full max-w-lg flex-col gap-4 rounded-lg border bg-card p-6 text-card-foreground">
+        <div class="flex w-full max-w-lg flex-col gap-4 rounded-lg border bg-card p-6 text-card-foreground" :aria-busy="!ready">
           <h2 class="text-lg font-semibold">{{ game.title }}</h2>
           <ArcadeKeyHints :layout="layout" :device="mode === 'gamepad' ? 'pad1' : 'keys'" />
           <ArcadeHintBar v-if="mode === 'gamepad'" context="menu" back />
