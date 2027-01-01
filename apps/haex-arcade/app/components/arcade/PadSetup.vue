@@ -74,7 +74,7 @@ onBeforeUnmount(() => cancelAnimationFrame(handle));
 <i18n lang="yaml">
 de:
   title: Gamepad einrichten
-  skip: Fehlt ein Knopf, halte irgendeinen Knopf gedrückt, um ihn zu überspringen.
+  skip: Fehlt ein Knopf oder reagiert ein Trigger nicht, halte irgendeinen Knopf gedrückt, um ihn zu überspringen.
   press: "Drücke: {control}"
   progress: "{n} von {total}"
   cancel: Abbrechen
@@ -96,7 +96,7 @@ de:
   control11: Rechten Stick drücken
 en:
   title: Set up gamepad
-  skip: If a button is missing, hold any button to skip it.
+  skip: If a button is missing or a trigger does not react, hold any button to skip it.
   press: "Press: {control}"
   progress: "{n} of {total}"
   cancel: Cancel
