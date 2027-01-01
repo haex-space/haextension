@@ -25,13 +25,15 @@ watch(open, async (now) => {
 
 <template>
   <ShadcnDialog v-model:open="open">
-    <ShadcnDialogContent :close-label="t('close')" class="max-h-dvh overflow-y-auto sm:max-w-2xl">
+    <ShadcnDialogContent :close-label="t('close')" class="flex h-[min(44rem,calc(100dvh-2rem))] flex-col sm:max-w-2xl">
       <ShadcnDialogHeader>
         <ShadcnDialogTitle>{{ t("title") }}</ShadcnDialogTitle>
         <ShadcnDialogDescription>{{ t("intro") }}</ShadcnDialogDescription>
       </ShadcnDialogHeader>
-      <ArcadeControlsPage v-if="state === 'ready'" :game="game" />
-      <ShadcnAlert v-else-if="state === 'failed'" :title="t('failed')">{{ t("failedHint") }}</ShadcnAlert>
+      <div class="-mx-2 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2 py-1 [scrollbar-gutter:stable]">
+        <ArcadeControlsPage v-if="state === 'ready'" :game="game" />
+        <ShadcnAlert v-else-if="state === 'failed'" :title="t('failed')">{{ t("failedHint") }}</ShadcnAlert>
+      </div>
       <ArcadeHintBar context="menu" back :class="{ invisible: isCapturing() }" />
     </ShadcnDialogContent>
   </ShadcnDialog>

@@ -65,7 +65,7 @@ onBeforeUnmount(() => cancelAnimationFrame(handle));
         <ShadcnDialogTitle>{{ t("title") }}</ShadcnDialogTitle>
         <ShadcnDialogDescription>{{ t("skip") }}</ShadcnDialogDescription>
       </ShadcnDialogHeader>
-      <p class="text-center text-lg font-medium" aria-live="polite">{{ t("press", { control: t(`control${CONTROLS[step] ?? CONTROLS[0]}`) }) }}</p>
+      <p class="flex min-h-14 items-center justify-center text-center text-lg font-medium" aria-live="polite">{{ t("press", { control: t(`control${CONTROLS[step] ?? CONTROLS[0]}`) }) }}</p>
       <p class="text-center text-sm text-muted-foreground">{{ t("progress", { n: step + 1, total: CONTROLS.length }) }}</p>
     </ShadcnDialogContent>
   </ShadcnDialog>

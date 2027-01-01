@@ -8,7 +8,7 @@ const { $haexVault } = useNuxtApp();
 
 const REPOSITORY = "https://github.com/haex-space/haextension";
 const version = computed(() => $haexVault?.client.extensionInfo?.version);
-const file = ref<string | null>(null);
+const file = ref<string>(LICENSE_FILES[0]);
 const text = ref("");
 let request = 0;
 
@@ -26,6 +26,8 @@ async function showAsync(name: string) {
     if (current === request) text.value = t("unreadable");
   }
 }
+
+watch(open, (now) => now && showAsync(file.value));
 
 function openLink(url: string) {
   $haexVault?.client.web.openAsync(url).catch((error: unknown) => console.error("[haex-arcade] The link cannot be opened:", error));
@@ -55,7 +57,7 @@ function openLink(url: string) {
           {{ name.replace(/\.(md|txt)$/, "") }}
         </ShadcnButton>
       </div>
-      <pre v-if="file" tabindex="0" class="max-h-60 overflow-auto rounded-md bg-muted p-2 text-xs whitespace-pre-wrap">{{ text }}</pre>
+      <pre tabindex="0" class="h-60 overflow-auto rounded-md bg-muted p-2 text-xs whitespace-pre-wrap">{{ text }}</pre>
     </ShadcnDialogContent>
   </ShadcnDialog>
 </template>

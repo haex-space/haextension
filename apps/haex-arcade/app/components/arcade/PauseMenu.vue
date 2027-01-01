@@ -56,15 +56,15 @@ const volume = computed({
 
 <template>
   <ShadcnDialog :open="open" @update:open="(value: boolean) => !value && emit('resume')">
-    <ShadcnDialogContent :close-label="t('resume')" class="max-h-dvh overflow-y-auto" @escape-key-down="onEscape">
+    <ShadcnDialogContent :close-label="t('resume')" class="flex h-[min(40rem,calc(100dvh-2rem))] flex-col" @escape-key-down="onEscape">
       <ShadcnDialogHeader>
         <ShadcnDialogTitle>{{ title }}</ShadcnDialogTitle>
         <ShadcnDialogDescription>{{ t(page === "menu" ? "paused" : page) }}</ShadcnDialogDescription>
       </ShadcnDialogHeader>
 
-      <div ref="body" class="contents">
+      <div ref="body" class="-mx-2 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2 py-1 [scrollbar-gutter:stable]">
         <template v-if="page !== 'menu'">
-          <ShadcnButton variant="ghost" class="justify-self-start" @click="page = 'menu'">
+          <ShadcnButton variant="ghost" class="self-start" @click="page = 'menu'">
             <ArrowLeft />
             {{ t("back") }}
           </ShadcnButton>
