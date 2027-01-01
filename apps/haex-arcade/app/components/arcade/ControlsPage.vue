@@ -111,7 +111,7 @@ watch([level, device], () => {
         <ShadcnTabsTrigger value="game">{{ t("game") }}</ShadcnTabsTrigger>
       </ShadcnTabsList>
     </ShadcnTabs>
-    <p v-if="game && level === 'game'" class="text-sm text-muted-foreground">{{ t("gameOnly", { game: game.title }) }}</p>
+    <p v-if="game" class="text-sm text-muted-foreground">{{ t(level === "game" ? "gameOnly" : "allGames", { game: game.title }) }}</p>
 
     <ShadcnTabs v-model="device">
       <ShadcnTabsList class="w-full" :aria-label="t('device')">
@@ -131,17 +131,17 @@ watch([level, device], () => {
             <span v-if="row.twiceInGame" class="text-xs font-normal text-warning">{{ t("twiceInGame", { game: game!.title }) }}</span>
           </span>
           <span v-if="capture.capturing.value && asked === row.action" class="text-xs text-primary">{{ t(device === "keys" ? "pressKey" : "pressControl") }}</span>
-          <ArcadeBindingHint v-else-if="row.binding" :bindings="[row.binding]" label="" />
+          <ArcadeBindingHint v-else-if="row.binding" :bindings="[row.binding]" label="" :device="device" />
           <span v-else class="text-xs font-normal text-muted-foreground">{{ t("none") }}</span>
         </ShadcnButton>
       </li>
     </ul>
 
-    <p role="status" class="min-h-5 text-sm">
+    <p role="status" class="min-h-10 text-sm">
       <template v-if="capture.capturing.value">{{ t(mode !== "gamepad" ? "waiting" : device === "keys" ? "waitingForKey" : "waitingForPad") }}</template>
       <template v-else-if="refused">{{ t(device === "keys" ? "refusedKey" : "refusedControl") }}</template>
     </p>
-    <p v-if="device !== 'keys'" class="text-xs text-muted-foreground">{{ t("padNote") }}</p>
+    <p :class="{ invisible: device === 'keys' }" class="text-xs text-muted-foreground">{{ t("padNote") }}</p>
     <ShadcnAlert v-if="unsaved" variant="warning" :title="t('unsaved')">{{ t("unsavedHint") }}</ShadcnAlert>
 
     <ShadcnButton variant="outline" class="self-start" :disabled="!isChanged" @click="ask({ kind: 'reset' })">
@@ -178,6 +178,7 @@ de:
   all: Alle Spiele
   game: Nur dieses Spiel
   gameOnly: "Änderungen gelten nur für {game}. Alles andere folgt der Belegung für alle Spiele."
+  allGames: Änderungen gelten für alle Spiele, außer wo ein Spiel eine eigene Belegung hat.
   device: Gerät
   keys: Tastatur
   pad1: Gamepad 1
@@ -225,6 +226,7 @@ en:
   all: All games
   game: This game only
   gameOnly: "Changes apply to {game} only. Everything else follows the controls for all games."
+  allGames: Changes apply to all games, except where a game has controls of its own.
   device: Device
   keys: Keyboard
   pad1: Gamepad 1

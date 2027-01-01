@@ -24,6 +24,19 @@ describe("createPadSetup", () => {
     expect(setup.read(pad(), 40).answers[CONTROLS[1]!]).toEqual({ axis: 1, sign: 1 });
   });
 
+  it("takes only buttons after the directions, whatever a trigger's axis does", () => {
+    const setup = createPadSetup();
+    setup.read(pad([], [0, 0]), 0);
+    let now = 0;
+    const tap = (button: number, axes?: number[]) => {
+      setup.read(pad([button], axes), (now += 10));
+      return setup.read(pad([], axes), (now += 10));
+    };
+    for (const button of [0, 1, 2, 3]) tap(button, [0, 0]);
+    expect(setup.read(pad([], [0, -1]), (now += 10)).step).toBe(4);
+    expect(tap(5, [0, -1])).toMatchObject({ step: 5, answers: { [CONTROLS[4]!]: { button: 5 } } });
+  });
+
   it("does not count what is held when it starts", () => {
     const setup = createPadSetup();
     setup.read(pad([2]), 0);

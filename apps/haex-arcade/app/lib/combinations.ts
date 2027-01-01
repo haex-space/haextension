@@ -1,7 +1,10 @@
 /**
  * Select with a second control (contracts/controls.md). They mean the physical controls,
- * whatever the layout assigns to them. One instance per gamepad.
+ * whatever the layout assigns to them; the one for the menu comes from the person's controller
+ * scheme in haex-vault. One instance per gamepad.
  */
+import { controllerScheme } from "#haex-ui/lib/controller/scheme";
+
 export type PadCommand = "end" | "menu" | "save" | "load" | "slotPrevious" | "slotNext";
 
 const SELECT = "b8";
@@ -14,8 +17,9 @@ const COMMANDS: Record<string, PadCommand> = {
   "a0-": "slotPrevious",
   b15: "slotNext",
   "a0+": "slotNext",
-  b3: "menu",
 };
+
+const commandOf = (control: string) => (control === `b${controllerScheme.value.menu}` ? "menu" : COMMANDS[control]);
 
 export function createCombinations() {
   let before: ReadonlySet<string> = new Set();
@@ -31,7 +35,7 @@ export function createCombinations() {
       for (const control of taken) if (!controls.has(control)) taken.delete(control);
       if (held) {
         for (const control of controls) {
-          const command = COMMANDS[control];
+          const command = commandOf(control);
           if (!command || before.has(control)) continue;
           taken.add(control);
           commands.push(command);

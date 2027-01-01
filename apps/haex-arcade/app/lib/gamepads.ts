@@ -9,6 +9,8 @@ export interface PadRead {
   /** Null until this gamepad was pressed, and for a third one. */
   player: Player | null;
   controls: Set<string>;
+  /** How far its sticks are pushed. */
+  axes: readonly number[];
 }
 
 export type Pad = PadState & { index: number; id: string };
@@ -21,6 +23,11 @@ export function createGamepads() {
   let fresh = false;
 
   return {
+    /** The gamepad this player has, or the one that is left for them. */
+    idOf(player: Player): string | undefined {
+      const pads = [...known.values()];
+      return (pads.find((pad) => pad.player === player) ?? pads.find((pad) => pad.player === null))?.id;
+    },
     /** For the time the page does not read, and when the screen changes. */
     suspend() {
       fresh = true;
@@ -49,7 +56,7 @@ export function createGamepads() {
           const taken = [...known.values()].map((other) => other.player);
           state.player = ([0, 1] as const).find((player) => !taken.includes(player)) ?? null;
         }
-        return [{ index: pad.index, id: pad.id, player: state.player, controls }];
+        return [{ index: pad.index, id: pad.id, player: state.player, controls, axes: [...pad.axes] }];
       });
       fresh = false;
       return reads;

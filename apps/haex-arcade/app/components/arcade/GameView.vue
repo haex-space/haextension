@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { useElementSize } from "@vueuse/core";
-import { Menu } from "@lucide/vue";
+import { LogOut, Menu } from "@lucide/vue";
 import { resumeIfSuspended } from "#haex-ui/lib/audioUnlock";
+import { controllerScheme } from "#haex-ui/lib/controller/scheme";
 import { hasModifier } from "~/lib/input";
+import { padIdOf } from "~/composables/useGamepads";
+import { bindingSymbol, withSelect } from "~/lib/hints";
 import { actionsOfKey, layoutInEffect } from "~/lib/layout";
 import type { Game, GameFiles } from "~/lib/library";
 import { fitPicture } from "~/lib/screen";
@@ -179,15 +182,21 @@ watch(engine.continueFailed, (failedNow) => {
 
 /** Whether the gamepads and arrow keys belong to the game. */
 const playingNow = () => started.value && !showProblem.value && !menu.value;
-const navigate = useGamepadNavigation({ active: () => !playingNow() });
-const { mode } = useInputMode();
+useMenus(() => !playingNow());
+const { mode, gamepadUsed } = useInputMode();
 
-const gamepads = useGamepads((pads) => {
-  // Read in every case, so a button held while the game is left is not pressed anew in the menu.
-  const wasPlaying = playingNow();
-  navigate(pads);
-  // The reading that chose Play or Resume belongs to the menu, not to the game.
-  if (!wasPlaying || !playingNow()) return;
+/** What is pressed during the emulator's start-up notice does not reach the person's game. */
+function watchCoin() {
+  if (!engine.canSave.value) return engine.input.forgetCoin();
+  if (!engine.input.askedForCoin()) return;
+  const coin = layout.value[mode.value === "gamepad" ? "pad1" : "keys"].coin;
+  if (coin) say(t("coinFirst", { control: bindingSymbol(coin, padIdOf(0)) }));
+}
+
+const gamepads = useGamepads((pads, pressed) => {
+  if (!playingNow()) return;
+  if (pressed) gamepadUsed();
+  watchCoin();
   const commands = engine.readPads(pads, layout.value);
   if (commands.includes("end")) emit("leave");
   else if (commands.includes("menu")) openMenu();
@@ -306,7 +315,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-else-if="!started" class="absolute inset-0 flex items-center justify-center overflow-auto p-4">
-        <div class="flex w-full max-w-lg flex-col gap-4 rounded-lg border bg-card p-6 text-card-foreground">
+        <div class="flex w-full max-w-lg flex-col gap-4 rounded-lg border bg-card p-6 text-card-foreground" :aria-busy="!ready">
           <h2 class="text-lg font-semibold">{{ game.title }}</h2>
           <ArcadeKeyHints :layout="layout" :device="mode === 'gamepad' ? 'pad1' : 'keys'" />
           <ArcadeHintBar v-if="mode === 'gamepad'" context="menu" back />
@@ -330,19 +339,27 @@ onBeforeUnmount(() => {
 
       <p v-else-if="pausedByPage" class="absolute inset-x-0 top-4 text-center text-sm text-white">{{ t("pausedByPage") }}</p>
       <p v-else-if="engine.waiting.value" class="absolute inset-x-0 top-4 text-center text-sm text-white">{{ t("waiting") }}</p>
-      <p v-else-if="message" role="status" class="absolute inset-x-0 top-4 text-center text-sm text-white">{{ message }}</p>
+      <p v-else-if="message" role="status" class="absolute inset-x-0 top-4 text-center"><span class="rounded-md bg-black/75 px-3 py-2 text-base font-medium text-white">{{ message }}</span></p>
       <p v-if="audioBlocked" class="absolute inset-x-0 bottom-4 text-center text-sm text-white">{{ t("soundBlocked") }}</p>
     </div>
 
     <div v-if="started && !showProblem" class="flex items-center gap-3 border-t bg-background p-2">
       <div class="flex min-w-0 flex-1 flex-col gap-2">
         <ArcadeKeyHints :layout="layout" :device="mode === 'gamepad' ? 'pad1' : 'keys'" />
-        <ArcadeHintBar v-if="mode === 'gamepad'" context="game" :slot-number="engine.hasStates.value ? slot : undefined" />
+        <ArcadeHintBar v-if="mode === 'gamepad' && engine.hasStates.value" context="game" :slot-number="slot" />
       </div>
-      <ShadcnButton variant="ghost" @click="openMenu">
-        <Menu />
-        {{ t("menu") }}
-      </ShadcnButton>
+      <div class="flex shrink-0 flex-col items-stretch gap-1">
+        <ShadcnButton variant="ghost" class="justify-start" @click="openMenu">
+          <Menu />
+          {{ t("menu") }}
+          <UiKeyHint v-if="mode === 'gamepad'" :symbol="withSelect(controllerScheme.menu, padIdOf(0))" label="" />
+        </ShadcnButton>
+        <ShadcnButton variant="ghost" class="justify-start" @click="emit('leave')">
+          <LogOut />
+          {{ t("end") }}
+          <UiKeyHint v-if="mode === 'gamepad'" :symbol="withSelect(9, padIdOf(0))" label="" />
+        </ShadcnButton>
+      </div>
     </div>
 
     <ArcadePauseMenu
@@ -388,6 +405,8 @@ de:
   play: Spielen
   loading: Wird geladen …
   menu: Menü
+  end: Spiel beenden
+  coinFirst: "Startet nichts? Erst eine Münze einwerfen: {control}"
   pausedByPage: Pause. Klicke ins Spiel, damit es weitergeht.
   soundBlocked: Drücke eine Taste, um den Ton einzuschalten
   waiting: Nach dem Starthinweis des Emulators geht es weiter
@@ -408,6 +427,8 @@ en:
   play: Play
   loading: Loading …
   menu: Menu
+  end: End game
+  coinFirst: "Nothing starts? Insert a coin first: {control}"
   pausedByPage: Paused. Click into the game to go on.
   soundBlocked: Press a key to switch on the sound
   waiting: The game goes on after the start-up notice of the emulator

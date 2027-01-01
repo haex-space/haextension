@@ -26,21 +26,24 @@
 | Select + right shoulder | save to the selected slot, with a short message |
 | Select + left shoulder | load the selected slot |
 | Select + left / right | previous / next slot, with a short message |
-| Select + upper face button | open the pause menu |
+| Select + the button set for the game menu in haex-vault (by default the right face button) | open the pause menu |
 | Select alone | the action assigned to Select (by default coin), on release |
 
-While Select is held, the game does not see the other half of a combination. The combinations always mean these physical controls, whatever the person has assigned to them.
+While Select is held, the game does not see the other half of a combination. The combinations always mean these physical controls, whatever the person has assigned to them in the game.
 
 ## In menus and lists
+
+The buttons mean what they mean everywhere in haex-vault: the person's controller scheme there (haex-vault spec 131) applies, and `useController` of `@haex-space/ui` carries it out. The extension has no button of its own in menus. The defaults:
 
 | Gamepad | Keyboard | Effect |
 |---|---|---|
 | direction pad, left stick | arrow keys | move the selection |
-| lower face button | Enter | choose |
-| right face button | Escape | back |
-| upper face button | typing a letter or digit | search in the list; with a gamepad the letter pad opens |
-| left face button | (the button "Controls") | controls of the selected game, in the list |
+| lower face button | Enter | choose; on a text field open the on-screen keyboard |
+| right face button | Escape | back; never accepts anything |
 | shoulder buttons | Page Up / Page Down | page |
+| | typing a letter or digit | search in the list |
+
+The search field and the button "Controls" are reached by the directions, as every other control.
 
 The bar at the lower edge always shows what applies, with the symbols of the device used last (FR-014). It shows only what works at that moment.
 

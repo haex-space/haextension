@@ -52,4 +52,10 @@ describe("createGamepads", () => {
     gamepads.read([unknown()], answers);
     expect(gamepads.read([unknown(0)], answers)[0]!.controls).toEqual(new Set(["b0"]));
   });
+
+  it("names the gamepad of a player, or the one left for them", () => {
+    const gamepads = createGamepads();
+    gamepads.read([{ ...pad(0), id: "first" }, { ...pad(1, 0), id: "second" }]);
+    expect([gamepads.idOf(0), gamepads.idOf(1)]).toEqual(["second", "first"]);
+  });
 });

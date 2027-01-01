@@ -49,7 +49,7 @@ No violations. **Re-check after the design**: unchanged.
 - **New**:
   - `apps/haex-arcade/engine/`: player, export of the game table, build script. Pattern: `apps/haex-doom/engine/build.sh`.
   - `apps/haex-arcade/app/lib/`: library, layout, input, messages. Looked at `gamepadMapping.ts` (tied to DOOM's axes) and `saveStore.ts` (tied to DOOM's save files).
-  - `apps/haex-arcade/app/composables/useGamepadNavigation.ts`: no extension can be operated by gamepad in its menus so far.
+  - `packages/haex-ui/composables/useController.ts`: menus and dialogs by gamepad, the same in haex-vault and every extension; `apps/haex-arcade/app/composables/useMenus.ts` only says what is open.
 
 No source text is copied from haex-doom (research R-2).
 
@@ -57,7 +57,7 @@ No source text is copied from haex-doom (research R-2).
 
 - **Reused as it is**: `UiButton`, `UiInput`, `UiProgress`, `ShadcnDialog`, `ShadcnAlertDialog`, `ShadcnAlert`, `ShadcnBadge`, `ShadcnScrollArea`, `ShadcnSlider`, `ShadcnTabs`, `ShadcnSkeleton`, `ShadcnSonnerToaster`.
 - **Extended**: none.
-- **New**, in `packages/haex-ui` and its `DESIGN.md` before the app uses them: `UiKeyHint` (symbol of a key or gamepad button with its meaning; nothing in the layer shows keys) and `UiLetterPad` (choosing letters without a keyboard; `ShadcnCommand` and `UiInput` need one).
+- **New**, in `packages/haex-ui` and its `DESIGN.md` before the app uses them: `UiKeyHint` (symbol of a key or gamepad button with its meaning; nothing in the layer shows keys) and `UiScreenKeyboard` (choosing letters without a keyboard; `ShadcnCommand` and `UiInput` need one).
 
 The app uses the layer's look, not a palette of its own. Black around the game picture is the only colour of its own and becomes an exception with a reason in `design-check.config.json`.
 
@@ -76,7 +76,7 @@ apps/haex-arcade/
     ├── pages/index.vue
     ├── components/arcade/        # GameList, GameView, PauseMenu, StartProblem, LeftOutFiles, HintBar,
     │                             # StateSlots, ContinueDialog, ControlsPage, PadSetup, AboutDialog
-    ├── composables/              # useEngine, useGamepads, useGamepadNavigation, useHostLocale
+    ├── composables/              # useEngine, useGamepads, useMenus, useHostLocale
     ├── stores/                   # haexvault, library, plays, states, gameData, settings
     ├── lib/engine/               # loading, loop, sound, messages
     ├── lib/                      # library, layout, input, combinations, pad, navigation, search, states, settings (each with its test)
@@ -84,7 +84,7 @@ apps/haex-arcade/
 packages/haex-ui/
 ├── composables/                  # useFullscreen, useInputMode (moved)
 ├── lib/audioUnlock.ts            # moved
-└── components/ui/                # key-hint, letter-pad (new)
+└── components/ui/                # key-hint, screen-keyboard (new)
 ```
 
 ## Delivery
@@ -96,7 +96,7 @@ Each slice is a pull request of its own and leaves `main` working. Nothing is re
 | SDK | `openStream` and the other stream functions (haex-vault spec 109, T039 and T040), in `haex-space/vault-sdk`, then its release | an extension reads a file above 16 MiB |
 | A | Engine: build script, player, game table, engine test | the engine test passes in CI, and with Gridlee on a desktop |
 | B | US1: folder, list, playing with the keyboard, sound, full screen, pausing, messages for faulty files, about dialog, notice on phones. Includes the move into the layer and `UiKeyHint` | quickstart 1, 2, 3, 5, 11, 12, and 13 without the save message |
-| C | US2 and US3: search, recent games, left-out files; gamepads, combinations, menus by gamepad, set-up of unknown gamepads. Includes `UiLetterPad` | quickstart 4, 7, 14, and 6 without saving and settings |
+| C | US2 and US3: search, recent games, left-out files; gamepads, combinations, menus by gamepad, set-up of unknown gamepads. Includes `UiScreenKeyboard` | quickstart 4, 7, 14, and 6 without saving and settings |
 | D | US4: slots, automatic state, high scores, sync | quickstart 8, 9, 13, 15, and saving in 6 |
 | E | US5: controls page, for all games and for one | quickstart 10, and 6 complete |
 | Release | Windows and macOS by hand, a large game, the operator's agreement to the licence reading | quickstart complete, FR-031 |

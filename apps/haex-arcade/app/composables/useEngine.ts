@@ -247,7 +247,7 @@ export function useEngine() {
   }
 
   /** Hands the gamepads to the running game and says which combinations were pressed. */
-  function readPads(pads: PadRead[], layout: Layout): PadCommand[] {
+  function readPads(pads: Omit<PadRead, "axes">[], layout: Layout): PadCommand[] {
     for (const [index, { id }] of combinations) {
       if (!pads.some((pad) => pad.index === index && pad.id === id)) forgetPad(index);
     }
@@ -280,7 +280,12 @@ export function useEngine() {
     waiting.value = true;
     // No frame is drawn while paused, which would tell.
     canSave.value = false;
-    return new Promise((resolve) => target.restore(bytes, resolve));
+    return new Promise((resolve) =>
+      target.restore(bytes, (ok) => {
+        if (ok) input.mayHoldCoins();
+        resolve(ok);
+      }),
+    );
   }
 
   /** Like `restoreAsync` for a game that starts; if it fails, the game is dropped without saving. */

@@ -107,13 +107,15 @@ function onEscape(event: KeyboardEvent) {
   clearSearch();
 }
 
-const letters = ref(false);
-const navigate = useGamepadNavigation({
-  search: () => games.value.length && (letters.value = true),
-  // The way to the button above the list would change the selected game.
-  controls: () => games.value.length && emit("controls", current.value?.game),
-});
-useGamepads(navigate);
+const MOVES: Record<string, number> = { up: -1, down: 1, pageUp: -PAGE, pageDown: PAGE };
+
+/** The rows outside the view are not in the page, so the list takes a gamepad's moves itself. */
+function onControllerMove(event: Event) {
+  const by = MOVES[(event as CustomEvent<string>).detail];
+  if (by !== undefined && move(by)) event.preventDefault();
+}
+
+useMenus();
 
 watch(query, () => scrollTo(topOf(current.value?.key)), { flush: "post" });
 
@@ -160,7 +162,7 @@ watch(
     <template v-if="state.kind === 'ready' && games.length">
       <ShadcnInput ref="search" v-model="query" type="search" :placeholder="t('search')" :aria-label="t('search')" @keydown="onKeydown" @keydown.escape="onEscape" />
 
-      <div v-bind="containerProps" tabindex="0" autofocus role="listbox" :aria-label="t('games')" :aria-activedescendant="current ? `game-${current.key}` : undefined" class="min-h-0 flex-1 rounded-lg border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" @keydown="onListKeydown" @keydown.escape="onEscape">
+      <div v-bind="containerProps" tabindex="0" autofocus role="listbox" data-controller-virtual :aria-label="t('games')" :aria-activedescendant="current ? `game-${current.key}` : undefined" class="min-h-0 flex-1 rounded-lg border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" @controller-move="onControllerMove" @keydown="onListKeydown" @keydown.escape="onEscape">
         <p v-if="!rows.length" class="p-4 text-center text-sm text-muted-foreground">{{ t("noMatch") }}</p>
         <div v-bind="wrapperProps">
           <template v-for="{ data: row } in list" :key="row.key">
@@ -216,19 +218,7 @@ watch(
 
     <ArcadeLeftOutFiles v-if="leftOut.length" :files="leftOut" />
 
-    <ArcadeHintBar context="menu" :search="games.length > 0" :controls="games.length > 0" :back="query !== ''" :page="games.length > 0" />
-
-    <ShadcnDialog v-model:open="letters">
-      <ShadcnDialogContent :close-label="t('close')">
-        <ShadcnDialogHeader>
-          <ShadcnDialogTitle>{{ t("search") }}</ShadcnDialogTitle>
-          <ShadcnDialogDescription>{{ t("found", { n: gameRows.length }, gameRows.length) }}</ShadcnDialogDescription>
-        </ShadcnDialogHeader>
-        <p class="min-h-6 text-center text-lg font-medium">{{ query }}</p>
-        <UiLetterPad v-model="query" :space-label="t('space')" :delete-label="t('delete')" />
-        <ArcadeHintBar context="menu" back />
-      </ShadcnDialogContent>
-    </ShadcnDialog>
+    <ArcadeHintBar context="menu" :search="games.length > 0" :back="query !== ''" :page="games.length > 0" />
   </div>
 </template>
 
@@ -241,10 +231,6 @@ de:
   about: Über diese Erweiterung
   games: Spiele
   search: Spiel suchen
-  found: "{n} Spiel | {n} Spiele"
-  space: Leerzeichen
-  delete: Löschen
-  close: Schließen
   noMatch: Kein Spiel passt zur Suche.
   recent: Zuletzt gespielt
   all: Alle Spiele
@@ -268,10 +254,6 @@ en:
   about: About this extension
   games: Games
   search: Search games
-  found: "{n} game | {n} games"
-  space: Space
-  delete: Delete
-  close: Close
   noMatch: No game matches the search.
   recent: Played last
   all: All games

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { controlId, controlOf, readPad } from "./pad";
+import { asStandardPad, controlId, controlOf, readPad } from "./pad";
 
 const pad = (pressed: number[] = [], axes = [0, 0, 0, 0], mapping = "standard") => ({
   mapping,
@@ -29,5 +29,13 @@ describe("readPad", () => {
   it("reads such a gamepad by the answers, as standard buttons", () => {
     const answers = { 0: { button: 2 }, 14: { axis: 4, sign: -1 as const } };
     expect(readPad(pad([2, 7], [0, 0, 0, 0, -1], ""), answers)).toEqual(new Set(["b0", "b14"]));
+  });
+});
+
+describe("asStandardPad", () => {
+  it("keeps how far the stick is pushed, and only for the directions that count", () => {
+    const axes = [0.85, -0.55];
+    expect(asStandardPad({ index: 1, controls: new Set(["b3", "a0+", "a1-"]), axes }).axes).toEqual([0.85, -0.55]);
+    expect(asStandardPad({ index: 1, controls: new Set(["a1-"]), axes }).axes).toEqual([0, -0.55]);
   });
 });

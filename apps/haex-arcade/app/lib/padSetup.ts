@@ -3,7 +3,13 @@ import type { PadControl } from "./layout";
 import type { PadAnswers, PadState } from "./pad";
 
 /** The controls asked for, as buttons of the standard layout, in the order of the questions. */
-export const CONTROLS = [12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 8, 9] as const;
+export const CONTROLS = [12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const;
+
+/**
+ * Only a direction may be an axis. A trigger that is one can rest at either end and read 0 until it is
+ * touched, which cannot be told from being held; it is skipped, and nothing it does disturbs the set-up.
+ */
+const DIRECTIONS: readonly number[] = [12, 13, 14, 15];
 
 const THRESHOLD = 0.5;
 /** A button held this long skips the control asked for. */
@@ -19,6 +25,7 @@ export function createPadSetup() {
   function active(pad: PadState): PadControl | null {
     const button = pad.buttons.findIndex(({ pressed }) => pressed);
     if (button >= 0) return { button };
+    if (!DIRECTIONS.includes(CONTROLS[step]!)) return null;
     const axis = pad.axes.findIndex((value, i) => Math.abs(value) > THRESHOLD && Math.abs(value - rest![i]!) > THRESHOLD);
     return axis < 0 ? null : { axis, sign: pad.axes[axis]! > 0 ? 1 : -1 };
   }

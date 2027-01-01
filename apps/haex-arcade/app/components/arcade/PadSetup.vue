@@ -65,7 +65,7 @@ onBeforeUnmount(() => cancelAnimationFrame(handle));
         <ShadcnDialogTitle>{{ t("title") }}</ShadcnDialogTitle>
         <ShadcnDialogDescription>{{ t("skip") }}</ShadcnDialogDescription>
       </ShadcnDialogHeader>
-      <p class="text-center text-lg font-medium" aria-live="polite">{{ t("press", { control: t(`control${CONTROLS[step] ?? CONTROLS[0]}`) }) }}</p>
+      <p class="flex min-h-14 items-center justify-center text-center text-lg font-medium" aria-live="polite">{{ t("press", { control: t(`control${CONTROLS[step] ?? CONTROLS[0]}`) }) }}</p>
       <p class="text-center text-sm text-muted-foreground">{{ t("progress", { n: step + 1, total: CONTROLS.length }) }}</p>
     </ShadcnDialogContent>
   </ShadcnDialog>
@@ -74,7 +74,7 @@ onBeforeUnmount(() => cancelAnimationFrame(handle));
 <i18n lang="yaml">
 de:
   title: Gamepad einrichten
-  skip: Fehlt ein Knopf, halte irgendeinen Knopf gedrückt, um ihn zu überspringen.
+  skip: Fehlt ein Knopf oder reagiert ein Trigger nicht, halte irgendeinen Knopf gedrückt, um ihn zu überspringen.
   press: "Drücke: {control}"
   progress: "{n} von {total}"
   cancel: Abbrechen
@@ -88,11 +88,15 @@ de:
   control3: Obere Aktionstaste
   control4: Linke Schultertaste
   control5: Rechte Schultertaste
+  control6: Linker Trigger
+  control7: Rechter Trigger
   control8: Select
   control9: Start
+  control10: Linken Stick drücken
+  control11: Rechten Stick drücken
 en:
   title: Set up gamepad
-  skip: If a button is missing, hold any button to skip it.
+  skip: If a button is missing or a trigger does not react, hold any button to skip it.
   press: "Press: {control}"
   progress: "{n} of {total}"
   cancel: Cancel
@@ -106,6 +110,10 @@ en:
   control3: Upper face button
   control4: Left shoulder button
   control5: Right shoulder button
+  control6: Left trigger
+  control7: Right trigger
   control8: Select
   control9: Start
+  control10: Left stick pressed
+  control11: Right stick pressed
 </i18n>
