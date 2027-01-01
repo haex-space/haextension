@@ -155,7 +155,7 @@ A person changes the keys and gamepad buttons to their liking, and sets a differ
 - **FR-011**: The person MUST be able to pause, restart and end a game and to change or mute its volume.
 - **FR-012**: The keyboard MUST control player one, including coin and start. The extension MUST show the keys.
 - **FR-013**: Gamepads with the standard layout MUST work without setup for up to two players; the person can change their buttons (FR-024).
-- **FR-014**: Everything the person does in the extension, except choosing the ROM folder in the system's dialog, MUST be possible with a gamepad alone, and it MUST always be visible what is selected and which button does what.
+- **FR-014**: Everything the person does in the extension, choosing the ROM folder in haex-vault's dialog included, MUST be possible with a gamepad alone, and it MUST always be visible what is selected and which button does what.
 - **FR-015**: During a game the combinations of RetroPie MUST work by default: Select with Start ends the game, with the right shoulder button saves the state, with the left shoulder button loads it, with left or right changes the slot, with the upper face button opens the pause menu. Pressing Select alone MUST still insert a coin.
 - **FR-016**: A gamepad without the standard layout MUST be set up by asking for each button once.
 - **FR-017**: The game MUST pause when its window is hidden or loses the focus.

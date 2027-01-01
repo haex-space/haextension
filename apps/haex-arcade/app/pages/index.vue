@@ -2,7 +2,6 @@
 import { Monitor } from "@lucide/vue";
 import { useWindowFocus } from "@vueuse/core";
 import { unlockAudio } from "#haex-ui/lib/audioUnlock";
-import { pressedByGamepad } from "~/composables/useGamepadNavigation";
 import type { Game } from "~/lib/library";
 import { isPhone } from "~/lib/screen";
 
@@ -27,9 +26,6 @@ const controlled = shallowRef<Game>();
 // haex-vault does not give the frame the focus, and without it no gamepad is read.
 const focused = useWindowFocus();
 onMounted(() => window.focus());
-// The system's folder dialog cannot be operated or closed by gamepad, so a gamepad does not open it.
-const inputMode = useInputMode();
-const folderNeedsMouse = ref(false);
 
 async function runAsync(action: () => Promise<void>) {
   error.value = null;
@@ -39,11 +35,6 @@ async function runAsync(action: () => Promise<void>) {
     console.error("[haex-arcade] The folder cannot be read:", cause);
     error.value = cause instanceof Error ? cause.message : String(cause);
   }
-}
-
-function chooseFolder() {
-  folderNeedsMouse.value = pressedByGamepad();
-  if (!folderNeedsMouse.value) runAsync(library.chooseFolderAsync);
 }
 
 function openControls(game?: Game) {
@@ -82,9 +73,6 @@ watch(
     <ArcadeGameView v-else-if="playing" :game="playing.game" :audio="playing.audio" @started="markPlayed(playing.game)" @leave="playing = null" />
     <div v-else class="flex h-full flex-col">
       <p v-if="!focused" class="border-b p-2 text-center text-sm text-muted-foreground">{{ t("clickForGamepad") }}</p>
-      <p v-if="folderNeedsMouse && inputMode.mode.value === 'gamepad'" role="status" class="border-b p-2 text-center text-sm text-muted-foreground">
-        {{ t("folderNeedsMouse") }}
-      </p>
       <div v-if="saveProblems.length" class="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 pt-4"><ArcadeSaveProblem v-for="problem in saveProblems" :key="problem.game" :problem="problem" /></div>
       <ArcadeGameList
         v-model:query="query"
@@ -94,7 +82,7 @@ watch(
         :loading="library.isLoading"
         :error="error"
         :selected="selected"
-        @choose="chooseFolder"
+        @choose="runAsync(library.chooseFolderAsync)"
         @refresh="runAsync(() => library.refreshAsync())"
         @select="selected = $event"
         @play="play"
@@ -112,9 +100,7 @@ watch(
 de:
   needsComputer: Arcade braucht einen Computer mit Tastatur oder Gamepad. Auf dem Telefon läuft es nicht.
   clickForGamepad: Klicke einmal in das Fenster, damit das Gamepad erkannt wird.
-  folderNeedsMouse: Für die Ordnerauswahl brauchst du Maus oder Tastatur.
 en:
   needsComputer: Arcade needs a computer with a keyboard or gamepad. It does not run on a phone.
   clickForGamepad: Click into the window once, so the gamepad is read.
-  folderNeedsMouse: Choosing the folder needs a mouse or keyboard.
 </i18n>
