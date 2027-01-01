@@ -6,59 +6,91 @@ import type { PadAnswers, PadState } from "./pad";
 export const CONTROLS = [12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const;
 
 const THRESHOLD = 0.5;
+/** Less than this from one reading to the next is no movement. */
+const JITTER = 0.05;
 /** A button held this long skips the control asked for. */
 const SKIP_MS = 1000;
+/** After an axis was let go, it passes the middle and may rest beyond it: it counts again once it is still. */
+const SETTLE_MS = 100;
+/** Nobody holds an axis that long: it rests there. */
+const REST_MS = 3000;
+
+interface Held {
+  control: PadControl;
+  since: number;
+  spent: boolean;
+  /** The ends its axis was at meanwhile. */
+  ends: Set<1 | -1>;
+}
 
 export function createPadSetup() {
   const answers: PadAnswers = {};
   let step = 0;
-  /** Where the axes rest; a trigger may rest at one end. */
-  let rest: number[] | null = null;
-  let held: { control: PadControl; since: number; spent: boolean } | null = null;
-  /** The end a held axis is at, and whether it was at the other one before. */
-  let end: { sign: 1 | -1; since: number; swung: boolean } | null = null;
-
   /**
-   * A trigger can read 0 until it is touched and rest at one end from then on, so it seems held forever.
-   * It is let go when it stays at the other end, or when the person goes on with a button.
+   * Where the axes rest. A trigger may rest at one end, and may read 0 until it is touched, so this
+   * is learnt anew whenever nothing moves.
    */
-  function findRest(pad: PadState, now: number) {
-    if (!held || !("axis" in held.control)) return void (end = null);
-    const { axis } = held.control;
-    const value = pad.axes[axis] ?? 0;
-    if (Math.abs(value) <= THRESHOLD) return;
-    const sign = value > 0 ? 1 : -1;
-    if (end?.sign !== sign) end = { sign, since: now, swung: end !== null || sign !== held.control.sign };
-    if (pad.buttons.some(({ pressed }) => pressed)) {
-      rest![axis] = value;
-      held = null;
-    } else if (end.swung && now - end.since >= SKIP_MS) {
-      rest![axis] = value;
-      held.control = { axis, sign: sign > 0 ? -1 : 1 };
-    }
-  }
+  let rest: number[] | null = null;
+  let last: readonly number[] = [];
+  let stillSince = 0;
+  /** An axis counts only once it came to rest after the last one was let go. */
+  let settled = true;
+  let held: Held | null = null;
 
   function active(pad: PadState): PadControl | null {
     const button = pad.buttons.findIndex(({ pressed }) => pressed);
     if (button >= 0) return { button };
+    if (!settled) return null;
     const axis = pad.axes.findIndex((value, i) => Math.abs(value) > THRESHOLD && Math.abs(value - rest![i]!) > THRESHOLD);
     return axis < 0 ? null : { axis, sign: pad.axes[axis]! > 0 ? 1 : -1 };
+  }
+
+  function answer(control: PadControl) {
+    answers[CONTROLS[step++]!] = control;
+  }
+
+  /** Ends the hold of an axis that will not come back to where it was: that reading was not its rest. */
+  function findRest(pad: PadState, still: number) {
+    if (!held || !("axis" in held.control) || pad.buttons.some(({ pressed }) => pressed)) return;
+    const { axis } = held.control;
+    const value = pad.axes[axis] ?? 0;
+    if (Math.abs(value) <= THRESHOLD) return;
+    const end = value > 0 ? 1 : -1;
+    held.ends.add(end);
+    const swung = held.ends.size > 1 && still >= SKIP_MS;
+    if (!swung && still < REST_MS) return;
+    if (swung && !held.spent) answer({ axis, sign: end > 0 ? -1 : 1 });
+    rest![axis] = value;
+    held = null;
   }
 
   return {
     /** `step` is the index into `CONTROLS` asked for now; all are done when it reaches their number. */
     read(pad: PadState, now: number) {
       const first = !rest;
+      if (first || pad.axes.some((value, i) => Math.abs(value - (last[i] ?? 0)) > JITTER)) stillSince = now;
+      last = [...pad.axes];
       rest ??= [...pad.axes];
-      findRest(pad, now);
+      const still = now - stillSince;
+      findRest(pad, still);
+      if (!held && still >= (settled ? SKIP_MS : SETTLE_MS)) {
+        rest = [...pad.axes];
+        settled = true;
+      }
+
       const control = active(pad);
-      if (first && control) held = { control, since: now, spent: true };
-      else if (control && !held) held = { control, since: now, spent: false };
+      const begun = (spent: boolean): Held => ({ control: control!, since: now, spent, ends: new Set("axis" in control! ? [control.sign] : []) });
+      if (first && control) held = begun(true);
+      else if (control && !held) held = begun(false);
       else if (control && held && !held.spent && "button" in held.control && now - held.since >= SKIP_MS) {
         held.spent = true;
         step++;
       } else if (!control && held) {
-        if (!held.spent) answers[CONTROLS[step++]!] = held.control;
+        if (!held.spent) answer(held.control);
+        if ("axis" in held.control) {
+          settled = false;
+          stillSince = now;
+        }
         held = null;
       }
       return { step, answers: { ...answers } };

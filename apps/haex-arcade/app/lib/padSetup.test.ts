@@ -15,31 +15,66 @@ describe("createPadSetup", () => {
     expect(setup.read(pad(), 20)).toEqual({ step: 1, answers: { [CONTROLS[0]!]: { button: 3 } } });
   });
 
+  /** Plays readings of the axes, each held for some milliseconds and read every 10. */
+  const player = (setup: ReturnType<typeof createPadSetup>) => {
+    let now = 0;
+    return (axes: number[], ms: number, pressed: number[] = []) => {
+      let read = setup.read(pad(pressed, axes), now);
+      for (const until = now + ms; now < until; now += 10) read = setup.read(pad(pressed, axes), now);
+      return read;
+    };
+  };
+
   it("takes an axis in its direction, and not one that rests at an end", () => {
-    const setup = createPadSetup();
-    setup.read(pad(), 0);
-    setup.read(pad([], [-0.9, -1]), 10);
-    expect(setup.read(pad(), 20).answers).toEqual({ [CONTROLS[0]!]: { axis: 0, sign: -1 } });
-    setup.read(pad([], [0, 1]), 30);
-    expect(setup.read(pad(), 40).answers[CONTROLS[1]!]).toEqual({ axis: 1, sign: 1 });
+    const play = player(createPadSetup());
+    play([0, -1], 50);
+    play([-0.9, -1], 50);
+    expect(play([0, -1], 200).answers).toEqual({ [CONTROLS[0]!]: { axis: 0, sign: -1 } });
+    play([0, 1], 50);
+    expect(play([0, -1], 50).answers[CONTROLS[1]!]).toEqual({ axis: 1, sign: 1 });
   });
 
-  it("takes a trigger that reads 0 until touched and then rests at an end", () => {
-    const setup = createPadSetup();
-    setup.read(pad([], [0, 0]), 0);
-    setup.read(pad([], [0, 1]), 10);
-    setup.read(pad([], [0, -1]), 20);
-    expect(setup.read(pad([], [0, -1]), 1020)).toEqual({ step: 1, answers: { [CONTROLS[0]!]: { axis: 1, sign: 1 } } });
-    setup.read(pad([], [0, 1]), 1030);
-    expect(setup.read(pad([], [0, -1]), 1040).step).toBe(2);
+  it.each([
+    ["in one jump", []],
+    ["through the middle", [0.2, -0.3]],
+  ])("takes two triggers that read 0 until touched, let go %s", (_, between) => {
+    const play = player(createPadSetup());
+    play([0, 0], 50);
+    play([1, 0], 200);
+    for (const value of between) play([value, 0], 10);
+    play([-1, 0], 1500);
+    play([-1, 1], 200);
+    for (const value of between) play([-1, value], 10);
+    expect(play([-1, -1], 1500)).toEqual({ step: 2, answers: { [CONTROLS[0]!]: { axis: 0, sign: 1 }, [CONTROLS[1]!]: { axis: 1, sign: 1 } } });
   });
 
-  it("goes on with a button when an axis came to rest by itself", () => {
-    const setup = createPadSetup();
-    setup.read(pad([], [0, 0]), 0);
-    setup.read(pad([], [0, -1]), 10);
-    setup.read(pad([4], [0, -1]), 20);
-    expect(setup.read(pad([], [0, -1]), 30)).toEqual({ step: 1, answers: { [CONTROLS[0]!]: { button: 4 } } });
+  it("is not stopped by an axis that came to rest at an end by itself", () => {
+    const play = player(createPadSetup());
+    play([0, 0], 50);
+    play([0, -1], 3100);
+    play([0, -1], 50, [4]);
+    expect(play([0, -1], 50)).toEqual({ step: 1, answers: { [CONTROLS[0]!]: { button: 4 } } });
+  });
+
+  it("takes the axis of a trigger that also reports a button", () => {
+    const play = player(createPadSetup());
+    play([0, -1], 50);
+    play([0, 0.7], 20);
+    play([0, 1], 200, [6]);
+    play([0, 0.7], 20);
+    expect(play([0, -1], 200)).toEqual({ step: 1, answers: { [CONTROLS[0]!]: { axis: 1, sign: 1 } } });
+    play([0, -1], 50, [2]);
+    expect(play([0, -1], 50).answers[CONTROLS[1]!]).toEqual({ button: 2 });
+  });
+
+  it("still takes a direction the person slipped onto before", () => {
+    const play = player(createPadSetup());
+    play([0, 0], 50);
+    play([0, -1], 50);
+    play([0, 1], 1200);
+    expect(play([0, 0], 1200)).toEqual({ step: 1, answers: { [CONTROLS[0]!]: { axis: 1, sign: -1 } } });
+    play([0, 1], 50);
+    expect(play([0, 0], 50).answers[CONTROLS[1]!]).toEqual({ axis: 1, sign: 1 });
   });
 
   it("does not count what is held when it starts", () => {
